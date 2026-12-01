@@ -53,8 +53,8 @@ export async function updateProfile(_: ActionState, form: FormData): Promise<Act
     })
     .eq("id", user.id);
   if (error) return { error: error.code === "23505" ? "Ese alias ya existe" : error.message };
-  revalidatePath("/perfil");
-  return { ok: "Perfil guardado" };
+  revalidatePath("/", "layout"); // alias, nombre y deck aparecen en ranking, torneos y perfiles
+  return { ok: "Cambios guardados." };
 }
 
 // ── Reserva de puestos (RF-22, RF-24) ──

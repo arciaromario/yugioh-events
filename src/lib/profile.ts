@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { EloPoint, PlayerStats, Profile, RecentTournament } from "./types";
+import type { EloPoint, PlayerStats, Profile, RecentMatch, RecentTournament } from "./types";
 
 export interface PlayerProfileData {
   profile: Profile;
   stats: PlayerStats;
   elo: EloPoint[];
   tournaments: RecentTournament[];
+  matches: RecentMatch[];
 }
 
 const EMPTY_STATS = (id: string): PlayerStats => ({
@@ -22,7 +23,7 @@ export async function loadPlayerProfile(
     .maybeSingle<Profile>();
   if (!profile) return null;
 
-  const [stats, elo, regs] = await Promise.all([
+  const [stats, elo, regs, recent] = await Promise.all([
     supabase.from("player_stats").select("*").eq("player_id", profile.id).maybeSingle<PlayerStats>(),
     supabase
       .from("elo_history")
@@ -36,6 +37,15 @@ export async function loadPlayerProfile(
       .eq("player_id", profile.id)
       .eq("tournaments.status", "finished")
       .order("starts_at", { referencedTable: "tournaments", ascending: false })
+      .limit(10),
+    supabase
+      .from("elo_history")
+      .select(`delta, elo_after, created_at,
+        match:matches!inner(id, player1_id, player1_games, player2_games, tournament_id,
+          tournament:tournaments(name), round:rounds(number, phase),
+          p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias))`)
+      .eq("player_id", profile.id)
+      .order("created_at", { ascending: false })
       .limit(10),
   ]);
 
@@ -67,8 +77,33 @@ export async function loadPlayerProfile(
     }))
     .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
 
+  const matchRows = (recent.data ?? []) as unknown as {
+    delta: number; elo_after: number; created_at: string;
+    match: {
+      id: string; player1_id: string; player1_games: number; player2_games: number; tournament_id: string;
+      tournament: { name: string }; round: { number: number; phase: "swiss" | "top" };
+      p1: { alias: string }; p2: { alias: string } | null;
+    };
+  }[];
+  const matches: RecentMatch[] = matchRows.map(({ delta, elo_after, created_at, match: m }) => {
+    const iAmP1 = m.player1_id === profile.id;
+    return {
+      id: m.id,
+      played_at: created_at,
+      rival: (iAmP1 ? m.p2?.alias : m.p1.alias) ?? null,
+      my_games: iAmP1 ? m.player1_games : m.player2_games,
+      their_games: iAmP1 ? m.player2_games : m.player1_games,
+      delta,
+      elo_after,
+      tournament_id: m.tournament_id,
+      tournament: m.tournament.name,
+      round: m.round.phase === "top" ? "Top cut" : `Ronda ${m.round.number}`,
+    };
+  });
+
   return {
     profile,
+    matches,
     stats: stats.data ?? EMPTY_STATS(profile.id),
     elo: ((elo.data ?? []) as EloPoint[]).reverse(),
     tournaments,

@@ -1,117 +1,187 @@
-import { Trophy } from "lucide-react";
+import { Layers, Pencil, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { EloChart } from "@/components/EloChart";
-import { Card } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
+import type { RecentMatch } from "@/lib/types";
 
-/** Perfil público de un jugador (RF-08). Lo usan /perfil y /jugadores/[alias]. */
-export function PlayerProfile({ data }: { data: PlayerProfileData }) {
-  const { profile: p, stats: s, elo, tournaments } = data;
+const dateFmt = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric" });
+
+/**
+ * Player profile, read-only (RF-08). Shared by /perfil and /jugadores/[alias].
+ * Editing lives on its own screen (/perfil/editar).
+ */
+export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn: boolean }) {
+  const { profile: p, stats: s, elo, tournaments, matches } = data;
+  const played = s.wins + s.draws + s.losses;
   const rate = winRate(s);
-  const lastDeltas = elo.slice(-8).reverse();
+  const last = elo.at(-1);
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-center gap-4">
-        <Avatar alias={p.alias} url={p.avatar_url} size={72} />
-        <div className="min-w-0">
-          <h1 className="truncate font-display text-3xl font-bold tracking-tight">{p.alias}</h1>
-          {p.display_name && <p className="truncate text-mute">{p.display_name}</p>}
-          {p.favorite_deck && <p className="text-sm">Deck favorito: <b>{p.favorite_deck}</b></p>}
+    <div className="flex flex-col gap-8">
+      {/* Identity */}
+      <header className="flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <Avatar alias={p.alias} url={p.avatar_url} size={72} />
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-3xl font-bold tracking-tight">{p.alias}</h1>
+            {p.display_name && <p className="truncate text-mute">{p.display_name}</p>}
+            {p.favorite_deck && (
+              <p className="mt-1 inline-flex items-center gap-1.5 text-sm">
+                <Layers aria-hidden className="size-4 text-mute" />
+                <span className="sr-only">Deck favorito:</span>
+                {p.favorite_deck}
+              </p>
+            )}
+          </div>
         </div>
-      </header>
-      {p.bio && <p className="whitespace-pre-line">{p.bio}</p>}
-
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <Stat label="Elo" value={p.elo} />
-        <Stat label="Ranking" value={s.ranking_position ? ordinal(s.ranking_position) : "—"} />
-        <Stat label="Máximo" value={p.peak_elo} />
-      </div>
-      {!s.ranking_position && (
-        <p className="-mt-2 text-xs text-mute">Entra al ranking al llegar a las partidas mínimas.</p>
-      )}
-
-      <Card>
-        <h2 className="mb-2 font-display text-lg font-bold">Evolución del Elo</h2>
-        <EloChart points={elo} />
-        {lastDeltas.length > 0 && (
-          <p className="mt-3 text-sm text-mute">
-            Últimas partidas:{" "}
-            {lastDeltas.map((h, i) => (
-              <span key={i} className={`mr-2 inline-block whitespace-nowrap font-semibold tabular-nums ${h.delta >= 0 ? "text-ok" : "text-danger"}`}>
-                {h.delta >= 0 ? "+" : ""}{h.delta}
-              </span>
-            ))}
-          </p>
+        {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
+        {isOwn && (
+          <Link href="/perfil/editar" className={`${buttonClass("secondary")} self-stretch sm:self-start`}>
+            <Pencil aria-hidden className="size-4" /> Editar perfil
+          </Link>
         )}
-      </Card>
+      </header>
 
-      <Card>
-        <h2 className="mb-3 font-display text-lg font-bold">Partidas</h2>
-        <div className="grid grid-cols-4 gap-2 text-center">
-          <Mini label="Ganadas" value={s.wins} />
-          <Mini label="Empates" value={s.draws} />
-          <Mini label="Perdidas" value={s.losses} />
-          <Mini label="Victorias" value={rate === null ? "—" : `${rate}%`} />
+      {/* Elo */}
+      <Section id="elo" title="Elo">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="font-display text-5xl font-bold leading-none tabular-nums">{p.elo}</p>
+            {last && (
+              <p className="mt-2 text-sm text-mute">
+                <Delta value={last.delta} /> en la última partida
+              </p>
+            )}
+          </div>
+          <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-1 text-right text-sm">
+            <dt className="text-mute">Ranking</dt>
+            <dd className="font-semibold tabular-nums">{s.ranking_position ? ordinal(s.ranking_position) : "—"}</dd>
+            <dt className="text-mute">Máximo</dt>
+            <dd className="font-semibold tabular-nums">{p.peak_elo}</dd>
+          </dl>
         </div>
-        {rate !== null && (
-          <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-line" aria-hidden>
-            <i className="bg-brand" style={{ width: `${(s.wins / (s.wins + s.draws + s.losses)) * 100}%` }} />
-            <i className="bg-gold" style={{ width: `${(s.draws / (s.wins + s.draws + s.losses)) * 100}%` }} />
+        {!s.ranking_position && (
+          <p className="text-sm text-mute">Entra al ranking al llegar a las partidas mínimas.</p>
+        )}
+        <EloChart points={elo} />
+      </Section>
+
+      {/* Matches */}
+      <Section id="partidas" title="Partidas">
+        <dl className="grid grid-cols-4 gap-2">
+          <Figure label="Ganadas" value={s.wins} dot="bg-brand" />
+          <Figure label="Empates" value={s.draws} dot="bg-gold" />
+          <Figure label="Perdidas" value={s.losses} dot="bg-line" />
+          <Figure label="Victorias" value={rate === null ? "—" : `${rate}%`} />
+        </dl>
+        {played > 0 && (
+          <div className="flex h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+            <i className="bg-brand" style={{ width: `${(s.wins / played) * 100}%` }} />
+            <i className="bg-gold" style={{ width: `${(s.draws / played) * 100}%` }} />
           </div>
         )}
-      </Card>
+        <h3 className="mt-2 text-sm font-semibold text-mute">Últimas partidas</h3>
+        {matches.length === 0 ? (
+          <p className="text-sm text-mute">
+            {isOwn ? "Todavía no has jugado partidas. Reserva un puesto en un torneo para empezar." : "Todavía no ha jugado partidas."}
+          </p>
+        ) : (
+          <ol className="divide-y divide-line border-y border-line">
+            {matches.map((m) => <MatchRow key={m.id} m={m} />)}
+          </ol>
+        )}
+      </Section>
 
-      <Card>
-        <h2 className="mb-3 font-display text-lg font-bold">Torneos</h2>
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <Mini label="Jugados" value={s.tournaments_played} />
-          <Mini label="Tops" value={s.tops} />
-          <Mini label="Ganados" value={s.titles} icon={s.titles > 0 ? <Trophy aria-hidden className="size-4 text-gold" /> : null} />
-        </div>
-        {tournaments.length > 0 && (
-          <ol className="mt-4 divide-y divide-line border-t border-line">
+      {/* Tournaments */}
+      <Section id="torneos" title="Torneos">
+        <dl className="grid grid-cols-3 gap-2">
+          <Figure label="Jugados" value={s.tournaments_played} />
+          <Figure label="Tops" value={s.tops} />
+          <Figure
+            label="Títulos"
+            value={s.titles}
+            icon={s.titles > 0 ? <Trophy aria-hidden className="size-4 text-gold" /> : null}
+          />
+        </dl>
+        {tournaments.length === 0 ? (
+          <p className="text-sm text-mute">{isOwn ? "Aún no has terminado ningún torneo." : "Aún no ha terminado ningún torneo."}</p>
+        ) : (
+          <ol className="divide-y divide-line border-y border-line">
             {tournaments.map((t) => (
               <li key={t.id}>
-                <Link href={`/torneos/${t.id}`} className="flex items-center justify-between gap-3 py-3">
+                <Link href={`/torneos/${t.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-card">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{t.name}</span>
-                    <span className="text-xs text-mute">
-                      {new Date(t.starts_at).toLocaleDateString("es", { dateStyle: "medium" })}
-                    </span>
+                    <span className="text-xs text-mute">{dateFmt.format(new Date(t.starts_at))}</span>
                   </span>
-                  <span className="shrink-0 text-right tabular-nums">
-                    <span className={`font-display text-lg font-bold ${t.final_position === 1 ? "text-gold" : ""}`}>
-                      {t.final_position ? ordinal(t.final_position) : "—"}
-                    </span>
-                    <span className="text-sm text-mute"> de {t.players}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
+                    {t.final_position === 1 && <Trophy aria-label="Campeón" className="size-4 text-gold" />}
+                    <span className="font-display text-lg font-bold">{t.final_position ? ordinal(t.final_position) : "—"}</span>
+                    <span className="text-sm text-mute">de {t.players}</span>
                   </span>
                 </Link>
               </li>
             ))}
           </ol>
         )}
-      </Card>
+      </Section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <Card className="p-3">
-      <p className="font-display text-2xl font-bold tabular-nums">{value}</p>
-      <p className="text-xs text-mute">{label}</p>
-    </Card>
+    <section aria-labelledby={`sec-${id}`} className="flex flex-col gap-4 border-t border-line pt-6">
+      <h2 id={`sec-${id}`} className="font-display text-xl font-bold tracking-tight">{title}</h2>
+      {children}
+    </section>
   );
 }
 
-function Mini({ label, value, icon }: { label: string; value: string | number; icon?: ReactNode }) {
+function Figure({ label, value, dot, icon }: { label: string; value: string | number; dot?: string; icon?: ReactNode }) {
   return (
-    <div>
-      <p className="inline-flex items-center gap-1 font-display text-xl font-bold tabular-nums">{icon}{value}</p>
-      <p className="text-xs text-mute">{label}</p>
+    <div className="flex flex-col-reverse">
+      <dt className="flex items-center gap-1.5 text-xs text-mute">
+        {dot && <span aria-hidden className={`size-2 rounded-full ${dot}`} />}
+        {label}
+      </dt>
+      <dd className="inline-flex items-center gap-1 font-display text-2xl font-bold tabular-nums">{icon}{value}</dd>
     </div>
+  );
+}
+
+function Delta({ value }: { value: number }) {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "±";
+  const tone = value > 0 ? "text-ok" : value < 0 ? "text-danger" : "text-mute";
+  return <span className={`whitespace-nowrap font-semibold tabular-nums ${tone}`}>{sign}{Math.abs(value)}</span>;
+}
+
+const RESULT = {
+  win: { letter: "V", label: "Victoria", tone: "bg-ok/12 text-ok" },
+  draw: { letter: "E", label: "Empate", tone: "bg-gold/15 text-gold" },
+  loss: { letter: "D", label: "Derrota", tone: "bg-danger/12 text-danger" },
+} as const;
+
+function MatchRow({ m }: { m: RecentMatch }) {
+  const r = RESULT[m.my_games > m.their_games ? "win" : m.my_games < m.their_games ? "loss" : "draw"];
+  return (
+    <li className="relative grid min-h-14 grid-cols-[2rem_minmax(0,1fr)_auto_3rem] items-center gap-3 py-2 has-[a:hover]:bg-card">
+      <span aria-label={r.label} className={`flex size-8 items-center justify-center rounded-md text-sm font-bold ${r.tone}`}>
+        {r.letter}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate font-semibold">
+          {m.rival ? (
+            <Link href={`/jugadores/${encodeURIComponent(m.rival)}`} className="after:absolute after:inset-0">vs {m.rival}</Link>
+          ) : "Bye"}
+        </span>
+        <span className="block truncate text-xs text-mute">{m.tournament} · {m.round}</span>
+      </span>
+      <span className="font-display font-bold tabular-nums">{m.my_games}-{m.their_games}</span>
+      <span className="text-right text-sm"><Delta value={m.delta} /></span>
+    </li>
   );
 }

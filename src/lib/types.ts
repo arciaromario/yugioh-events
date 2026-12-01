@@ -68,3 +68,16 @@ export interface RecentTournament {
   players: number;
   top_cut: number | null;
 }
+
+export interface RecentMatch {
+  id: string;
+  played_at: string;
+  rival: string | null;
+  my_games: number;
+  their_games: number;
+  delta: number;
+  elo_after: number;
+  tournament_id: string;
+  tournament: string;
+  round: string;
+}
