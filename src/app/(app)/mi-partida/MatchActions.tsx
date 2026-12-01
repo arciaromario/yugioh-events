@@ -1,8 +1,16 @@
 "use client";
 
+import { AlertTriangle, Clock } from "lucide-react";
 import { useState, useTransition } from "react";
 import { confirmResult, disputeResult, reportResult, type ActionState } from "@/app/actions";
-import { buttonClass } from "@/components/ui";
+import { Notice, buttonClass } from "@/components/ui";
+
+/** Result from the viewer's side: "ganaste 2-1", "perdiste 1-2", "empate 1-1". */
+function outcome(mine: number, theirs: number) {
+  if (mine > theirs) return `ganaste ${mine}-${theirs}`;
+  if (mine < theirs) return `perdiste ${mine}-${theirs}`;
+  return `empate ${mine}-${theirs}`;
+}
 
 export function MatchActions({ matchId, status, bestOf, allowDraw, reportedByMe, reported }: {
   matchId: string; status: string; bestOf: 1 | 3; allowDraw: boolean; reportedByMe: boolean;
@@ -18,20 +26,27 @@ export function MatchActions({ matchId, status, bestOf, allowDraw, reportedByMe,
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      {status === "disputed" && <p className="font-semibold">⚠️ Resultado en disputa: lo resolverá el admin.</p>}
+      {status === "disputed" && (
+        <p className="flex items-center gap-2 font-semibold">
+          <AlertTriangle aria-hidden className="size-5 text-danger" /> Resultado en disputa: lo resolverá el admin.
+        </p>
+      )}
 
       {status === "reported" && reported && (
         reportedByMe ? (
-          <p className="font-semibold">Reportaste {reported.mine}-{reported.theirs}. Esperando a que tu rival confirme.</p>
+          <p className="flex items-center gap-2 font-semibold">
+            <Clock aria-hidden className="size-5 shrink-0 text-gold" />
+            Reportaste: {outcome(reported.mine, reported.theirs)}. Falta que tu rival lo confirme.
+          </p>
         ) : (
           <>
-            <p className="font-semibold">Tu rival reportó: tú {reported.mine} - {reported.theirs} él/ella.</p>
+            <p className="font-semibold">Tu rival reportó: {outcome(reported.mine, reported.theirs)}. ¿Es correcto?</p>
             <div className="grid grid-cols-2 gap-2">
-              <button className={buttonClass} disabled={pending} onClick={() => run(() => confirmResult(matchId))}>
-                Confirmar
+              <button className={buttonClass()} disabled={pending} onClick={() => run(() => confirmResult(matchId))}>
+                Sí, confirmar
               </button>
-              <button className={`${buttonClass} bg-red-600!`} disabled={pending} onClick={() => run(() => disputeResult(matchId))}>
-                No es correcto
+              <button className={buttonClass("danger")} disabled={pending} onClick={() => run(() => disputeResult(matchId))}>
+                No, disputar
               </button>
             </div>
           </>
@@ -39,21 +54,23 @@ export function MatchActions({ matchId, status, bestOf, allowDraw, reportedByMe,
       )}
 
       {(status === "pending" || (status === "reported" && reportedByMe)) && (
-        <>
-          <p className="text-sm text-mute">{status === "pending" ? "Reporta el resultado (tus juegos primero):" : "¿Te equivocaste? Corrígelo:"}</p>
+        <fieldset disabled={pending} className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm text-mute">
+            {status === "pending" ? "Reporta el resultado. Tus juegos van primero:" : "¿Te equivocaste? Corrígelo:"}
+          </legend>
           <div className="grid grid-cols-3 gap-2">
             {options.map(([a, b]) => (
-              <button key={`${a}-${b}`} disabled={pending}
-                className="min-h-14 rounded-lg border border-line bg-card font-display text-xl font-bold tabular-nums"
+              <button key={`${a}-${b}`}
+                aria-label={`Reportar: ${outcome(a, b)}`}
+                className="min-h-14 rounded-lg border border-line bg-card font-display text-xl font-bold tabular-nums hover:border-brand disabled:opacity-50"
                 onClick={() => run(() => reportResult(matchId, a, b))}>
                 {a}-{b}
               </button>
             ))}
           </div>
-        </>
+        </fieldset>
       )}
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state?.ok && <p className="text-sm text-green-700">{state.ok}</p>}
+      <Notice state={state} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "@/app/actions";
-import { buttonClass, inputClass } from "@/components/ui";
+import { Notice, buttonClass, inputClass } from "@/components/ui";
 
 export function AuthForm() {
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -14,19 +14,29 @@ export function AuthForm() {
   return (
     <form action={mode === "in" ? inAction : upAction} className="flex flex-col gap-3">
       {mode === "up" && (
-        <input name="alias" placeholder="Alias de duelista" required minLength={2} maxLength={24} className={inputClass} />
+        <label className="text-sm font-semibold">
+          Alias de duelista
+          <input name="alias" required minLength={2} maxLength={24} autoComplete="nickname" className={inputClass} />
+        </label>
       )}
-      <input name="email" type="email" placeholder="Email" autoComplete="email" required className={inputClass} />
-      <input
-        name="password" type="password" placeholder="Contraseña" minLength={6} required className={inputClass}
-        autoComplete={mode === "in" ? "current-password" : "new-password"}
-      />
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state?.ok && <p className="text-sm text-green-700">{state.ok}</p>}
-      <button className={buttonClass} disabled={pending}>
-        {mode === "in" ? "Iniciar sesión" : "Crear cuenta"}
+      <label className="text-sm font-semibold">
+        Email
+        <input name="email" type="email" autoComplete="email" required className={inputClass} />
+      </label>
+      <label className="text-sm font-semibold">
+        Contraseña
+        <input
+          name="password" type="password" minLength={6} required className={inputClass}
+          autoComplete={mode === "in" ? "current-password" : "new-password"}
+          aria-describedby={mode === "up" ? "password-hint" : undefined}
+        />
+        {mode === "up" && <span id="password-hint" className="mt-1 block text-xs font-normal text-mute">Mínimo 6 caracteres.</span>}
+      </label>
+      <Notice state={state} />
+      <button className={buttonClass()} disabled={pending}>
+        {pending ? "Un momento…" : mode === "in" ? "Iniciar sesión" : "Crear cuenta"}
       </button>
-      <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="min-h-11 text-sm text-brand">
+      <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="min-h-11 text-sm font-semibold text-brand">
         {mode === "in" ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Inicia sesión"}
       </button>
     </form>

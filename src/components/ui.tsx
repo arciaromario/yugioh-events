@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
@@ -17,8 +18,47 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-xl border border-dashed border-line p-6 text-center text-mute">{children}</p>;
 }
 
-export const buttonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 font-semibold text-white disabled:opacity-50";
+type ButtonVariant = "primary" | "secondary" | "danger";
+
+const BUTTON_BASE =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+
+const BUTTON_VARIANT: Record<ButtonVariant, string> = {
+  primary: "bg-brand-solid text-on-brand hover:bg-brand-solid/90",
+  secondary: "border border-line bg-bg text-brand hover:bg-card",
+  danger: "bg-danger-solid text-on-brand hover:bg-danger-solid/90",
+};
+
+export function buttonClass(variant: ButtonVariant = "primary") {
+  return `${BUTTON_BASE} ${BUTTON_VARIANT[variant]}`;
+}
 
 export const inputClass =
-  "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-base outline-none focus:border-brand";
+  "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-base focus:border-brand";
+
+/** Small link with a 44px touch target. */
+export const linkClass = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand";
+
+/**
+ * Result of an action. Screen readers announce it: errors with role="alert",
+ * successes with role="status".
+ */
+export function Notice({ state }: { state?: { error?: string; ok?: string } }) {
+  if (state?.error) {
+    return (
+      <p role="alert" className="flex items-start gap-2 text-sm font-medium text-danger">
+        <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {state.error}
+      </p>
+    );
+  }
+  if (state?.ok) {
+    return (
+      <p role="status" className="flex items-start gap-2 text-sm font-medium text-ok">
+        <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {state.ok}
+      </p>
+    );
+  }
+  return <p role="status" className="sr-only" />;
+}

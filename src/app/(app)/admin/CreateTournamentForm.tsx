@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { createTournament } from "@/app/actions";
-import { buttonClass, inputClass } from "@/components/ui";
+import { Notice, buttonClass, inputClass } from "@/components/ui";
 
 export function CreateTournamentForm({ formats }: { formats: string[] }) {
   const [state, action, pending] = useActionState(createTournament, undefined);
@@ -44,8 +44,8 @@ export function CreateTournamentForm({ formats }: { formats: string[] }) {
       <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
         <input name="publish" type="checkbox" defaultChecked className="size-5" /> Publicar ya (abre las reservas)
       </label>
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <button className={buttonClass} disabled={pending}>Crear torneo</button>
+      <Notice state={state} />
+      <button className={buttonClass()} disabled={pending}>{pending ? "Creando…" : "Crear torneo"}</button>
       <p className="text-xs text-mute">Las rondas suizas y el top se proponen al cerrar las inscripciones, según los inscritos.</p>
     </form>
   );

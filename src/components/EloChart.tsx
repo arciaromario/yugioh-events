@@ -30,7 +30,7 @@ export function EloChart({ points }: { points: EloPoint[] }) {
       </svg>
       <figcaption className="mt-1 flex justify-between text-xs text-mute">
         <span>Inicio {values[0]}</span>
-        <span><span className="text-gold">●</span> Máximo {max}</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-gold" /> Máximo {max}</span>
         <span>Ahora {values[last]}</span>
       </figcaption>
     </figure>

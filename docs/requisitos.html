@@ -260,7 +260,7 @@ const S={
  'RF-25':['part','Muestra info general, estructura propuesta, inscritos y lista de espera. Faltan rondas, clasificación y bracket.'],
  'RF-26':['done'],
  'RF-27':['done','Pantalla "Mi partida" con rival, Elo del rival, mesa y ronda.'],
- 'RF-28':['done','Botones grandes para cada resultado. El servidor valida Bo1/Bo3 y que no haya empates en el top.'],
+ 'RF-28':['done','Botones grandes para cada resultado, con el texto desde tu lado ("ganaste 2-1"). El servidor valida Bo1/Bo3 y que no haya empates en el top.'],
  'RF-29':['part','El rival confirma o disputa. Falta la pantalla del admin para resolver disputas.'],
  'RF-30':['done','El Elo se calcula en la base de datos al confirmar.'],
  'RF-31':['todo'],
@@ -361,7 +361,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed y el módulo de perfil ya están probados contra Supabase local, con un navegador y con pruebas de permisos. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];
@@ -379,7 +379,8 @@ const R=[
  ['RNF-04','Los permisos por rol y las reglas (cupo, quién puede confirmar, cálculo de Elo) se validan en el servidor, no solo en la interfaz.','done'],
  ['RNF-05','Los resultados, las nuevas rondas y los puestos libres se ven en tiempo real.','part'],
  ['RNF-06','Las reservas son seguras ante concurrencia: dos personas no pueden quedarse con el último puesto.','done'],
- ['RNF-07','Coste de hosting de 0 € o casi, usando planes gratuitos.','todo']];
+ ['RNF-07','Coste de hosting de 0 € o casi, usando planes gratuitos.','todo'],
+ ['RNF-08','Accesibilidad WCAG AA en modo claro y oscuro: contraste ≥ 4,5:1, campos con etiqueta, foco visible con teclado, objetivos táctiles de 44 px y mensajes de resultado anunciados a lectores de pantalla.','done']];
 document.getElementById('rnf').innerHTML=R.map(([a,b,s])=>`<tr><td class="n"><b>${a}</b></td><td>${b}</td><td><span class="state ${s}">${LABEL[s]}</span></td></tr>`).join('');
 }
 </script>

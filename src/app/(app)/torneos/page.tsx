@@ -1,5 +1,6 @@
+import { Plus } from "lucide-react";
 import Link from "next/link";
-import { Card, Empty, PageHeader } from "@/components/ui";
+import { Card, Empty, PageHeader, buttonClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { STATUS_LABEL, type Tournament } from "@/lib/types";
 
@@ -28,17 +29,17 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title="Torneos"
         action={profile?.role === "admin" && (
-          <Link href="/admin" className="rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white">+ Nuevo</Link>
+          <Link href="/admin" className={`${buttonClass()} px-3 text-sm`}><Plus aria-hidden className="size-4" /> Nuevo</Link>
         )}
       />
-      <div className="mb-4 grid grid-cols-3 rounded-lg bg-card p-1 text-sm font-semibold">
+      <nav aria-label="Filtrar torneos" className="mb-4 grid grid-cols-3 rounded-lg bg-card p-1 text-sm font-semibold">
         {(Object.keys(TABS) as Tab[]).map((t) => (
-          <Link key={t} href={`/torneos?tab=${t}`}
-            className={`rounded-md py-2 text-center ${t === tab ? "bg-bg text-ink shadow-sm" : "text-mute"}`}>
+          <Link key={t} href={`/torneos?tab=${t}`} aria-current={t === tab ? "page" : undefined}
+            className={`flex min-h-11 items-center justify-center rounded-md ${t === tab ? "bg-bg text-ink shadow-sm" : "text-mute"}`}>
             {TABS[t].label}
           </Link>
         ))}
-      </div>
+      </nav>
       {tournaments.length === 0 ? (
         <Empty>No hay torneos aquí todavía.</Empty>
       ) : (

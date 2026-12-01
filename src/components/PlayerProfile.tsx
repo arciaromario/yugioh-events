@@ -1,4 +1,6 @@
+import { Trophy } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { EloChart } from "@/components/EloChart";
 import { Card } from "@/components/ui";
@@ -38,7 +40,7 @@ export function PlayerProfile({ data }: { data: PlayerProfileData }) {
           <p className="mt-3 text-sm text-mute">
             Últimas partidas:{" "}
             {lastDeltas.map((h, i) => (
-              <span key={i} className={`mr-2 inline-block whitespace-nowrap font-semibold tabular-nums ${h.delta >= 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+              <span key={i} className={`mr-2 inline-block whitespace-nowrap font-semibold tabular-nums ${h.delta >= 0 ? "text-ok" : "text-danger"}`}>
                 {h.delta >= 0 ? "+" : ""}{h.delta}
               </span>
             ))}
@@ -67,7 +69,7 @@ export function PlayerProfile({ data }: { data: PlayerProfileData }) {
         <div className="grid grid-cols-3 gap-2 text-center">
           <Mini label="Jugados" value={s.tournaments_played} />
           <Mini label="Tops" value={s.tops} />
-          <Mini label="Ganados" value={s.titles > 0 ? `🏆 ${s.titles}` : 0} />
+          <Mini label="Ganados" value={s.titles} icon={s.titles > 0 ? <Trophy aria-hidden className="size-4 text-gold" /> : null} />
         </div>
         {tournaments.length > 0 && (
           <ol className="mt-4 divide-y divide-line border-t border-line">
@@ -105,10 +107,10 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function Mini({ label, value }: { label: string; value: string | number }) {
+function Mini({ label, value, icon }: { label: string; value: string | number; icon?: ReactNode }) {
   return (
     <div>
-      <p className="font-display text-xl font-bold tabular-nums">{value}</p>
+      <p className="inline-flex items-center gap-1 font-display text-xl font-bold tabular-nums">{icon}{value}</p>
       <p className="text-xs text-mute">{label}</p>
     </div>
   );

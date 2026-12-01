@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
 const SIZE = 256;
@@ -74,7 +75,7 @@ export function AvatarUpload({ userId, alias, url }: { userId: string; alias: st
     <div className="flex flex-wrap items-center gap-4">
       <Avatar alias={alias} url={preview} size={64} />
       <div className="flex flex-wrap gap-2">
-        <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-line px-4 text-sm font-semibold ${busy ? "opacity-50" : ""}`}>
+        <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-line px-4 text-sm font-semibold text-brand hover:bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${busy ? "opacity-50" : ""}`}>
           {busy ? "Subiendo…" : preview ? "Cambiar foto" : "Subir foto"}
           <input ref={input} type="file" accept="image/*" className="sr-only" disabled={busy}
             onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
@@ -86,7 +87,7 @@ export function AvatarUpload({ userId, alias, url }: { userId: string; alias: st
           </button>
         )}
       </div>
-      {error && <p className="basis-full text-sm text-red-600">{error}</p>}
+      <div className="basis-full"><Notice state={error ? { error } : undefined} /></div>
     </div>
   );
 }

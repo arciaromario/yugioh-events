@@ -82,7 +82,7 @@ export async function reportResult(matchId: string, mine: number, theirs: number
   });
   if (error) return { error: error.message };
   revalidatePath("/mi-partida");
-  return { ok: "Resultado enviado. Falta que tu rival lo confirme." };
+  return { ok: "Resultado enviado." };
 }
 
 export async function confirmResult(matchId: string): Promise<ActionState> {

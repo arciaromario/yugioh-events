@@ -1,8 +1,9 @@
 "use client";
 
+import { CheckCircle2, Clock } from "lucide-react";
 import { useState, useTransition } from "react";
 import { releaseSpot, reserveSpot, type ActionState } from "@/app/actions";
-import { buttonClass, inputClass } from "@/components/ui";
+import { Notice, buttonClass, inputClass } from "@/components/ui";
 
 export function ReserveButton({ tournamentId, open, mine, spotsLeft }: {
   tournamentId: string; open: boolean; mine?: "confirmed" | "waitlist"; spotsLeft: number;
@@ -16,28 +17,34 @@ export function ReserveButton({ tournamentId, open, mine, spotsLeft }: {
     <div className="flex flex-col gap-2">
       {mine ? (
         <>
-          <p className="font-semibold">
-            {mine === "confirmed" ? "✅ Tienes tu puesto reservado" : "⏳ Estás en lista de espera"}
+          <p className="flex items-center gap-2 font-semibold">
+            {mine === "confirmed" ? (
+              <><CheckCircle2 aria-hidden className="size-5 text-ok" /> Tienes tu puesto reservado</>
+            ) : (
+              <><Clock aria-hidden className="size-5 text-gold" /> Estás en lista de espera</>
+            )}
           </p>
           {open && (
-            <button className={`${buttonClass} bg-transparent! text-brand! border border-line`} disabled={pending}
+            <button className={buttonClass("secondary")} disabled={pending}
               onClick={() => start(async () => setState(await releaseSpot(tournamentId)))}>
-              Liberar mi puesto
+              {pending ? "Liberando…" : "Liberar mi puesto"}
             </button>
           )}
         </>
       ) : (
         <>
-          <input className={inputClass} placeholder="Deck que vas a usar (opcional)" value={deck}
-            onChange={(e) => setDeck(e.target.value)} maxLength={60} />
-          <button className={buttonClass} disabled={pending}
+          <label className="text-sm font-semibold">
+            Deck que vas a usar <span className="font-normal text-mute">(opcional)</span>
+            <input className={inputClass} placeholder="Ej.: Snake-Eye" value={deck}
+              onChange={(e) => setDeck(e.target.value)} maxLength={60} />
+          </label>
+          <button className={buttonClass()} disabled={pending}
             onClick={() => start(async () => setState(await reserveSpot(tournamentId, deck.trim() || null)))}>
-            {spotsLeft > 0 ? `Reservar mi puesto · quedan ${spotsLeft}` : "Apuntarme a la lista de espera"}
+            {pending ? "Reservando…" : spotsLeft > 0 ? `Reservar mi puesto · quedan ${spotsLeft}` : "Apuntarme a la lista de espera"}
           </button>
         </>
       )}
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state?.ok && <p className="text-sm text-green-700">{state.ok}</p>}
+      <Notice state={state} />
     </div>
   );
 }

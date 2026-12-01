@@ -1,35 +1,38 @@
 "use client";
 
+import { Swords, TrendingUp, Trophy, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS: { href: string; label: string; icon: string; also?: string[] }[] = [
-  { href: "/torneos", label: "Torneos", icon: "🏆" },
-  { href: "/ranking", label: "Ranking", icon: "📈", also: ["/jugadores"] },
-  { href: "/mi-partida", label: "Mi partida", icon: "⚔️" },
-  { href: "/perfil", label: "Perfil", icon: "👤" },
+const TABS: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
+  { href: "/torneos", label: "Torneos", icon: Trophy },
+  { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },
+  { href: "/mi-partida", label: "Mi partida", icon: Swords },
+  { href: "/perfil", label: "Perfil", icon: UserRound },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav
+      aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg/95 backdrop-blur"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto grid max-w-xl grid-cols-4">
-        {TABS.map((t) => {
-          const active = [t.href, ...(t.also ?? [])].some((h) => pathname.startsWith(h));
+        {TABS.map(({ href, label, icon: Icon, also }) => {
+          const active = [href, ...(also ?? [])].some((h) => pathname.startsWith(h));
           return (
-            <li key={t.href}>
+            <li key={href}>
               <Link
-                href={t.href}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${
                   active ? "text-brand" : "text-mute"
                 }`}
               >
-                <span aria-hidden className="text-lg leading-none">{t.icon}</span>
-                {t.label}
+                <Icon aria-hidden className="size-5" strokeWidth={active ? 2.25 : 1.75} />
+                {label}
               </Link>
             </li>
           );

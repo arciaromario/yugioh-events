@@ -1,6 +1,7 @@
+import { Trophy, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { Empty, PageHeader } from "@/components/ui";
+import { Empty, PageHeader, linkClass } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 
 interface Row {
@@ -16,7 +17,7 @@ export default async function RankingPage() {
     <>
       <PageHeader
         title="Ranking"
-        action={<Link href="/jugadores" className="text-sm font-semibold text-brand">Jugadores</Link>}
+        action={<Link href="/jugadores" className={linkClass}><UsersRound aria-hidden className="size-4" /> Jugadores</Link>}
       />
       {rows.length === 0 ? (
         <Empty>Aún nadie tiene las partidas mínimas para entrar al ranking.</Empty>
@@ -35,7 +36,12 @@ export default async function RankingPage() {
                 <span className="flex flex-wrap gap-x-2 text-xs text-mute">
                   <span className="whitespace-nowrap">{r.matches_played} partidas</span>
                   <span className="whitespace-nowrap">{Math.round((r.wins / Math.max(1, r.matches_played)) * 100)}% victorias</span>
-                  {r.titles > 0 && <span className="whitespace-nowrap">🏆 {r.titles}</span>}
+                  {r.titles > 0 && (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Trophy aria-hidden className="size-3.5 text-gold" />
+                      {r.titles} {r.titles === 1 ? "título" : "títulos"}
+                    </span>
+                  )}
                 </span>
               </span>
               <span className="font-display text-xl font-bold tabular-nums">{r.elo}</span>

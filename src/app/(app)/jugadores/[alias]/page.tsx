@@ -1,6 +1,8 @@
+import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayerProfile } from "@/components/PlayerProfile";
+import { linkClass } from "@/components/ui";
 import { loadPlayerProfile } from "@/lib/profile";
 import { getSessionProfile } from "@/lib/supabase/server";
 
@@ -13,9 +15,9 @@ export default async function JugadorPage({ params }: { params: Promise<{ alias:
 
   return (
     <>
-      <nav className="mb-3 flex justify-between text-sm font-semibold text-brand">
-        <Link href="/jugadores">← Jugadores</Link>
-        {data.profile.id === user?.id && <Link href="/perfil">Editar mi perfil</Link>}
+      <nav aria-label="Navegación del perfil" className="mb-1 flex justify-between">
+        <Link href="/jugadores" className={linkClass}><ArrowLeft aria-hidden className="size-4" /> Jugadores</Link>
+        {data.profile.id === user?.id && <Link href="/perfil" className={linkClass}><Pencil aria-hidden className="size-4" /> Editar mi perfil</Link>}
       </nav>
       <PlayerProfile data={data} />
     </>

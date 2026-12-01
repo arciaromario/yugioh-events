@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { updateProfile } from "@/app/actions";
-import { buttonClass, inputClass } from "@/components/ui";
+import { Notice, buttonClass, inputClass } from "@/components/ui";
 import type { Profile } from "@/lib/types";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
@@ -21,9 +21,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       <label className="text-sm font-semibold">Bio
         <textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={280} rows={3} className={`${inputClass} py-2`} />
       </label>
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state?.ok && <p className="text-sm text-green-700">{state.ok}</p>}
-      <button className={buttonClass} disabled={pending}>Guardar perfil</button>
+      <Notice state={state} />
+      <button className={buttonClass()} disabled={pending}>{pending ? "Guardando…" : "Guardar perfil"}</button>
     </form>
   );
 }
