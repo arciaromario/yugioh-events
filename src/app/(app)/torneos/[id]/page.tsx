@@ -92,7 +92,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
               {view.swissFinished
                 ? <>Fase suiza terminada. <span className="text-mute">El top cut llegará en la próxima entrega; mientras tanto la clasificación queda fija.</span></>
                 : pendingInRound > 0
-                  ? <>Ronda {current.number}: faltan <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar. <span className="text-mute">Puedes validar las que estén por confirmar.</span></>
+                  ? <>Ronda {current.number}: faltan <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar. <span className="text-mute">Puedes confirmar tú cualquier resultado desde la ronda.</span></>
                   : <>Ronda {current.number} completa. Ya puedes generar la siguiente.</>}
             </p>
           )}
@@ -128,7 +128,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
       {started && (
         <section aria-labelledby="sec-rondas" className="flex flex-col gap-3">
           <h2 id="sec-rondas" className="font-display text-xl font-bold tracking-tight">Rondas</h2>
-          <Rounds tournamentId={id} rounds={rounds} me={user?.id} isAdmin={isAdmin && t.status === "swiss"} />
+          <Rounds tournamentId={id} rounds={rounds} me={user?.id} isAdmin={isAdmin && t.status === "swiss"} bestOf={t.best_of} />
         </section>
       )}
 

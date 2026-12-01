@@ -119,9 +119,16 @@ export async function generateRound(id: string): Promise<ActionState> {
   }
 }
 
-/** The admin validates a reported result (e.g. when the opponent doesn't confirm). */
-export async function adminConfirm(id: string, matchId: string) {
-  return rpc("confirm_result", { p_match: matchId }, id, "Resultado validado.", "No se pudo validar.");
+/**
+ * El admin pone y confirma el resultado de una partida no cerrada: pendiente,
+ * por confirmar (valida lo reportado u otro marcador) o en disputa. Aplica el Elo.
+ */
+export async function adminSetResult(id: string, matchId: string, p1Games: number, p2Games: number) {
+  return rpc(
+    "admin_set_result",
+    { p_match: matchId, p_player1_games: p1Games, p_player2_games: p2Games },
+    id, "Resultado confirmado.", "No se pudo confirmar el resultado.",
+  );
 }
 
 // ── Edit (RF-11) ──

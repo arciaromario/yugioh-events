@@ -1,0 +1,96 @@
+"use client";
+
+import { Check, PencilLine } from "lucide-react";
+import { useState, useTransition } from "react";
+import type { ActionState } from "@/app/actions";
+import { Notice, buttonClass } from "@/components/ui";
+import { adminSetResult } from "./actions";
+
+const small = "min-h-11 px-3 text-sm";
+
+/**
+ * Control del admin para confirmar el resultado de una partida no cerrada.
+ * Con un resultado reportado ofrece validarlo con un toque; si no, o si está
+ * en disputa, el admin elige el marcador y lo confirma.
+ */
+export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, bestOf, allowDraw }: {
+  tournamentId: string;
+  matchId: string;
+  p1: string;
+  p2: string;
+  status: "pending" | "reported" | "disputed";
+  reported: [number, number] | null;
+  bestOf: 1 | 3;
+  allowDraw: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState<[number, number] | null>(null);
+  const [pending, start] = useTransition();
+  const [state, setState] = useState<ActionState>();
+
+  const options: [number, number][] = bestOf === 3
+    ? [[2, 0], [2, 1], [1, 2], [0, 2], ...(allowDraw ? [[1, 1] as [number, number]] : [])]
+    : [[1, 0], [0, 1], ...(allowDraw ? [[0, 0] as [number, number]] : [])];
+
+  const save = (score: [number, number]) =>
+    start(async () => {
+      const res = await adminSetResult(tournamentId, matchId, score[0], score[1]);
+      setState(res);
+      if (!res?.error) { setOpen(false); setChoice(null); }
+    });
+
+  const describe = ([a, b]: [number, number]) =>
+    a > b ? `gana ${p1} ${a}-${b}` : a < b ? `gana ${p2} ${b}-${a}` : `empate ${a}-${b}`;
+
+  if (!open) {
+    return (
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap justify-end gap-2">
+          {status === "reported" && reported && (
+            <button className={`${buttonClass()} ${small}`} disabled={pending} onClick={() => save(reported)}>
+              <Check aria-hidden className="size-4" /> {pending ? "Confirmando…" : `Validar ${reported[0]}-${reported[1]}`}
+            </button>
+          )}
+          <button className={`${buttonClass("secondary")} ${small}`} disabled={pending}
+            onClick={() => { setState(undefined); setChoice(status === "pending" ? null : reported); setOpen(true); }}>
+            <PencilLine aria-hidden className="size-4" />
+            {status === "reported" ? "Otro resultado" : status === "disputed" ? "Decidir resultado" : "Poner resultado"}
+          </button>
+        </div>
+        <Notice state={state} />
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-3 rounded-lg border border-line bg-card p-3" disabled={pending}>
+      <legend className="sr-only">Resultado de {p1} contra {p2}</legend>
+      <p className="text-sm">
+        Marcador de <b>{p1}</b> – <b>{p2}</b>
+        {status === "disputed" && reported && <span className="text-mute"> (reportado {reported[0]}-{reported[1]}, en disputa)</span>}
+      </p>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {options.map((o) => {
+          const selected = choice?.[0] === o[0] && choice?.[1] === o[1];
+          return (
+            <button key={o.join("-")} type="button" aria-pressed={selected} aria-label={describe(o)}
+              onClick={() => setChoice(o)}
+              className={`min-h-12 rounded-lg border font-display text-lg font-bold tabular-nums ${
+                selected ? "border-brand bg-brand/10 text-brand" : "border-line bg-bg hover:border-brand"
+              }`}>
+              {o[0]}-{o[1]}
+            </button>
+          );
+        })}
+      </div>
+      {choice && <p className="text-sm text-mute">Se confirmará: {describe(choice)}.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={`${buttonClass()} ${small}`} disabled={!choice || pending} onClick={() => choice && save(choice)}>
+          <Check aria-hidden className="size-4" /> {pending ? "Confirmando…" : "Confirmar resultado"}
+        </button>
+        <button type="button" className={`${buttonClass("secondary")} ${small}`} onClick={() => setOpen(false)}>Cancelar</button>
+      </div>
+      <Notice state={state} />
+    </fieldset>
+  );
+}

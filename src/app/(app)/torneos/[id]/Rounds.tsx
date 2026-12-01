@@ -1,6 +1,5 @@
-import { ActionButton } from "@/components/ActionButton";
 import type { TournamentRound } from "@/lib/tournament";
-import { adminConfirm } from "./actions";
+import { AdminResult } from "./AdminResult";
 
 const STATUS: Record<string, { label: string; tone: string }> = {
   pending: { label: "Pendiente", tone: "text-mute" },
@@ -9,9 +8,9 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   confirmed: { label: "Confirmada", tone: "text-ok" },
 };
 
-/** Pairings and results for each round, the most recent one open (RF-25). */
-export function Rounds({ tournamentId, rounds, me, isAdmin }: {
-  tournamentId: string; rounds: TournamentRound[]; me?: string; isAdmin: boolean;
+/** Emparejamientos y resultados de cada ronda, con la más reciente abierta (RF-25). */
+export function Rounds({ tournamentId, rounds, me, isAdmin, bestOf }: {
+  tournamentId: string; rounds: TournamentRound[]; me?: string; isAdmin: boolean; bestOf: 1 | 3;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -41,10 +40,17 @@ export function Rounds({ tournamentId, rounds, me, isAdmin }: {
                     )}
                     <span className={`text-xs font-semibold ${s.tone}`}>{m.p2 ? s.label : ""}</span>
                   </div>
-                  {isAdmin && m.status === "reported" && (
-                    <div className="self-end">
-                      <ActionButton small icon="check" label="Validar resultado" action={adminConfirm.bind(null, tournamentId, m.id)} pendingLabel="Validando…" />
-                    </div>
+                  {isAdmin && m.p2 && m.status !== "confirmed" && (
+                    <AdminResult
+                      tournamentId={tournamentId}
+                      matchId={m.id}
+                      p1={m.p1.alias}
+                      p2={m.p2.alias}
+                      status={m.status}
+                      reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null}
+                      bestOf={bestOf}
+                      allowDraw={r.phase === "swiss"}
+                    />
                   )}
                 </li>
               );
