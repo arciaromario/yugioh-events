@@ -8,9 +8,9 @@ import { ImageDropzone } from "@/components/ImageDropzone";
 import { Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
-const SIZE = 256;
+const SIZE = 1024; // the photo is used as a full-width cover
 
-/** Recorta al centro, reduce a 256×256 y convierte a WebP antes de subir. */
+/** Recorta al centro, reduce a 1024×1024 y convierte a WebP antes de subir. */
 async function toSquareWebp(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error("No se pudo leer la imagen. Prueba con otra en JPG o PNG.");

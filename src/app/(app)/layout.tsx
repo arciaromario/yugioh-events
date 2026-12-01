@@ -7,7 +7,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <>
       <main
         className="mx-auto max-w-xl px-4 pb-28"
-        style={{ paddingTop: "calc(env(safe-area-inset-top) + 1.25rem)" }}
+        style={{ "--main-pt": "calc(env(safe-area-inset-top) + 1.25rem)", paddingTop: "var(--main-pt)" } as React.CSSProperties}
       >
         {hasSupabaseEnv() ? children : <SetupNotice />}
       </main>
