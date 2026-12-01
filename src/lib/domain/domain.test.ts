@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { eloChange, expectedScore } from "./elo";
+import { recommendFormat } from "./format";
+import { computeStandings } from "./standings";
+import { pairFirstRound, pairSwissRound } from "./swiss";
+import { bracketSeeds, topCutPairings } from "./topcut";
+import type { MatchResult } from "./results";
+
+const veteran = (rating: number) => ({ rating, matchesPlayed: 50 });
+
+describe("elo", () => {
+  it("da +16 entre iguales y -16 al perdedor", () => {
+    expect(eloChange(veteran(1500), veteran(1500), 1)).toEqual({ deltaA: 16, deltaB: -16 });
+  });
+  it("premia más la sorpresa", () => {
+    expect(eloChange(veteran(1400), veteran(1600), 1).deltaA).toBe(24);
+    expect(eloChange(veteran(1600), veteran(1400), 1).deltaA).toBe(8);
+  });
+  it("usa K provisional en las primeras partidas", () => {
+    expect(eloChange({ rating: 1500, matchesPlayed: 0 }, veteran(1500), 1).deltaA).toBe(20);
+  });
+  it("empate entre iguales no mueve el Elo", () => {
+    expect(eloChange(veteran(1500), veteran(1500), 0.5)).toEqual({ deltaA: 0, deltaB: 0 });
+    expect(expectedScore(1500, 1500)).toBe(0.5);
+  });
+});
+
+describe("formato", () => {
+  it("sigue la tabla del MVP", () => {
+    expect(recommendFormat(6)).toEqual({ swissRounds: 3, topCut: 2 });
+    expect(recommendFormat(9)).toEqual({ swissRounds: 4, topCut: 4 });
+    expect(recommendFormat(16)).toEqual({ swissRounds: 5, topCut: 8 });
+    expect(recommendFormat(30)).toEqual({ swissRounds: 6, topCut: 8 });
+    expect(recommendFormat(45)).toEqual({ swissRounds: 6, topCut: 16 });
+    expect(() => recommendFormat(3)).toThrow();
+  });
+});
+
+describe("top cut", () => {
+  it("cruza por posición", () => {
+    expect(bracketSeeds(4)).toEqual([[1, 4], [2, 3]]);
+    expect(bracketSeeds(8)).toEqual([[1, 8], [4, 5], [2, 7], [3, 6]]);
+    expect(topCutPairings(["a", "b", "c", "d", "e"], 4).map((p) => [p.player1Id, p.player2Id]))
+      .toEqual([["a", "d"], ["b", "c"]]);
+  });
+});
+
+describe("suizo", () => {
+  const players = ["p1", "p2", "p3", "p4", "p5", "p6", "p7"];
+
+  it("ronda 1 empareja a todos y da un bye con número impar", () => {
+    const r = pairFirstRound(players, () => 0.42);
+    const ids = r.flatMap((p) => [p.player1Id, p.player2Id]).filter(Boolean);
+    expect(new Set(ids).size).toBe(7);
+    expect(r.filter((p) => p.player2Id === null)).toHaveLength(1);
+  });
+
+  it("3 rondas sin revanchas ni byes repetidos, con desempates", () => {
+    const matches: MatchResult[] = [];
+    let pairings = pairFirstRound(players, () => 0.3);
+    for (let round = 1; round <= 3; round++) {
+      for (const p of pairings) {
+        // gana siempre el jugador con id menor
+        const p1wins = p.player2Id === null || p.player1Id < p.player2Id;
+        matches.push({ round, player1Id: p.player1Id, player2Id: p.player2Id,
+          player1Games: p1wins ? 2 : 1, player2Games: p1wins ? 1 : 2 });
+      }
+      if (round < 3) pairings = pairSwissRound(computeStandings(players, matches));
+    }
+    const seen = new Set<string>();
+    const byes = new Set<string>();
+    for (const m of matches) {
+      if (m.player2Id === null) {
+        expect(byes.has(m.player1Id)).toBe(false);
+        byes.add(m.player1Id);
+        continue;
+      }
+      const key = [m.player1Id, m.player2Id].sort().join("-");
+      expect(seen.has(key)).toBe(false);
+      seen.add(key);
+    }
+    const standings = computeStandings(players, matches);
+    expect(standings[0].playerId).toBe("p1");
+    expect(standings[0].points).toBe(9);
+    for (let i = 1; i < standings.length; i++) {
+      expect(standings[i - 1].points).toBeGreaterThanOrEqual(standings[i].points);
+    }
+  });
+});
