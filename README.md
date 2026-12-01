@@ -84,9 +84,10 @@ Un jugador no puede cambiarse el rol ni el Elo: un trigger protege esos campos.
 - [x] Auth, perfil, lista y detalle de torneos, reserva de puesto
 - [x] Reportar, confirmar y disputar resultados
 - [x] Ranking Elo
+- [x] Perfil completo: avatar, gráfica de Elo, récord, torneos; lista de jugadores con buscador
 - [x] Crear y publicar torneos (admin)
 - [ ] Admin: cerrar inscripciones, iniciar el torneo, generar rondas suizas y el top
 - [ ] Clasificación en vivo y bracket en el detalle del torneo
-- [ ] Historial de torneos, cara a cara y gráfica de Elo
+- [ ] Historial de torneos y cara a cara
 - [ ] Panel de admin: disputas, usuarios, ajustes y temporadas
 - [ ] Tiempo real en la pantalla "Mi partida"

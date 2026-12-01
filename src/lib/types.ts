@@ -41,3 +41,30 @@ export const STATUS_LABEL: Record<TournamentStatus, string> = {
   finished: "Finalizado",
   cancelled: "Cancelado",
 };
+
+export interface PlayerStats {
+  player_id: string;
+  ranking_position: number | null;
+  wins: number;
+  draws: number;
+  losses: number;
+  tournaments_played: number;
+  tops: number;
+  titles: number;
+}
+
+export interface EloPoint {
+  elo_before: number;
+  elo_after: number;
+  delta: number;
+  created_at: string;
+}
+
+export interface RecentTournament {
+  id: string;
+  name: string;
+  starts_at: string;
+  final_position: number | null;
+  players: number;
+  top_cut: number | null;
+}

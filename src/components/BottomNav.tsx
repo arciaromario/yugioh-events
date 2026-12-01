@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS = [
+const TABS: { href: string; label: string; icon: string; also?: string[] }[] = [
   { href: "/torneos", label: "Torneos", icon: "🏆" },
-  { href: "/ranking", label: "Ranking", icon: "📈" },
+  { href: "/ranking", label: "Ranking", icon: "📈", also: ["/jugadores"] },
   { href: "/mi-partida", label: "Mi partida", icon: "⚔️" },
   { href: "/perfil", label: "Perfil", icon: "👤" },
 ];
@@ -19,7 +19,7 @@ export function BottomNav() {
     >
       <ul className="mx-auto grid max-w-xl grid-cols-4">
         {TABS.map((t) => {
-          const active = pathname.startsWith(t.href);
+          const active = [t.href, ...(t.also ?? [])].some((h) => pathname.startsWith(h));
           return (
             <li key={t.href}>
               <Link

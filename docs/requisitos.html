@@ -238,10 +238,10 @@ const S={
  'RF-03':['todo'],
  'RF-04':['part','Las reservas ya rechazan cuentas desactivadas. Falta la pantalla del admin para desactivarlas.'],
  'RF-05':['done','Un trigger impide que un jugador se cambie el rol o el Elo.'],
- 'RF-06':['part','Alias, nombre, bio y deck favorito. Falta subir el avatar.'],
+ 'RF-06':['done','Alias, nombre, bio, deck favorito y avatar. La foto se recorta y se reduce a 256 px en WebP antes de subirla; cada jugador solo puede escribir en su carpeta.'],
  'RF-07':['done'],
- 'RF-08':['part','Muestra Elo, Elo máximo, partidas y los últimos cambios de Elo. Faltan la gráfica, el % de victorias y los torneos.'],
- 'RF-09':['todo'],
+ 'RF-08':['done','Elo, máximo, posición en el ranking, gráfica de evolución, ganadas, empates, perdidas y % de victorias, torneos jugados, tops y títulos, y los últimos 10 torneos con su posición ("2.º de 8").'],
+ 'RF-09':['done','Pantalla Jugadores, accesible desde el Ranking, con buscador por alias. Cada jugador enlaza a su perfil.'],
  'RF-10':['done','Formulario del admin, con opción de publicar directamente.'],
  'RF-11':['todo'],
  'RF-12':['part','Los 7 estados existen en la base de datos. Desde la app solo se pasa de Borrador a Publicado.'],
@@ -269,7 +269,7 @@ const S={
  'RF-34':['todo'],
  'RF-35':['done','K = 40 en las primeras 10 partidas, K = 32 después. Los byes no cuentan.'],
  'RF-36':['part','Se guarda el Elo antes y después de cada partida. Falta recalcular al corregir.'],
- 'RF-37':['part','Posición, alias, Elo, partidas, % de victorias y títulos. Faltan el avatar y la variación del último torneo.'],
+ 'RF-37':['part','Posición, avatar, alias, Elo, partidas, % de victorias y títulos, con enlace al perfil. Falta la variación del último torneo.'],
  'RF-38':['todo','Las tablas de temporadas ya existen.'],
  'RF-39':['todo'],
  'RF-40':['todo'],
@@ -361,7 +361,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El código está escrito y compila, y la lógica del torneo tiene tests, pero todavía no se ha probado de punta a punta contra una base de datos. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed y el módulo de perfil ya están probados contra Supabase local, con un navegador y con pruebas de permisos. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];
