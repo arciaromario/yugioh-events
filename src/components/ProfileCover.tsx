@@ -3,14 +3,14 @@ import Link from "next/link";
 import { colorFor } from "@/components/Avatar";
 
 /**
- * Bleed: on mobile the cover runs edge to edge and up under the status bar
+ * Bleed: on mobile the cover runs edge to edge and starts right under the app bar
  * (cancels the main padding); from 640px it sits inside the column with rounded corners.
  */
 export const COVER_BLEED = "-mx-4 -mt-[var(--main-pt)] w-[calc(100%+2rem)] sm:mx-0 sm:mt-0 sm:w-full";
 export const COVER_FRAME = "relative flex aspect-square max-h-[60svh] flex-col justify-end overflow-hidden text-white sm:rounded-2xl";
 
-/** Top offset for floating buttons over the cover (below the status bar). */
-export const COVER_TOP = { top: "calc(env(safe-area-inset-top) + 0.75rem)" };
+/** Top offset for floating buttons over the cover. */
+export const COVER_TOP = { top: "0.75rem" };
 
 /** Background of the cover: the photo, or the player's color with their initial in the center. */
 export function CoverArt({ alias, url }: { alias: string; url: string | null }) {

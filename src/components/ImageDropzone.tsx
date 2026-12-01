@@ -133,10 +133,10 @@ export function ImageDropzone({
           {preview}
           {children}
 
-          {/* Visible action: top-right, below the status bar */}
+          {/* Visible action: top-right corner of the cover */}
           <span
             className="absolute right-3 z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-black/45 px-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors group-hover:bg-black/60"
-            style={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
+            style={{ top: "0.75rem" }}
           >
             <Camera aria-hidden className="size-4" /> {label}
           </span>

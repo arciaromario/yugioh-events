@@ -1,5 +1,6 @@
 import { LogOut, UserX } from "lucide-react";
 import { signOut } from "@/app/actions";
+import { AppBar } from "@/components/AppBar";
 import { BottomNav } from "@/components/BottomNav";
 import { SetupNotice } from "@/components/SetupNotice";
 import { buttonClass } from "@/components/ui";
@@ -29,9 +30,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
+      {profile && <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} />}
+      {/* pb leaves room for the bottom nav plus a FAB (56px + spacing) */}
       <main
-        className="mx-auto max-w-xl px-4 pb-28"
-        style={{ "--main-pt": "calc(env(safe-area-inset-top) + 1.25rem)", paddingTop: "var(--main-pt)" } as React.CSSProperties}
+        className="mx-auto max-w-xl px-4 pb-44"
+        style={{ "--main-pt": "1.25rem", paddingTop: "var(--main-pt)" } as React.CSSProperties}
       >
         {ready ? children : <SetupNotice />}
       </main>

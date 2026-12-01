@@ -1,5 +1,7 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, linkClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { CreateTournamentForm } from "./CreateTournamentForm";
 
@@ -10,6 +12,7 @@ export default async function AdminPage() {
 
   return (
     <>
+      <Link href="/torneos" className={linkClass}><ArrowLeft aria-hidden className="size-4" /> Torneos</Link>
       <PageHeader title="Nuevo torneo" />
       <CreateTournamentForm formats={settings?.game_formats ?? ["Avanzado (TCG)"]} />
     </>

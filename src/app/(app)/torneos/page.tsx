@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { Card, Empty, PageHeader, buttonClass } from "@/components/ui";
+import { Fab } from "@/components/Fab";
+import { Card, Empty, PageHeader } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { STATUS_LABEL, type Tournament } from "@/lib/types";
 
@@ -26,12 +27,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader
-        title="Torneos"
-        action={profile?.role === "admin" && (
-          <Link href="/admin" className={`${buttonClass()} px-3 text-sm`}><Plus aria-hidden className="size-4" /> Nuevo</Link>
-        )}
-      />
+      <PageHeader title="Torneos" />
       <nav aria-label="Filtrar torneos" className="mb-4 grid grid-cols-3 rounded-lg bg-card p-1 text-sm font-semibold">
         {(Object.keys(TABS) as Tab[]).map((t) => (
           <Link key={t} href={`/torneos?tab=${t}`} aria-current={t === tab ? "page" : undefined}
@@ -65,6 +61,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
+      {profile?.role === "admin" && <Fab href="/admin" label="Nuevo torneo" icon={Plus} />}
     </>
   );
 }

@@ -1,14 +1,14 @@
 "use client";
 
-import { Swords, TrendingUp, Trophy, UserRound, type LucideIcon } from "lucide-react";
+import { Swords, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
-  { href: "/torneos", label: "Torneos", icon: Trophy },
+/** Each tab is active on its route and on the ones in `also` (except those in `not`). */
+const TABS: { href: string; label: string; icon: LucideIcon; also?: string[]; not?: string[] }[] = [
+  { href: "/torneos", label: "Torneos", icon: Trophy, also: ["/admin"], not: ["/admin/usuarios"] },
   { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },
   { href: "/mi-partida", label: "Mi partida", icon: Swords },
-  { href: "/perfil", label: "Perfil", icon: UserRound },
 ];
 
 export function BottomNav() {
@@ -19,9 +19,10 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg/95 backdrop-blur"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
-        {TABS.map(({ href, label, icon: Icon, also }) => {
-          const active = [href, ...(also ?? [])].some((h) => pathname.startsWith(h));
+      <ul className="mx-auto grid max-w-xl grid-cols-3">
+        {TABS.map(({ href, label, icon: Icon, also, not }) => {
+          const active =
+            [href, ...(also ?? [])].some((h) => pathname.startsWith(h)) && !(not ?? []).some((h) => pathname.startsWith(h));
           return (
             <li key={href}>
               <Link

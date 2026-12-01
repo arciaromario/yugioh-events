@@ -373,7 +373,7 @@ const ds=E.map(([,a,b])=>Math.round(K*(1-exp(a,b))));
 document.getElementById('elo').innerHTML=E.map(([l],i)=>`<div class="ex"><span>${l}</span><i class="${i==2?'g':''}" style="width:${ds[i]/K*100}%"></i><b>+${ds[i]}</b></div>`).join('');
 
 const R=[
- ['RNF-01','Mobile first: cómoda a 360 px, botones grandes y navegación inferior en 4 pestañas (Torneos · Ranking · Mi partida · Perfil).','done'],
+ ['RNF-01','Mobile first: cómoda a 360 px y botones grandes. Barra superior con el logo y tu avatar (abre tu perfil), navegación inferior en 3 pestañas (Torneos · Ranking · Mi partida) y botón flotante para la acción principal de cada pantalla, como Nuevo torneo.','done'],
  ['RNF-02','PWA: se puede instalar en el móvil desde el navegador, sin app nativa.','done'],
  ['RNF-03','Reservar un puesto o confirmar un resultado se hace en 3 toques o menos.','done'],
  ['RNF-04','Los permisos por rol y las reglas (cupo, quién puede confirmar, cálculo de Elo) se validan en el servidor, no solo en la interfaz.','done'],
