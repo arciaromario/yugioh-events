@@ -19,7 +19,7 @@ All UI work (new screens, components, styles, copy, fixes) goes through the `imp
 
 1. Load the skill and run `impeccable context` once per session.
 2. Use the playbook that fits (`polish`, `harden`, `adapt`, `layout`…; new screens via new-work) and read `reference/craft-floor.md` before editing UI.
-3. Use the design system's tokens and components: colors from `globals.css` (`--brand`, `--brand-solid`, `--ok`, `--danger`, `--gold`…), `buttonClass(variant)`, `Notice`, `inputClass`, `linkClass`, lucide icons. No hand-written colors and no emoji as icons.
+3. Use the design system's tokens and components: colors from `globals.css` (`--brand`, `--brand-solid`, `--ok`, `--danger`, `--gold`…), `buttonClass(variant)`, `Notice`, `inputClass`, `linkClass`, `ImageDropzone` (any image upload), lucide icons. No hand-written colors and no emoji as icons.
 4. Before closing: check the render in light and dark mode at 390px (contrast ≥ 4.5:1, labels, visible focus, 44px targets) and act on the detector's findings.
 
 The project doesn't have a `PRODUCT.md` or `DESIGN.md` yet; the current code is the design reference. Suggest `/impeccable init` before a new major screen.
