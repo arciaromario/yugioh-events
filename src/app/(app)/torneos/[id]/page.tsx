@@ -77,6 +77,9 @@ export default async function TorneoPage({ params, searchParams }: {
         </div>
       </div>
 
+      {/* Pestañas del torneo en curso: todo su contenido va debajo */}
+      {started && <TabBar label="Secciones del torneo" tabs={tabs} active={tab} />}
+
       {/* Detalles */}
       {showInfo && <>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-xl border border-line bg-card p-4 text-sm">
@@ -133,7 +136,6 @@ export default async function TorneoPage({ params, searchParams }: {
       {preStart && <ReserveButton tournamentId={t.id} open={open} mine={mine?.status} spotsLeft={Math.max(0, t.capacity - confirmed.length)} />}
 
       {/* Torneo en curso, por pestañas */}
-      {started && <TabBar label="Secciones del torneo" tabs={tabs} active={tab} />}
 
       {shownRound && (
         <section aria-label={tabs.find((x) => x.key === tab)?.label} className="flex flex-col gap-3">
