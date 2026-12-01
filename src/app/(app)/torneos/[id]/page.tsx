@@ -1,77 +1,207 @@
+import { ArrowLeft, Pencil } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, PageHeader } from "@/components/ui";
-import { recommendFormat, MIN_PLAYERS } from "@/lib/domain/format";
+import { ActionButton } from "@/components/ActionButton";
+import { Avatar } from "@/components/Avatar";
+import { FabAction } from "@/components/FabAction";
+import { StatusPill } from "@/components/StatusPill";
+import { buttonClass, linkClass } from "@/components/ui";
+import { formatDateTime } from "@/lib/datetime";
+import { MIN_PLAYERS, recommendFormat } from "@/lib/domain/format";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { STATUS_LABEL, type Tournament } from "@/lib/types";
+import { loadTournament } from "@/lib/tournament";
+import {
+  cancelTournament, closeRegistration, generateRound, publishTournament, removePlayer, reopenRegistration,
+} from "./actions";
+import { AddPlayer } from "./AddPlayer";
 import { ReserveButton } from "./ReserveButton";
+import { Rounds } from "./Rounds";
+import { Standings } from "./Standings";
+import { StructureForm } from "./StructureForm";
+
 
 export default async function TorneoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, user } = await getSessionProfile();
-  const { data: t } = await supabase.from("tournaments").select("*").eq("id", id).single<Tournament>();
-  if (!t) notFound();
+  const { supabase, user, profile } = await getSessionProfile();
+  const view = await loadTournament(supabase, id);
+  if (!view) notFound();
 
-  const { data: regs } = await supabase
-    .from("registrations")
-    .select("player_id, status, deck_name, created_at, profiles(alias, elo)")
-    .eq("tournament_id", id)
-    .in("status", ["confirmed", "waitlist"])
-    .order("created_at");
-  const players = (regs ?? []) as unknown as {
-    player_id: string; status: string; deck_name: string | null; profiles: { alias: string; elo: number };
-  }[];
-  const confirmed = players.filter((p) => p.status === "confirmed");
-  const waitlist = players.filter((p) => p.status === "waitlist");
-  const mine = players.find((p) => p.player_id === user?.id);
+  const { tournament: t, confirmed, waitlist, rounds, standings, current } = view;
+  const isAdmin = profile?.role === "admin";
+  const preStart = ["draft", "published", "registration_closed"].includes(t.status);
+  const started = rounds.length > 0;
+  const mine = view.registrations.find((r) => r.player.id === user?.id);
   const open = t.status === "published" && new Date(t.registration_deadline) > new Date();
-  const format = confirmed.length >= MIN_PLAYERS ? recommendFormat(confirmed.length) : null;
+  const proposal = confirmed.length >= MIN_PLAYERS ? recommendFormat(confirmed.length) : null;
+  const pendingInRound = current ? current.matches.length - current.confirmed : 0;
+
+  // Players the admin can add by hand.
+  let candidates: { id: string; alias: string }[] = [];
+  if (isAdmin && preStart && t.status !== "draft") {
+    const taken = new Set(view.registrations.map((r) => r.player.id));
+    const { data } = await supabase.from("profiles").select("id, alias").eq("is_active", true).order("alias");
+    candidates = (data ?? []).filter((p) => !taken.has(p.id));
+  }
 
   return (
-    <>
-      <PageHeader title={t.name} />
-      <Card className="mb-4">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-          <dt className="text-mute">Fecha</dt>
-          <dd>{new Date(t.starts_at).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}</dd>
-          <dt className="text-mute">Lugar</dt><dd>{t.location ?? "Por definir"}</dd>
-          <dt className="text-mute">Formato</dt><dd>{t.game_format} · Bo{t.best_of}</dd>
-          <dt className="text-mute">Estado</dt><dd>{STATUS_LABEL[t.status]}</dd>
-          <dt className="text-mute">Inscripción hasta</dt>
-          <dd>{new Date(t.registration_deadline).toLocaleString("es", { dateStyle: "short", timeStyle: "short" })}</dd>
-          <dt className="text-mute">Estructura</dt>
-          <dd>
-            {t.swiss_rounds
-              ? `${t.swiss_rounds} rondas + top ${t.top_cut}`
-              : format ? `${format.swissRounds} rondas + top ${format.topCut} (propuesta)` : `Mínimo ${MIN_PLAYERS} jugadores`}
-          </dd>
-        </dl>
-        {t.description && <p className="mt-3 whitespace-pre-line text-sm">{t.description}</p>}
-      </Card>
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link href="/torneos" className={linkClass}><ArrowLeft aria-hidden className="size-4" /> Torneos</Link>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t.name}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <StatusPill status={t.status} />
+          {t.status === "swiss" && t.swiss_rounds && (
+            <span className="text-sm text-mute tabular-nums">Ronda {t.current_round} de {t.swiss_rounds}</span>
+          )}
+        </div>
+      </div>
 
-      <ReserveButton
-        tournamentId={t.id}
-        open={open}
-        mine={mine?.status as "confirmed" | "waitlist" | undefined}
-        spotsLeft={Math.max(0, t.capacity - confirmed.length)}
-      />
+      {/* Details */}
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-xl border border-line bg-card p-4 text-sm">
+        <dt className="text-mute">Fecha</dt><dd>{formatDateTime(t.starts_at)}</dd>
+        <dt className="text-mute">Lugar</dt><dd>{t.location ?? "Por definir"}</dd>
+        <dt className="text-mute">Formato</dt><dd>{t.game_format} · Bo{t.best_of}</dd>
+        {preStart && <><dt className="text-mute">Inscripción</dt><dd>Hasta el {formatDateTime(t.registration_deadline)}</dd></>}
+        <dt className="text-mute">Estructura</dt>
+        <dd>
+          {t.swiss_rounds
+            ? `${t.swiss_rounds} rondas suizas${t.top_cut ? ` + top ${t.top_cut}` : ""}`
+            : proposal ? `${proposal.swissRounds} rondas + top ${proposal.topCut} (propuesta)` : `Mínimo ${MIN_PLAYERS} jugadores`}
+        </dd>
+      </dl>
+      {t.description && <p className="-mt-2 whitespace-pre-line">{t.description}</p>}
 
-      <h2 className="mt-6 mb-2 font-display text-xl font-bold">
-        Inscritos <span className="tabular-nums text-mute">{confirmed.length}/{t.capacity}</span>
-      </h2>
-      <ol className="divide-y divide-line rounded-xl border border-line">
-        {confirmed.map((p, i) => (
-          <li key={p.player_id} className="flex items-center justify-between gap-3 px-4 py-3">
-            <span><span className="mr-2 tabular-nums text-mute">{i + 1}</span>{p.profiles.alias}</span>
-            <span className="text-sm tabular-nums text-mute">{p.profiles.elo}</span>
-          </li>
-        ))}
-        {confirmed.length === 0 && <li className="px-4 py-3 text-mute">Aún no hay inscritos.</li>}
-      </ol>
-      {waitlist.length > 0 && (
-        <p className="mt-3 text-sm text-mute">
-          Lista de espera: {waitlist.map((p) => p.profiles.alias).join(", ")}
-        </p>
+      {/* Admin management (before and during the Swiss phase) */}
+      {isAdmin && (preStart || t.status === "swiss") && (
+        <section aria-labelledby="sec-gestion" className="flex flex-col gap-4 rounded-xl border border-line p-4">
+          <h2 id="sec-gestion" className="font-display text-lg font-bold">Gestión</h2>
+          {t.status === "draft" && <p className="text-sm text-mute">Borrador: solo lo ven los admins. Publícalo para abrir las reservas.</p>}
+          {t.status === "published" && (
+            <p className="text-sm text-mute">
+              Inscripciones abiertas: {confirmed.length} de {t.capacity} puestos. Al cerrarlas, el sistema propone las rondas y el top; podrás ajustarlos antes de empezar.
+            </p>
+          )}
+          {t.status === "registration_closed" && (
+            <>
+              <p className="text-sm text-mute">Inscripciones cerradas con {confirmed.length} jugadores. Ajusta la estructura si quieres y pulsa Iniciar torneo.</p>
+              <StructureForm id={id} players={confirmed.length} rounds={t.swiss_rounds ?? 3} top={t.top_cut ?? 0} />
+            </>
+          )}
+          {t.status === "swiss" && current && (
+            <p className="text-sm">
+              {view.swissFinished
+                ? <>Fase suiza terminada. <span className="text-mute">El top cut llegará en la próxima entrega; mientras tanto la clasificación queda fija.</span></>
+                : pendingInRound > 0
+                  ? <>Ronda {current.number}: faltan <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar. <span className="text-mute">Puedes validar las que estén por confirmar.</span></>
+                  : <>Ronda {current.number} completa. Ya puedes generar la siguiente.</>}
+            </p>
+          )}
+          {preStart && (
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/torneos/${id}/editar`} className={`${buttonClass("secondary")} min-h-11 px-3 text-sm`}>
+                <Pencil aria-hidden className="size-4" /> Editar
+              </Link>
+              {t.status === "registration_closed" && (
+                <ActionButton small icon="unlock" label="Reabrir inscripciones" action={reopenRegistration.bind(null, id)} />
+              )}
+              <ActionButton
+                small icon="cancel" variant="danger-outline" label="Cancelar torneo"
+                action={cancelTournament.bind(null, id)}
+                confirm={{ text: `¿Cancelar «${t.name}»? Pasará a Finalizados como cancelado y no se podrá jugar.`, cta: "Sí, cancelar" }}
+              />
+            </div>
+          )}
+          {t.status !== "draft" && preStart && <AddPlayer id={id} candidates={candidates} />}
+        </section>
       )}
-    </>
+
+      {/* Spot reservation */}
+      {preStart && <ReserveButton tournamentId={t.id} open={open} mine={mine?.status} spotsLeft={Math.max(0, t.capacity - confirmed.length)} />}
+
+      {/* Tournament under way */}
+      {started && standings.length > 0 && (
+        <section aria-labelledby="sec-clasificacion" className="flex flex-col gap-3">
+          <h2 id="sec-clasificacion" className="font-display text-xl font-bold tracking-tight">Clasificación</h2>
+          <Standings rows={standings} topCut={t.top_cut ?? 0} me={user?.id} />
+        </section>
+      )}
+      {started && (
+        <section aria-labelledby="sec-rondas" className="flex flex-col gap-3">
+          <h2 id="sec-rondas" className="font-display text-xl font-bold tracking-tight">Rondas</h2>
+          <Rounds tournamentId={id} rounds={rounds} me={user?.id} isAdmin={isAdmin && t.status === "swiss"} />
+        </section>
+      )}
+
+      {/* Signups (before starting) */}
+      {!started && (
+        <section aria-labelledby="sec-inscritos" className="flex flex-col gap-3">
+          <h2 id="sec-inscritos" className="font-display text-xl font-bold tracking-tight">
+            Inscritos <span className="text-mute tabular-nums">{confirmed.length}/{t.capacity}</span>
+          </h2>
+          {confirmed.length === 0 ? (
+            <p className="text-sm text-mute">Aún no hay inscritos.</p>
+          ) : (
+            <ol className="divide-y divide-line border-y border-line">
+              {confirmed.map((r, i) => (
+                <li key={r.player.id} className="flex min-h-14 items-center gap-3 py-2">
+                  <span className="w-5 text-right text-sm text-mute tabular-nums">{i + 1}</span>
+                  <Avatar alias={r.player.alias} url={r.player.avatar_url} size={32} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{r.player.alias}</span>
+                    {r.deck && <span className="block truncate text-xs text-mute">{r.deck}</span>}
+                  </span>
+                  <span className="text-sm text-mute tabular-nums">{r.player.elo}</span>
+                  {isAdmin && preStart && (
+                    <ActionButton
+                      small icon="trash" variant="danger-outline" label="Quitar"
+                      action={removePlayer.bind(null, id, r.player.id)}
+                      confirm={{ text: `¿Quitar a ${r.player.alias} del torneo?`, cta: "Quitar" }}
+                    />
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+          {waitlist.length > 0 && (
+            <p className="text-sm text-mute">Lista de espera: {waitlist.map((r) => r.player.alias).join(", ")}</p>
+          )}
+        </section>
+      )}
+
+      {/* Main action of each state, in the FAB (admin) */}
+      {isAdmin && t.status === "draft" && <FabAction icon="play" label="Publicar" action={publishTournament.bind(null, id)} />}
+      {isAdmin && t.status === "published" && (
+        <FabAction
+          icon="lock" label="Cerrar inscripciones" action={closeRegistration.bind(null, id)}
+          confirm={{
+            title: "¿Cerrar las inscripciones?",
+            text: proposal
+              ? `Nadie más podrá reservar. Con ${confirmed.length} jugadores se proponen ${proposal.swissRounds} rondas y top ${proposal.topCut}; podrás ajustarlo y reabrir si hace falta.`
+              : `Hacen falta al menos ${MIN_PLAYERS} inscritos (hay ${confirmed.length}).`,
+            cta: "Cerrar inscripciones",
+          }}
+        />
+      )}
+      {isAdmin && t.status === "registration_closed" && (
+        <FabAction
+          icon="play" label="Iniciar torneo" action={generateRound.bind(null, id)}
+          confirm={{
+            title: "¿Iniciar el torneo?",
+            text: `Se empareja la ronda 1 al azar entre los ${confirmed.length} jugadores${confirmed.length % 2 ? " (uno tendrá bye)" : ""}. Después ya no se podrá editar, cancelar ni cambiar inscritos.`,
+            cta: "Iniciar",
+          }}
+        />
+      )}
+      {isAdmin && view.canAdvance && current && (
+        <FabAction
+          icon="next" label={`Generar ronda ${current.number + 1}`} action={generateRound.bind(null, id)}
+          confirm={{
+            title: `¿Generar la ronda ${current.number + 1}?`,
+            text: "Se empareja por puntos, sin repetir rivales; si hay número impar, el bye va al peor clasificado que aún no lo haya tenido.",
+            cta: "Generar ronda",
+          }}
+        />
+      )}
+    </div>
   );
 }

@@ -175,7 +175,7 @@ footer{font-size:14px;color:var(--mute)}
         <li>El top 4 se juega con cruces 1–4 y 2–3, y la final define al campeón.</li>
         <li>El torneo aparece en el historial y en cada perfil con su posición final, y el ranking muestra el Elo actualizado.</li>
       </ol>
-      <p class="lead" style="font-size:14px">Hoy se cumplen los pasos 1 y 4. Los pasos 2, 3 y 5 tienen la lógica lista y les falta la pantalla del admin para iniciar el torneo y generar las rondas.</p>
+      <p class="lead" style="font-size:14px">Hoy se cumplen los pasos 1 a 4: publicar, inscribir, emparejar las rondas suizas con byes y confirmar resultados con Elo. Faltan el top cut (paso 5) y el historial (paso 6).</p>
     </div>
   </div>
 </section>
@@ -243,12 +243,12 @@ const S={
  'RF-08':['done','Portada a todo el ancho con la foto (o, sin foto, el color del jugador con su inicial en el centro) y el alias encima. Vista solo de lectura en secciones: Elo (actual, cambio de la última partida, ranking, máximo y gráfica), Partidas (récord con barra y últimas 10 partidas) y Torneos (jugados, tops, títulos y posición en cada uno, "2.º de 8").'],
  'RF-09':['done','Pantalla Jugadores, accesible desde el Ranking, con buscador por alias. Cada jugador enlaza a su perfil.'],
  'RF-10':['done','Formulario del admin, con opción de publicar directamente.'],
- 'RF-11':['todo'],
- 'RF-12':['part','Los 7 estados existen en la base de datos. Desde la app solo se pasa de Borrador a Publicado.'],
- 'RF-13':['part','La base de datos ya lo permite al admin. Falta la pantalla.'],
- 'RF-14':['part','Emparejamiento al azar listo y con tests. Falta el botón para iniciar el torneo.'],
- 'RF-15':['part','La propuesta se calcula y se muestra en el detalle del torneo. Falta que el admin la ajuste y la guarde.'],
- 'RF-16':['part','Emparejamiento suizo sin revanchas y con un solo bye por jugador, con tests. Falta la pantalla.'],
+ 'RF-11':['part','El admin edita el torneo en su propia pantalla y lo cancela con confirmación mientras no haya empezado. Falta avisar a los inscritos (sin notificaciones todavía).'],
+ 'RF-12':['part','La base de datos solo permite transiciones válidas. Desde la app: Borrador → Publicado → Inscripciones cerradas (y reabrir) → Fase suiza, con un FAB por estado. Falta Top cut → Finalizado (segunda entrega).'],
+ 'RF-13':['done','En Gestión: inscribir a cualquier jugador activo (respeta el cupo) y quitar con confirmación; al quitar entra el primero de la lista de espera.'],
+ 'RF-14':['done','FAB Iniciar torneo, con confirmación: empareja la ronda 1 al azar; con número impar, un bye confirmado automáticamente.'],
+ 'RF-15':['done','Al cerrar inscripciones se guarda la propuesta según los inscritos (7 jugadores → 3 rondas y top 2) y el admin la ajusta antes de empezar.'],
+ 'RF-16':['done','FAB Generar ronda N: empareja por puntos sin revanchas; el bye va al peor clasificado que aún no lo tuvo (cuenta como victoria 2-0, sin Elo).'],
  'RF-17':['part','Cruces del top listos y con tests. Falta generar las rondas del bracket.'],
  'RF-18':['todo'],
  'RF-19':['todo'],
@@ -257,16 +257,16 @@ const S={
  'RF-22':['done','Bloquea el torneo al reservar. Si está lleno, el jugador va a la lista de espera.'],
  'RF-23':['done'],
  'RF-24':['done','Al liberar un puesto entra el primero de la lista de espera.'],
- 'RF-25':['part','Muestra info general, estructura propuesta, inscritos y lista de espera. Faltan rondas, clasificación y bracket.'],
+ 'RF-25':['part','Detalle con información, inscritos, rondas con emparejamientos y resultados, y clasificación en vivo. Falta el bracket del top (segunda entrega).'],
  'RF-26':['done'],
  'RF-27':['done','Pantalla "Mi partida" con rival, Elo del rival, mesa y ronda.'],
  'RF-28':['done','Botones grandes para cada resultado, con el texto desde tu lado ("ganaste 2-1"). El servidor valida Bo1/Bo3 y que no haya empates en el top.'],
- 'RF-29':['part','El rival confirma o disputa. Falta la pantalla del admin para resolver disputas.'],
+ 'RF-29':['part','El rival confirma o disputa, y el admin puede validar desde la ronda un resultado pendiente de confirmar. Falta resolver disputas (segunda entrega).'],
  'RF-30':['done','El Elo se calcula en la base de datos al confirmar.'],
- 'RF-31':['todo'],
- 'RF-32':['part','Cálculo listo y con tests. Falta mostrarlo.'],
- 'RF-33':['part','OMW%, GW% y enfrentamiento directo listos y con tests. Falta mostrarlo.'],
- 'RF-34':['todo'],
+ 'RF-31':['done','La base de datos impide generar una ronda con partidas sin confirmar, generar la misma ronda dos veces o pasar del número de rondas.'],
+ 'RF-32':['done','Victoria 3, empate 1, derrota 0; el bye cuenta como victoria.'],
+ 'RF-33':['done','Clasificación por puntos, OMW%, GW% y enfrentamiento directo, con la línea de corte del top. Probado con empates a 6 puntos resueltos por OMW.'],
+ 'RF-34':['done','La clasificación se recalcula con cada resultado confirmado al recargar el detalle (en tiempo real, cuando se haga RNF-05).'],
  'RF-35':['done','K = 40 en las primeras 10 partidas, K = 32 después. Los byes no cuentan.'],
  'RF-36':['part','Se guarda el Elo antes y después de cada partida. Falta recalcular al corregir.'],
  'RF-37':['part','Posición, avatar, alias, Elo, partidas, % de victorias y títulos, con enlace al perfil. Falta la variación del último torneo.'],
@@ -361,7 +361,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, el torneo hasta la fase suiza (crear, inscribir, cerrar, iniciar y jugar 3 rondas con 7 jugadores), la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];

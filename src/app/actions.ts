@@ -179,12 +179,12 @@ export async function createTournament(_: ActionState, form: FormData): Promise<
     .from("tournaments")
     .insert({
       name: text(form, "name"),
-      starts_at: new Date(text(form, "starts_at")).toISOString(),
+      starts_at: text(form, "starts_at"), // ISO, converted in the browser
       location: text(form, "location") || null,
       game_format: text(form, "game_format"),
       best_of: Number(form.get("best_of")),
       capacity: Number(form.get("capacity")),
-      registration_deadline: new Date(text(form, "registration_deadline")).toISOString(),
+      registration_deadline: text(form, "registration_deadline"), // ISO, converted in the browser
       description: text(form, "description") || null,
       status: publish ? "published" : "draft",
       created_by: profile.id,

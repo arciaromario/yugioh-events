@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Fab } from "@/components/Fab";
+import { formatDateTime } from "@/lib/datetime";
 import { Card, Empty, PageHeader } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { STATUS_LABEL, type Tournament } from "@/lib/types";
@@ -51,7 +52,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-mute">
-                    {new Date(t.starts_at).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}
+                    {formatDateTime(t.starts_at)}
                     {t.location ? ` · ${t.location}` : ""}
                   </p>
                   <p className="mt-2 text-sm">{t.game_format} · Bo{t.best_of} · {STATUS_LABEL[t.status]}</p>

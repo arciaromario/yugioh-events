@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { EloChart } from "@/components/EloChart";
 import { COVER_BLEED, COVER_FRAME, CoverArt, CoverBack, CoverIdentity } from "@/components/ProfileCover";
 import { buttonClass } from "@/components/ui";
+import { formatDate } from "@/lib/datetime";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
 import type { Profile, RecentMatch } from "@/lib/types";
 
-const dateFmt = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric" });
 
 /**
  * Player profile, read-only (RF-08). Shared by /perfil and /jugadores/[alias].
@@ -108,7 +108,7 @@ export function PlayerProfile({ data, isOwn, back }: {
                 <Link href={`/torneos/${t.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-card">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{t.name}</span>
-                    <span className="text-xs text-mute">{dateFmt.format(new Date(t.starts_at))}</span>
+                    <span className="text-xs text-mute">{formatDate(t.starts_at)}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
                     {t.final_position === 1 && <Trophy aria-label="Campeón" className="size-4 text-gold" />}

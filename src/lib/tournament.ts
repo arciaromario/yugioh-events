@@ -1,0 +1,124 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { computeStandings, type Standing } from "./domain/standings";
+import type { MatchResult } from "./domain/results";
+import type { Tournament } from "./types";
+
+export type MatchStatus = "pending" | "reported" | "confirmed" | "disputed";
+
+export interface PlayerRef {
+  id: string;
+  alias: string;
+  avatar_url: string | null;
+  elo: number;
+}
+
+export interface TournamentMatch {
+  id: string;
+  table: number;
+  p1: PlayerRef;
+  p2: PlayerRef | null; // null = bye
+  p1Games: number | null;
+  p2Games: number | null;
+  status: MatchStatus;
+}
+
+export interface TournamentRound {
+  number: number;
+  phase: "swiss" | "top";
+  matches: TournamentMatch[];
+  confirmed: number;
+}
+
+export interface StandingRow extends Standing {
+  position: number;
+  player: PlayerRef;
+}
+
+export interface Registration {
+  player: PlayerRef;
+  status: "confirmed" | "waitlist";
+  deck: string | null;
+}
+
+export interface TournamentView {
+  tournament: Tournament;
+  registrations: Registration[];
+  confirmed: Registration[];
+  waitlist: Registration[];
+  rounds: TournamentRound[]; // most recent first
+  standings: StandingRow[];
+  /** Current round of the Swiss phase, with its progress. */
+  current: TournamentRound | null;
+  /** Can the next Swiss round be generated? */
+  canAdvance: boolean;
+  swissFinished: boolean;
+}
+
+const PLAYER = "id, alias, avatar_url, elo";
+
+/** Everything the tournament detail shows: signups, rounds and live standings (RF-25, RF-34). */
+export async function loadTournament(supabase: SupabaseClient, id: string): Promise<TournamentView | null> {
+  const { data: tournament } = await supabase.from("tournaments").select("*").eq("id", id).maybeSingle<Tournament>();
+  if (!tournament) return null;
+
+  const [regs, rounds] = await Promise.all([
+    supabase
+      .from("registrations")
+      .select(`status, deck_name, created_at, player:profiles(${PLAYER})`)
+      .eq("tournament_id", id)
+      .in("status", ["confirmed", "waitlist", "dropped", "disqualified"])
+      .order("created_at"),
+    supabase
+      .from("rounds")
+      .select(`number, phase, matches(id, table_number, status, player1_games, player2_games,
+        p1:profiles!matches_player1_id_fkey(${PLAYER}), p2:profiles!matches_player2_id_fkey(${PLAYER}))`)
+      .eq("tournament_id", id)
+      .order("number", { ascending: false }),
+  ]);
+
+  const registrations: Registration[] = ((regs.data ?? []) as unknown as {
+    status: Registration["status"]; deck_name: string | null; player: PlayerRef;
+  }[]).map((r) => ({ player: r.player, status: r.status, deck: r.deck_name }));
+
+  const roundList: TournamentRound[] = ((rounds.data ?? []) as unknown as {
+    number: number; phase: "swiss" | "top";
+    matches: { id: string; table_number: number; status: MatchStatus; player1_games: number | null; player2_games: number | null; p1: PlayerRef; p2: PlayerRef | null }[];
+  }[]).map((r) => {
+    const matches = r.matches
+      .map((m) => ({ id: m.id, table: m.table_number, p1: m.p1, p2: m.p2, p1Games: m.player1_games, p2Games: m.player2_games, status: m.status }))
+      .sort((a, b) => a.table - b.table);
+    return { number: r.number, phase: r.phase, matches, confirmed: matches.filter((m) => m.status === "confirmed").length };
+  });
+
+  // Swiss standings with confirmed matches only.
+  const confirmedRegs = registrations.filter((r) => r.status === "confirmed");
+  const players = new Map(confirmedRegs.map((r) => [r.player.id, r.player]));
+  const results: MatchResult[] = roundList
+    .filter((r) => r.phase === "swiss")
+    .flatMap((r) => r.matches
+      .filter((m) => m.status === "confirmed")
+      .map((m) => ({ round: r.number, player1Id: m.p1.id, player2Id: m.p2?.id ?? null, player1Games: m.p1Games ?? 0, player2Games: m.p2Games ?? 0 })));
+  for (const r of roundList) for (const m of r.matches) {
+    players.set(m.p1.id, players.get(m.p1.id) ?? m.p1);
+    if (m.p2) players.set(m.p2.id, players.get(m.p2.id) ?? m.p2);
+  }
+  const standings: StandingRow[] = roundList.length
+    ? computeStandings([...players.keys()], results).map((s, i) => ({ ...s, position: i + 1, player: players.get(s.playerId)! }))
+    : [];
+
+  const current = tournament.status === "swiss" ? roundList.find((r) => r.number === tournament.current_round) ?? null : null;
+  const roundDone = !!current && current.confirmed === current.matches.length;
+  const swissFinished = roundDone && tournament.current_round >= (tournament.swiss_rounds ?? 0);
+
+  return {
+    tournament,
+    registrations,
+    confirmed: confirmedRegs,
+    waitlist: registrations.filter((r) => r.status === "waitlist"),
+    rounds: roundList,
+    standings,
+    current,
+    canAdvance: roundDone && !swissFinished,
+    swissFinished,
+  };
+}
