@@ -1,0 +1,385 @@
+<title>MVP Torneos Duelistas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: documento de requisitos para revisar entre amigos
+   IDEA cada estado del torneo es una carta en la mesa; los requisitos son fichas con ID
+   PICTURE fila de cartas del ciclo de vida del torneo con quién actúa en cada fase
+   COLOUR blanco, tinta casi negra, azul reverso de carta #1d3fbf, oro #c99a06 como acento
+   TYPE Space Grotesk + Inter
+   LAYOUT título y resumen arriba, cartas a lo ancho; móvil: cartas en scroll horizontal */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f16);--ink:light-dark(#14121a,#eceaf4);--mute:light-dark(#5a5868,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--blue:light-dark(#1d3fbf,#7d97ff);--blueBg:light-dark(#1d3fbf,#1a2766);--gold:light-dark(#8a6800,#e8b923);--goldBg:light-dark(#fff6d6,#2b2410);--card:light-dark(#f5f6fb,#161827);--green:light-dark(#11743f,#5fd38d);--greenBg:light-dark(#e3f6ea,#10291b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:18px;margin:22px 0 8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--blueBg);color:#fff}
+.hero p{max-width:62ch;color:#dfe5ff;font-size:17px;margin:14px 0 0}
+.prog{margin-top:24px;max-width:760px}
+.prog .bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.16)}
+.prog .bar i{display:block;height:100%}
+.prog .legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px;color:#dfe5ff}
+.prog .legend b{font:700 22px/1 "Space Grotesk",sans-serif;color:#fff;margin-right:6px}
+.prog .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid #e8b923;padding-top:8px}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px;color:#c9d2ff}
+.flow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 2px 8px}
+.st{flex:1 0 150px;scroll-snap-align:start;background:#fff;color:#14121a;border-radius:10px;padding:10px;border:3px solid #e8b923;display:flex;flex-direction:column;gap:6px;min-height:210px}
+.st .art{height:62px;border-radius:5px;display:grid;place-items:center;font:700 26px "Space Grotesk",sans-serif;color:#fff}
+.st h4{margin:0;font:700 15px/1.2 "Space Grotesk",sans-serif}
+.st p{margin:0;font-size:13px;color:#4a4858;line-height:1.4}
+.st .who{margin-top:auto;font-size:13px;font-weight:600;border-top:1px solid #ddd;padding-top:6px}
+.st.x{border-color:#c6c3d1;opacity:.85}
+.note{font-size:14px;color:#c9d2ff;margin-top:6px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 10px}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin-top:14px}
+.dc{background:var(--goldBg);border-radius:10px;padding:14px 16px}
+.dc small{display:block;font-size:13px;font-weight:600;color:var(--gold)}
+.dc b{display:block;font:700 18px/1.25 "Space Grotesk",sans-serif;margin:2px 0 6px}
+.dc p{margin:0;font-size:14.5px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:14px}
+.role{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.role b{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--blue)}
+.role p{margin:6px 0 0;font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.filters button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mod{border-top:1px solid var(--line);padding-top:6px;margin-top:26px}
+.mod h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod h3 small{font:600 13px Inter,sans-serif;color:var(--mute)}
+.rf{display:grid;grid-template-columns:4.4em minmax(0,1fr) 6.6em;grid-template-areas:"id text state";gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rf code{grid-area:id;font:600 13px/1.9 "Space Grotesk",monospace;color:var(--blue);white-space:nowrap}
+.rf div{grid-area:text;font-size:15.5px}
+.rf .state{grid-area:state}
+.rf ul{margin:4px 0 0;padding-left:18px}
+.rf .why{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.rf.done code{color:var(--green)}
+.state{justify-self:end;align-self:start;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap;margin-top:3px}
+.state.done{background:var(--greenBg);color:var(--green)}
+.state.part{background:var(--goldBg);color:var(--gold)}
+.state.todo{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.opt{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.elo{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center;font-size:14px}
+.ex span{grid-column:1/-1}
+.ex i{display:block;height:14px;border-radius:3px;background:var(--blue)}
+.ex i.g{background:var(--gold)}
+.ex b{text-align:right;font-variant-numeric:tabular-nums}
+.out li{margin:4px 0}
+ol.acc li{margin:6px 0}
+.fine{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fine li{margin:6px 0}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.rf{grid-template-columns:auto 1fr;grid-template-areas:"id state" "text text";gap:2px 10px}.rf .state{justify-self:start}.st{flex-basis:140px}}
+</style>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>MVP: plataforma de torneos Yu-Gi-Oh! entre amigos</h1>
+    <p>Una web mobile first para un grupo de 5 a 50 jugadores. El admin publica torneos, cada jugador reserva su puesto, la fase suiza termina en un top cut según el número de inscritos, los jugadores confirman sus resultados entre ellos y el Elo de cada uno se actualiza partida a partida.</p>
+    <div class="prog" aria-label="Avance de la implementación">
+      <div class="bar" id="progbar"></div>
+      <div class="legend" id="proglegend"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="flow" id="flow" aria-label="Ciclo de vida de un torneo"></div>
+    <div class="note">Ciclo de vida de un torneo (RF-12). Desliza en el móvil para ver todos los estados.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Decisiones tomadas</h2>
+    <p class="lead">Ya están aplicadas en los requisitos y en el código.</p>
+    <div class="decs">
+      <div class="dc"><small>Ranking</small><b>Elo por partida</b><p>Todos empiezan en 1500. Se actualiza al confirmar cada partida, incluidas las del top cut.</p></div>
+      <div class="dc"><small>Inscripción</small><b>Reserva libre al publicar</b><p>En cuanto el admin publica el torneo, cualquier jugador registrado reserva su puesto hasta llenar el cupo.</p></div>
+      <div class="dc"><small>Emparejamiento</small><b>Suizo + top cut</b><p>El número de rondas suizas y el tamaño del top dependen de los inscritos.</p></div>
+      <div class="dc"><small>Resultados</small><b>Los confirman los jugadores</b><p>Uno reporta y su rival confirma. El admin solo interviene si hay disputa.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Requisitos funcionales</h2>
+    <p class="lead" id="rflead"></p>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por estado"></div>
+    <div id="rfs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Tres roles, permisos validados en el servidor</h2>
+    <div class="roles">
+      <div class="role"><b>Visitante</b><p>No ha iniciado sesión. Puede ver el login y el registro.</p></div>
+      <div class="role"><b>Jugador</b><p>Tiene perfil, reserva su puesto en torneos, reporta y confirma resultados, y ve el ranking y el historial.</p></div>
+      <div class="role"><b>Admin</b><p>Además de lo anterior, crea y publica torneos, resuelve disputas y gestiona usuarios.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Tamaño del suizo y del top</h2>
+      <p class="lead">Valores por defecto que el sistema propone al cerrar las inscripciones (RF-15). El admin puede cambiarlos antes de empezar.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Jugadores</th><th>Rondas suizas</th><th>Top cut</th></tr></thead>
+        <tbody id="cut"></tbody>
+      </table></div>
+      <p class="lead" style="margin-top:10px;font-size:14px">El top es eliminación directa a Bo3, con cruces por posición en el suizo (1.º contra 4.º y 2.º contra 3.º en un top 4). Con menos de 4 jugadores no se puede crear un torneo.</p>
+    </div>
+    <div>
+      <h2>Cómo se mueve el Elo</h2>
+      <p class="lead">Elo inicial 1500. K = 40 en las primeras 10 partidas de cada jugador y K = 32 después. Ganar a alguien con más Elo da más puntos que ganar a alguien con menos. Un empate vale medio punto, y los byes no cuentan.</p>
+      <div class="elo" id="elo"></div>
+      <p class="lead" style="margin-top:10px;font-size:14px">Puntos que gana el vencedor con K = 32 (el perdedor pierde lo mismo). Fórmula: esperado = 1 / (1 + 10^((Elo rival − Elo propio) / 400)); cambio = K × (resultado − esperado).</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Requisitos no funcionales</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Estado</th></tr></thead>
+        <tbody id="rnf"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2>Criterio de aceptación del MVP</h2>
+      <p class="lead">El MVP está terminado cuando este flujo funciona de principio a fin:</p>
+      <ol class="acc">
+        <li>Un admin publica un torneo Bo3 con cupo de 12.</li>
+        <li>9 jugadores reservan su puesto desde el móvil, y el sistema propone 4 rondas suizas y un top 4.</li>
+        <li>El sistema empareja las rondas suizas y da un bye en cada una.</li>
+        <li>Los jugadores reportan los resultados, sus rivales los confirman y el Elo de ambos cambia al momento.</li>
+        <li>El top 4 se juega con cruces 1–4 y 2–3, y la final define al campeón.</li>
+        <li>El torneo aparece en el historial y en cada perfil con su posición final, y el ranking muestra el Elo actualizado.</li>
+      </ol>
+      <p class="lead" style="font-size:14px">Hoy se cumplen los pasos 1 y 4. Los pasos 2, 3 y 5 tienen la lógica lista y les falta la pantalla del admin para iniciar el torneo y generar las rondas.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Fuera del MVP</h2>
+      <ul class="out">
+        <li>Decklists con cartas reales (integrando la API de YGOPRODeck)</li>
+        <li>Estadísticas por arquetipo y metajuego</li>
+        <li>Notificaciones push ("empieza la ronda 3", "tu rival reportó el resultado")</li>
+        <li>Insignias y logros</li>
+        <li>Temporizador de ronda</li>
+        <li>Doble eliminación y round robin</li>
+        <li>Chat o comentarios</li>
+      </ul>
+      <h3>Stack</h3>
+      <div class="scroll"><table>
+        <tbody>
+          <tr><td><b>Frontend</b></td><td>Next.js 15 + Tailwind 4, como PWA</td></tr>
+          <tr><td><b>Backend</b></td><td>Supabase: Postgres, Auth, Realtime y permisos por fila (RLS)</td></tr>
+          <tr><td><b>Deploy</b></td><td>Vercel, en el plan gratuito</td></tr>
+          <tr><td><b>Entidades</b></td><td>profiles, tournaments, registrations, rounds, matches, elo_history, seasons, season_ratings, app_settings</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="fine">
+      <h2>Detalles afinados</h2>
+      <p class="lead" style="font-size:14px">Se aplicó la propuesta por defecto en cada uno. Se pueden cambiar.</p>
+      <ul>
+        <li><b>Torneo lleno:</b> lista de espera; si alguien libera su puesto, entra el primero. <i>Implementado.</i></li>
+        <li><b>Factor K:</b> K = 40 en las primeras 10 partidas y K = 32 después. <i>Implementado.</i></li>
+        <li><b>Mínimo para el ranking:</b> 5 partidas. <i>Implementado.</i></li>
+        <li><b>Resultado sin confirmar:</b> el admin lo puede validar a los 15 minutos. <i>La base de datos ya lo permite; falta la pantalla.</i></li>
+        <li><b>Elo por temporada:</b> un Elo histórico permanente y uno por temporada que arranca en 1500. <i>Tablas creadas; falta la lógica.</i></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">El código está en GitHub, en arciaromario/yugioh-events. Siguiente paso: la pantalla del admin para cerrar inscripciones, iniciar el torneo y generar las rondas suizas y el top.</div></footer>
+
+<script>
+{
+const flow=[
+ ['Borrador','✎','#5b6478','El admin configura formato, Bo1/Bo3, cupo y fecha límite.','Admin'],
+ ['Publicado','+','#1d3fbf','Cada jugador reserva su puesto hasta llenar el cupo.','Jugadores'],
+ ['Inscripciones cerradas','■','#3a2e8c','El sistema propone rondas suizas y top según los inscritos.','Sistema + Admin'],
+ ['Fase suiza','⚔','#b3261e','Rondas emparejadas por puntos. Los resultados los confirman los jugadores.','Jugadores'],
+ ['Top cut','▲','#7a1fa2','Eliminación directa entre los mejores del suizo.','Jugadores'],
+ ['Finalizado','★','#8a6800','Clasificación fija. El torneo pasa al historial.','Sistema'],
+ ['Cancelado','×','#8b8898','Posible en cualquier momento antes de empezar.','Admin',1]];
+document.getElementById('flow').innerHTML=flow.map(([t,i,c,d,w,x],k)=>`<div class="st${x?' x':''}"><div class="art" style="background:${c}">${i}</div><h4>${x?'':(k+1)+'. '}${t}</h4><p>${d}</p><div class="who">${w}</div></div>`).join('');
+
+// Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
+const S={
+ 'RF-01':['done','Registro con email, contraseña y alias. El inicio con Google queda para después.'],
+ 'RF-02':['done','Sesión en cookies, refrescada por el middleware.'],
+ 'RF-03':['todo'],
+ 'RF-04':['part','Las reservas ya rechazan cuentas desactivadas. Falta la pantalla del admin para desactivarlas.'],
+ 'RF-05':['done','Un trigger impide que un jugador se cambie el rol o el Elo.'],
+ 'RF-06':['part','Alias, nombre, bio y deck favorito. Falta subir el avatar.'],
+ 'RF-07':['done'],
+ 'RF-08':['part','Muestra Elo, Elo máximo, partidas y los últimos cambios de Elo. Faltan la gráfica, el % de victorias y los torneos.'],
+ 'RF-09':['todo'],
+ 'RF-10':['done','Formulario del admin, con opción de publicar directamente.'],
+ 'RF-11':['todo'],
+ 'RF-12':['part','Los 7 estados existen en la base de datos. Desde la app solo se pasa de Borrador a Publicado.'],
+ 'RF-13':['part','La base de datos ya lo permite al admin. Falta la pantalla.'],
+ 'RF-14':['part','Emparejamiento al azar listo y con tests. Falta el botón para iniciar el torneo.'],
+ 'RF-15':['part','La propuesta se calcula y se muestra en el detalle del torneo. Falta que el admin la ajuste y la guarde.'],
+ 'RF-16':['part','Emparejamiento suizo sin revanchas y con un solo bye por jugador, con tests. Falta la pantalla.'],
+ 'RF-17':['part','Cruces del top listos y con tests. Falta generar las rondas del bracket.'],
+ 'RF-18':['todo'],
+ 'RF-19':['todo'],
+ 'RF-20':['todo'],
+ 'RF-21':['done'],
+ 'RF-22':['done','Bloquea el torneo al reservar. Si está lleno, el jugador va a la lista de espera.'],
+ 'RF-23':['done'],
+ 'RF-24':['done','Al liberar un puesto entra el primero de la lista de espera.'],
+ 'RF-25':['part','Muestra info general, estructura propuesta, inscritos y lista de espera. Faltan rondas, clasificación y bracket.'],
+ 'RF-26':['done'],
+ 'RF-27':['done','Pantalla "Mi partida" con rival, Elo del rival, mesa y ronda.'],
+ 'RF-28':['done','Botones grandes para cada resultado. El servidor valida Bo1/Bo3 y que no haya empates en el top.'],
+ 'RF-29':['part','El rival confirma o disputa. Falta la pantalla del admin para resolver disputas.'],
+ 'RF-30':['done','El Elo se calcula en la base de datos al confirmar.'],
+ 'RF-31':['todo'],
+ 'RF-32':['part','Cálculo listo y con tests. Falta mostrarlo.'],
+ 'RF-33':['part','OMW%, GW% y enfrentamiento directo listos y con tests. Falta mostrarlo.'],
+ 'RF-34':['todo'],
+ 'RF-35':['done','K = 40 en las primeras 10 partidas, K = 32 después. Los byes no cuentan.'],
+ 'RF-36':['part','Se guarda el Elo antes y después de cada partida. Falta recalcular al corregir.'],
+ 'RF-37':['part','Posición, alias, Elo, partidas, % de victorias y títulos. Faltan el avatar y la variación del último torneo.'],
+ 'RF-38':['todo','Las tablas de temporadas ya existen.'],
+ 'RF-39':['todo'],
+ 'RF-40':['todo'],
+ 'RF-41':['todo'],
+ 'RF-42':['todo'],
+ 'RF-43':['todo'],
+ 'RF-44':['todo','Los ajustes ya se guardan en la base de datos. Falta la pantalla.']};
+const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
+const COLOR={done:'#5fd38d',part:'#e8b923',todo:'rgba(255,255,255,.28)'};
+
+// [id, texto, sublista, opcional]
+const M=[
+ ['Autenticación y cuentas',[
+  ['RF-01','Registro abierto con email y contraseña (opcionalmente con Google).'],
+  ['RF-02','Inicio y cierre de sesión. La sesión se mantiene en el móvil.'],
+  ['RF-03','Recuperación de contraseña por email.'],
+  ['RF-04','El admin puede desactivar una cuenta. Una cuenta desactivada no puede reservar puestos ni reportar resultados.'],
+  ['RF-05','Todo usuario nuevo es Jugador. Solo un admin puede asignar el rol de Admin.']]],
+ ['Perfil de usuario',[
+  ['RF-06','El perfil tiene alias (único), avatar, nombre opcional, biografía corta y el deck favorito o arquetipo principal (texto libre).'],
+  ['RF-07','El usuario puede editar su propio perfil.'],
+  ['RF-08','El perfil público de cada jugador muestra:',['Elo actual, Elo máximo alcanzado y posición en el ranking','Gráfica de la evolución de su Elo','Partidas ganadas, perdidas y empatadas, y su % de victorias','Torneos jugados, tops alcanzados y torneos ganados','Los últimos 5 a 10 torneos, con su posición final']],
+  ['RF-09','Hay una lista de todos los jugadores con buscador por alias.']]],
+ ['Gestión de torneos (Admin)',[
+  ['RF-10','Crear un torneo indicando:',['Nombre, fecha y hora, y lugar','Formato de juego (Avanzado/TCG, OCG, Edison, Goat, Casual…)','Mejor de 1 o mejor de 3 (Bo3)','Cupo máximo y fecha límite de inscripción','Descripción o reglas']],
+  ['RF-11','Editar o cancelar un torneo mientras no haya empezado. Si se cancela, se avisa a los inscritos.'],
+  ['RF-12','Estados: Borrador → Publicado → Inscripciones cerradas → Fase suiza → Top cut → Finalizado (o Cancelado). Las inscripciones se cierran en la fecha límite o cuando el admin lo decide.'],
+  ['RF-13','El admin puede inscribir o dar de baja jugadores a mano.'],
+  ['RF-14','Al iniciar el torneo, el sistema genera los emparejamientos de la ronda 1 al azar.'],
+  ['RF-15','Al cerrar las inscripciones, el sistema propone el número de rondas suizas y el tamaño del top según los inscritos (ver tabla). El admin puede ajustarlo antes de empezar.'],
+  ['RF-16','Cada ronda suiza se empareja según los puntos acumulados, evitando que se repitan rivales. Con número impar de jugadores, uno recibe un bye, que cuenta como victoria 2-0. Nadie recibe dos byes.'],
+  ['RF-17','Al terminar el suizo, el sistema genera el bracket del top por posición (1–8, 4–5, 2–7 y 3–6 en un top 8; 1–4 y 2–3 en un top 4). Es eliminación directa a Bo3 y no hay byes.'],
+  ['RF-18','El admin puede corregir cualquier resultado. Si una corrección cambia el Elo, este se recalcula. También puede rehacer los emparejamientos de la ronda en curso si todavía no tiene resultados.'],
+  ['RF-19','El admin puede descalificar a un jugador o registrar su abandono (drop). A partir de ese momento no se le empareja más. Si abandona estando en el top, su rival pasa a la siguiente ronda.'],
+  ['RF-20','Al terminar la final del top, el torneo se cierra solo y la clasificación final queda fija: campeón y finalista, después el resto del top según la ronda en la que cayeron, y después el resto según el suizo.']]],
+ ['Reserva de puestos (Jugador)',[
+  ['RF-21','Lista de torneos con tres pestañas: Próximos, En curso y Finalizados.'],
+  ['RF-22','En cuanto el torneo está publicado, cualquier jugador registrado puede reservar su puesto con un toque, mientras quede cupo y no haya pasado la fecha límite.'],
+  ['RF-23','El jugador ve cuántos puestos quedan libres, por ejemplo "9/12 reservados".'],
+  ['RF-24','El jugador puede liberar su puesto antes de que cierren las inscripciones.'],
+  ['RF-25','El detalle de cada torneo muestra la info general, los inscritos, las rondas, los emparejamientos, la clasificación en vivo y el bracket del top.'],
+  ['RF-26','Al reservar su puesto, el jugador indica el deck que va a usar, como texto o arquetipo.',0,1]]],
+ ['Partidas y resultados',[
+  ['RF-27','Cada jugador ve su emparejamiento actual: rival, mesa y ronda.'],
+  ['RF-28','Cualquiera de los dos jugadores reporta el resultado (2-0, 2-1, 1-2, 0-2, 1-1 o empate). En el top no se admiten empates.'],
+  ['RF-29','El resultado queda pendiente hasta que el rival lo confirme. El rival puede confirmarlo o disputarlo, y una disputa la resuelve el admin.'],
+  ['RF-30','Al confirmarse un resultado, el Elo de ambos jugadores se actualiza al momento.'],
+  ['RF-31','La siguiente ronda solo se genera cuando todas las partidas de la ronda actual están confirmadas.']]],
+ ['Clasificación del torneo',[
+  ['RF-32','Puntos por partida en el suizo: victoria = 3, empate = 1, derrota = 0.'],
+  ['RF-33','Desempates del suizo, en este orden: puntos, OMW% (victorias de los rivales), GW% (juegos ganados) y enfrentamiento directo. Este orden define quién entra al top y su posición.'],
+  ['RF-34','La tabla de clasificación se actualiza al confirmar cada resultado.']]],
+ ['Ranking Elo',[
+  ['RF-35','Cada jugador empieza con 1500 de Elo. Cada partida confirmada, sea del suizo o del top, ajusta el Elo de los dos jugadores. Un empate cuenta como medio punto y los byes no cuentan.'],
+  ['RF-36','Se guarda el historial de Elo de cada partida (antes, después y cambio) para poder mostrar la evolución y recalcular si se corrige un resultado.'],
+  ['RF-37','El ranking ordena a los jugadores por Elo y muestra posición, avatar, alias, Elo, la variación en el último torneo (▲/▼), partidas jugadas, % de victorias y torneos ganados.'],
+  ['RF-38','Filtros del ranking: histórico y por temporada (el admin define las temporadas, por ejemplo trimestrales).']]],
+ ['Historial',[
+  ['RF-39','Historial de torneos finalizados con su campeón, el top completo y el número de participantes.'],
+  ['RF-40','El historial personal de cada jugador incluye todas sus partidas: rival, resultado, torneo, fecha y cambio de Elo.'],
+  ['RF-41','Cara a cara entre dos jugadores, con su balance de victorias y derrotas entre ellos.']]],
+ ['Administración general',[
+  ['RF-42','Panel de admin con torneos activos, resultados en disputa o sin confirmar e inscripciones de cada torneo.'],
+  ['RF-43','Gestión de usuarios: desactivar, reactivar y cambiar de rol.'],
+  ['RF-44','Configuración: formatos de juego, factor K y Elo inicial, tabla de rondas y top por número de jugadores, y temporadas.']]]];
+
+const all=M.flatMap(([,r])=>r);
+const count=k=>all.filter(r=>S[r[0]][0]===k).length;
+const n={done:count('done'),part:count('part'),todo:count('todo')};
+const total=all.length;
+
+document.getElementById('progbar').innerHTML=['done','part','todo'].map(k=>`<i style="width:${n[k]/total*100}%;background:${COLOR[k]}"></i>`).join('');
+document.getElementById('proglegend').innerHTML=['done','part','todo'].map(k=>`<span style="--c:${COLOR[k]}"><b>${n[k]}</b>${LABEL[k].toLowerCase()}${k==='part'?' (falta pantalla o una parte)':''}</span>`).join('');
+
+let filter='all';
+function render(){
+  document.getElementById('rfs').innerHTML=M.map(([t,rs])=>{
+    const shown=rs.filter(r=>filter==='all'||S[r[0]][0]===filter);
+    if(!shown.length) return '';
+    const d=rs.filter(r=>S[r[0]][0]==='done').length;
+    return `<div class="mod"><h3>${t}<small>${rs[0][0]} a ${rs[rs.length-1][0]} · ${d} de ${rs.length} hechos</small></h3>${shown.map(([id,tx,li,op])=>{
+      const [st,why]=S[id];
+      return `<div class="rf ${st}"><code>${id}</code><span class="state ${st}">${LABEL[st]}</span><div>${tx}${op?'<span class="tag opt">opcional</span>':''}${li?'<ul>'+li.map(l=>`<li>${l}</li>`).join('')+'</ul>':''}${why?`<span class="why">${why}</span>`:''}</div></div>`;
+    }).join('')}</div>`;
+  }).join('');
+  document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+}
+document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done',`Hechos (${n.done})`],['part',`Parciales (${n.part})`],['todo',`Pendientes (${n.todo})`]].map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
+render();
+
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El código está escrito y compila, y la lógica del torneo tiene tests, pero todavía no se ha probado de punta a punta contra una base de datos. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+
+const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];
+document.getElementById('cut').innerHTML=C.map(([a,b,c])=>`<tr><td class="n">${a}</td><td class="n">${b}</td><td>${c}</td></tr>`).join('');
+
+const K=32,exp=(a,b)=>1/(1+10**((b-a)/400));
+const E=[['Favorito gana: 1600 vence a 1400',1600,1400],['Igualados: 1500 vence a 1500',1500,1500],['Sorpresa: 1400 vence a 1600',1400,1600]];
+const ds=E.map(([,a,b])=>Math.round(K*(1-exp(a,b))));
+document.getElementById('elo').innerHTML=E.map(([l],i)=>`<div class="ex"><span>${l}</span><i class="${i==2?'g':''}" style="width:${ds[i]/K*100}%"></i><b>+${ds[i]}</b></div>`).join('');
+
+const R=[
+ ['RNF-01','Mobile first: cómoda a 360 px, botones grandes y navegación inferior en 4 pestañas (Torneos · Ranking · Mi partida · Perfil).','done'],
+ ['RNF-02','PWA: se puede instalar en el móvil desde el navegador, sin app nativa.','done'],
+ ['RNF-03','Reservar un puesto o confirmar un resultado se hace en 3 toques o menos.','done'],
+ ['RNF-04','Los permisos por rol y las reglas (cupo, quién puede confirmar, cálculo de Elo) se validan en el servidor, no solo en la interfaz.','done'],
+ ['RNF-05','Los resultados, las nuevas rondas y los puestos libres se ven en tiempo real.','part'],
+ ['RNF-06','Las reservas son seguras ante concurrencia: dos personas no pueden quedarse con el último puesto.','done'],
+ ['RNF-07','Coste de hosting de 0 € o casi, usando planes gratuitos.','todo']];
+document.getElementById('rnf').innerHTML=R.map(([a,b,s])=>`<tr><td class="n"><b>${a}</b></td><td>${b}</td><td><span class="state ${s}">${LABEL[s]}</span></td></tr>`).join('');
+}
+</script>
