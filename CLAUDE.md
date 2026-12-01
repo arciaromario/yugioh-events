@@ -1,45 +1,50 @@
 # Yu-Gi-Oh Events
 
-PWA mobile first for Yu-Gi-Oh! tournaments between friends. Next.js 15 + Supabase. The user works in Spanish: UI text, commits and docs are written in Spanish.
+PWA mobile first para torneos de Yu-Gi-Oh! entre amigos. Next.js 15 + Supabase.
 
-## Requirements document (mandatory)
+## Idioma (obligatorio)
 
-`docs/requisitos.html` is the source of the artifact https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp
+**Todo en español**: las respuestas al usuario, los textos de la interfaz, los comentarios del código, los mensajes de commit, la documentación y este archivo. Los nombres de variables, funciones y archivos pueden seguir en inglés, como es habitual en el código.
 
-**Every time you implement, change or remove something, update that document and republish the artifact** (Artifact tool, `file_path: docs/requisitos.html`, `url` set to the link above), within the same task and before closing it:
+## Documento de requisitos (obligatorio)
 
-- Update each affected requirement's status in the `S` object: `done`, `part` (logic or database ready but a screen or part is missing) or `todo`, with a short note saying what exists and what is missing.
-- If a requirement, decision or detail changes, update its text as well.
-- Keep accurate the lines that say what is tested and what isn't.
-- Commit the document together with the code change.
+`docs/requisitos.html` es la fuente del artefacto https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp
 
-## Design: always with Impeccable (mandatory)
+**Cada vez que implementes, cambies o quites algo, actualiza ese documento y vuelve a publicar el artefacto** (herramienta Artifact, `file_path: docs/requisitos.html`, `url` con el enlace de arriba), en la misma tarea y antes de cerrarla:
 
-All UI work (new screens, components, styles, copy, fixes) goes through the `impeccable:impeccable` skill, even if the user doesn't name it:
+- Actualiza el estado de cada requisito afectado en el objeto `S`: `done`, `part` (la lógica o la base de datos están listas pero falta una pantalla o una parte) o `todo`, con una nota breve de qué existe y qué falta.
+- Si cambia un requisito, una decisión o un detalle, actualiza también su texto.
+- Mantén al día las líneas que dicen qué está probado y qué no.
+- Haz commit del documento junto con el cambio de código.
 
-1. Load the skill and run `impeccable context` once per session.
-2. Use the playbook that fits (`polish`, `harden`, `adapt`, `layout`…; new screens via new-work) and read `reference/craft-floor.md` before editing UI.
-3. Use the design system's tokens and components: colors from `globals.css` (`--brand`, `--brand-solid`, `--ok`, `--danger`, `--gold`…), `buttonClass(variant)`, `Notice`, `inputClass`, `linkClass`, `ImageDropzone` (any image upload), `keepValues` (forms with `useActionState`: `onSubmit={keepValues(action)}`, never `action={…}`, so fields are not cleared on error), lucide icons. Navigation: the profile lives in the `AppBar` (avatar on the right), the bottom nav has only the main sections, and each screen's main action goes in a `Fab` (e.g. Nuevo torneo), not in the header. No hand-written colors and no emoji as icons.
-4. Before closing: check the render in light and dark mode at 390px (contrast ≥ 4.5:1, labels, visible focus, 44px targets) and act on the detector's findings.
+## Diseño: siempre con Impeccable (obligatorio)
 
-The project doesn't have a `PRODUCT.md` or `DESIGN.md` yet; the current code is the design reference. Suggest `/impeccable init` before a new major screen.
+Todo el trabajo de interfaz (pantallas nuevas, componentes, estilos, textos, correcciones) pasa por la skill `impeccable:impeccable`, aunque el usuario no la nombre:
 
-## Commands
+1. Carga la skill y ejecuta `impeccable context` una vez por sesión.
+2. Usa el playbook que corresponda (`polish`, `harden`, `adapt`, `layout`…; las pantallas nuevas por new-work) y lee `reference/craft-floor.md` antes de editar interfaz.
+3. Usa los tokens y componentes del sistema de diseño: colores de `globals.css` (`--brand`, `--brand-solid`, `--ok`, `--danger`, `--gold`…), `buttonClass(variante)`, `Notice`, `inputClass`, `linkClass`, `ImageDropzone` (cualquier subida de imagen), `keepValues` (formularios con `useActionState`: `onSubmit={keepValues(action)}`, nunca `action={…}`, para que no se vacíen los campos al fallar), `FabAction` y `ActionButton` para acciones, e iconos de lucide. Navegación: el perfil vive en la `AppBar` (avatar a la derecha), la barra inferior tiene solo las secciones principales y la acción principal de cada pantalla va en un `Fab` o `FabAction` (por ejemplo, Nuevo torneo), no en la cabecera. Nada de colores escritos a mano ni emoji como iconos.
+4. Antes de cerrar: revisa el render en modo claro y oscuro a 390 px (contraste ≥ 4,5:1, etiquetas, foco visible, objetivos de 44 px) y atiende lo que señale el detector.
 
-| Command | Use |
+El proyecto aún no tiene `PRODUCT.md` ni `DESIGN.md`; la referencia de diseño es el código actual. Propón `/impeccable init` antes de una pantalla grande nueva.
+
+## Comandos
+
+| Comando | Para qué |
 |---|---|
-| `bun run dev` | App at http://localhost:3000 |
-| `bun run db:start` / `db:stop` | Local Supabase (Docker) |
-| `bun run db:reset` | Reapply migrations + `supabase/seed.sql` (wipes local data) |
-| `bun run db:status` | Local URL and keys (for `.env.local`) |
-| `npm test` | Vitest for the domain (`src/lib/domain`) |
-| `npm run lint` / `npm run typecheck` | Run before committing |
+| `bun run dev` | App en http://localhost:3000 |
+| `bun run db:start` / `db:stop` | Supabase local (Docker) |
+| `bun run db:reset` | Reaplica las migraciones y `supabase/seed.sql` (borra los datos locales) |
+| `bun run db:status` | URL y claves locales (para `.env.local`) |
+| `npm test` | Vitest del dominio (`src/lib/domain`) |
+| `npm run lint` / `npm run typecheck` | Ejecutar antes de cada commit |
 
-Seed users: `admin@local.test` (Kaiba, admin), `yugi@local.test`, `joey@local.test`… password `duelo1234`.
+Usuarios del seed: `admin@local.test` (Kaiba, admin), `yugi@local.test`, `joey@local.test`… contraseña `duelo1234`.
 
-## Conventions
+## Convenciones
 
-- Critical rules (spots, results, Elo, permissions) live in Postgres: `SECURITY DEFINER` functions plus RLS. The UI calls them through Server Actions in `src/app/actions.ts`.
-- Pure tournament logic lives in `src/lib/domain`, with tests.
-- Schema changes always go in a new migration under `supabase/migrations/`. Never edit one that has already been applied.
-- Before saying something works, test it against local Supabase.
+- Las reglas críticas (puestos, resultados, Elo, permisos, transiciones del torneo) viven en Postgres: funciones `SECURITY DEFINER` más RLS. La interfaz las llama mediante Server Actions (`src/app/actions.ts` y los `actions.ts` de cada ruta).
+- La lógica pura del torneo vive en `src/lib/domain`, con tests.
+- Los cambios de esquema van siempre en una migración nueva en `supabase/migrations/`. Nunca edites una ya aplicada.
+- Las fechas se guardan en ISO desde el navegador y se muestran con `src/lib/datetime.ts` (zona `NEXT_PUBLIC_TIME_ZONE`).
+- Antes de decir que algo funciona, pruébalo contra Supabase local. Si una prueba crea datos, deja los datos del usuario como estaban.
