@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, LoaderCircle } from "lucide-react";
+import { Camera, ImagePlus, LoaderCircle } from "lucide-react";
 import { useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Notice } from "@/components/ui";
 
@@ -24,6 +24,14 @@ export interface ImageDropzoneProps {
   accept?: string[];
   maxSizeMb?: number;
   disabled?: boolean;
+  /**
+   * "row": compact zone with a thumbnail and text (default).
+   * "cover": the zone is the cover itself; `preview` fills the background and
+   * `children` goes on top (e.g. the alias). Use `className` for size/bleed.
+   */
+  variant?: "row" | "cover";
+  className?: string;
+  children?: ReactNode;
 }
 
 /**
@@ -36,6 +44,9 @@ export function ImageDropzone({
   accept = ["image/jpeg", "image/png", "image/webp"],
   maxSizeMb = 10,
   disabled = false,
+  variant = "row",
+  className = "",
+  children,
 }: ImageDropzoneProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -85,16 +96,83 @@ export function ImageDropzone({
 
   const state = busy ? "busy" : dragging ? "dragging" : "idle";
 
+  const dragProps = {
+    onDragEnter: (e: DragEvent) => onDrag(e, "enter"),
+    onDragLeave: (e: DragEvent) => onDrag(e, "leave"),
+    onDragOver: (e: DragEvent) => onDrag(e, "over"),
+    onDrop,
+  };
+  const fileInput = (
+    <input
+      ref={input}
+      id={id}
+      type="file"
+      accept={accept.join(",")}
+      disabled={inactive}
+      className="sr-only"
+      onChange={(e) => void handle(e.target.files?.[0])}
+    />
+  );
+  const instruction = (
+    <>
+      <span className="[@media(pointer:fine)]:hidden">Toca para elegir de tu galería o cámara.</span>
+      <span className="hidden [@media(pointer:fine)]:inline">Haz clic o arrastra una imagen aquí.</span>
+    </>
+  );
+
+  if (variant === "cover") {
+    return (
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor={id}
+          data-state={state}
+          aria-busy={busy}
+          {...dragProps}
+          className={`group ${className} ${inactive ? "cursor-default" : "cursor-pointer"} focus-within:outline-2 focus-within:-outline-offset-4 focus-within:outline-white`}
+        >
+          {preview}
+          {children}
+
+          {/* Visible action: top-right, below the status bar */}
+          <span
+            className="absolute right-3 z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-black/45 px-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors group-hover:bg-black/60"
+            style={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
+          >
+            <Camera aria-hidden className="size-4" /> {label}
+          </span>
+
+          {dragging && (
+            <span className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 bg-brand-solid/75 text-on-brand">
+              <span className="absolute inset-3 rounded-xl border-2 border-dashed border-white/80" aria-hidden />
+              <ImagePlus aria-hidden className="size-8" />
+              <span className="text-lg font-semibold">Suelta la imagen aquí</span>
+            </span>
+          )}
+          {busy && (
+            <span className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/50 text-white">
+              <LoaderCircle aria-hidden className="size-8 motion-safe:animate-spin" />
+              <span className="font-semibold">Subiendo…</span>
+            </span>
+          )}
+          {fileInput}
+        </label>
+        <p className="px-4 text-xs text-mute sm:px-0">
+          {instruction} {hint}
+        </p>
+        <div className="px-4 sm:px-0">
+          <Notice state={error ? { error } : undefined} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
         data-state={state}
         aria-busy={busy}
-        onDragEnter={(e) => onDrag(e, "enter")}
-        onDragLeave={(e) => onDrag(e, "leave")}
-        onDragOver={(e) => onDrag(e, "over")}
-        onDrop={onDrop}
+        {...dragProps}
         className={[
           "group relative flex min-h-24 items-center gap-4 rounded-xl border-2 border-dashed p-4 transition-colors",
           "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand",
@@ -120,25 +198,12 @@ export function ImageDropzone({
             {busy ? "Subiendo…" : dragging ? "Suelta la imagen aquí" : label}
           </span>
           <span className="block text-sm text-mute">
-            {dragging ? "Se subirá al soltarla." : (
-              <>
-                <span className="[@media(pointer:fine)]:hidden">Toca para elegir de tu galería o cámara.</span>
-                <span className="hidden [@media(pointer:fine)]:inline">Haz clic o arrastra una imagen aquí.</span>
-              </>
-            )}
+            {dragging ? "Se subirá al soltarla." : instruction}
           </span>
           {hint && !dragging && <span className="mt-1 block text-xs text-mute">{hint}</span>}
         </span>
 
-        <input
-          ref={input}
-          id={id}
-          type="file"
-          accept={accept.join(",")}
-          disabled={inactive}
-          className="sr-only"
-          onChange={(e) => void handle(e.target.files?.[0])}
-        />
+        {fileInput}
       </label>
       <Notice state={error ? { error } : undefined} />
     </div>

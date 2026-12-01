@@ -1,8 +1,8 @@
-import { ArrowLeft, Layers, Pencil, Trophy } from "lucide-react";
+import { Pencil, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { colorFor } from "@/components/Avatar";
 import { EloChart } from "@/components/EloChart";
+import { COVER_BLEED, COVER_FRAME, CoverArt, CoverBack, CoverIdentity } from "@/components/ProfileCover";
 import { buttonClass } from "@/components/ui";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
 import type { Profile, RecentMatch } from "@/lib/types";
@@ -179,58 +179,12 @@ function MatchRow({ m }: { m: RecentMatch }) {
   );
 }
 
-/**
- * Full-width cover. With a photo: the photo edge to edge and a dark gradient at the
- * bottom so the name stays readable. Without a photo: the player's color with the
- * initial in the center. On mobile it reaches the screen edges and the top
- * (under the status bar); from 640px it sits inside the column with rounded corners.
- */
 function ProfileCover({ profile: p, back }: { profile: Profile; back?: { href: string; label: string } }) {
   return (
-    <header
-      className="relative -mx-4 -mt-[var(--main-pt)] flex aspect-square max-h-[60svh] w-[calc(100%+2rem)] flex-col justify-end overflow-hidden text-white sm:mx-0 sm:mt-0 sm:w-full sm:rounded-2xl"
-      style={{ background: colorFor(p.alias) }}
-    >
-      {p.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.avatar_url} alt={`Foto de ${p.alias}`} className="absolute inset-0 size-full object-cover" />
-      ) : (
-        <span aria-hidden className="absolute inset-0 flex items-center justify-center pb-16">
-          <span className="flex size-32 items-center justify-center rounded-full bg-white/15 font-display text-6xl font-bold ring-4 ring-white/30">
-            {p.alias.slice(0, 1).toUpperCase()}
-          </span>
-        </span>
-      )}
-
-      {/* Bottom gradient: over a photo it keeps the text at ≥4.5:1; over the color it only adds depth */}
-      <span
-        aria-hidden
-        className={`absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t to-transparent ${
-          p.avatar_url ? "from-black/80 via-black/40" : "from-black/25"
-        }`}
-      />
-
-      {back && (
-        <Link
-          href={back.href}
-          className="absolute left-3 flex min-h-11 items-center gap-1.5 rounded-full bg-black/45 px-3 text-sm font-semibold backdrop-blur-sm"
-          style={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
-        >
-          <ArrowLeft aria-hidden className="size-4" /> {back.label}
-        </Link>
-      )}
-
-      <div className="relative px-4 pb-5">
-        <h1 className="font-display text-4xl font-bold tracking-tight [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">{p.alias}</h1>
-        {p.display_name && <p className="text-white/90">{p.display_name}</p>}
-        {p.favorite_deck && (
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm backdrop-blur-sm">
-            <Layers aria-hidden className="size-4" />
-            <span className="sr-only">Deck favorito:</span>
-            {p.favorite_deck}
-          </p>
-        )}
-      </div>
+    <header className={`${COVER_BLEED} ${COVER_FRAME}`}>
+      <CoverArt alias={p.alias} url={p.avatar_url} />
+      {back && <CoverBack {...back} />}
+      <CoverIdentity alias={p.alias} displayName={p.display_name} deck={p.favorite_deck} />
     </header>
   );
 }

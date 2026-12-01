@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Avatar } from "@/components/Avatar";
+import { COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -28,7 +28,9 @@ async function toSquareWebp(file: File): Promise<Blob> {
 }
 
 /** Subida de avatar a Supabase Storage (RF-06). */
-export function AvatarUpload({ userId, alias, url }: { userId: string; alias: string; url: string | null }) {
+export function AvatarUpload({ userId, alias, url, displayName, deck }: {
+  userId: string; alias: string; url: string | null; displayName?: string | null; deck?: string | null;
+}) {
   const router = useRouter();
   const [preview, setPreview] = useState(url);
   const [removing, setRemoving] = useState(false);
@@ -68,19 +70,25 @@ export function AvatarUpload({ userId, alias, url }: { userId: string; alias: st
   return (
     <div className="flex flex-col gap-2">
       <ImageDropzone
+        variant="cover"
+        className={COVER_FRAME}
         onFile={upload}
         disabled={removing}
         label={preview ? "Cambiar foto" : "Subir foto"}
-        hint="JPG, PNG o WebP de hasta 10 MB. Se recorta cuadrada."
-        preview={preview ? <Avatar alias={alias} url={preview} size={64} /> : undefined}
-      />
-      {preview && (
-        <button type="button" onClick={remove} disabled={removing}
-          className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-mute hover:text-danger disabled:opacity-50">
-          <Trash2 aria-hidden className="size-4" /> {removing ? "Quitando…" : "Quitar foto"}
-        </button>
-      )}
-      <Notice state={error ? { error } : undefined} />
+        hint="JPG, PNG o WebP de hasta 10 MB; se recorta cuadrada."
+        preview={<CoverArt alias={alias} url={preview} />}
+      >
+        <CoverIdentity as="p" alias={alias} displayName={displayName} deck={deck} />
+      </ImageDropzone>
+      <div className="flex flex-col gap-2 px-4 sm:px-0">
+        {preview && (
+          <button type="button" onClick={remove} disabled={removing}
+            className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-mute hover:text-danger disabled:opacity-50">
+            <Trash2 aria-hidden className="size-4" /> {removing ? "Quitando…" : "Quitar foto"}
+          </button>
+        )}
+        <Notice state={error ? { error } : undefined} />
+      </div>
     </div>
   );
 }

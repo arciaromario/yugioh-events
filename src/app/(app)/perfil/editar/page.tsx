@@ -1,8 +1,8 @@
-import { ArrowLeft, LogOut } from "lucide-react";
-import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { notFound } from "next/navigation";
 import { signOut } from "@/app/actions";
-import { buttonClass, linkClass } from "@/components/ui";
+import { COVER_BLEED, CoverBack } from "@/components/ProfileCover";
+import { buttonClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { AvatarUpload } from "./AvatarUpload";
@@ -16,17 +16,19 @@ export default async function EditarPerfilPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <Link href="/perfil" className={linkClass}><ArrowLeft aria-hidden className="size-4" /> Mi perfil</Link>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Editar perfil</h1>
-      </header>
+      {/* The cover is the preview of your public profile and also the zone for changing the photo */}
+      <div className={`relative ${COVER_BLEED}`}>
+        <AvatarUpload userId={p.id} alias={p.alias} url={p.avatar_url} displayName={p.display_name} deck={p.favorite_deck} />
+        <CoverBack href="/perfil" label="Mi perfil" />
+      </div>
+
+      <h1 className="-mt-2 font-display text-3xl font-bold tracking-tight">Editar perfil</h1>
 
       <section aria-labelledby="sec-publico" className="flex flex-col gap-5">
         <div>
           <h2 id="sec-publico" className="font-display text-xl font-bold tracking-tight">Perfil público</h2>
-          <p className="text-sm text-mute">Lo ven todos los jugadores en el ranking, los torneos y tu perfil.</p>
+          <p className="text-sm text-mute">Lo ven todos los jugadores en el ranking, los torneos y tu perfil. La portada de arriba es como te ven.</p>
         </div>
-        <AvatarUpload userId={p.id} alias={p.alias} url={p.avatar_url} />
         <ProfileForm profile={p} />
       </section>
 
