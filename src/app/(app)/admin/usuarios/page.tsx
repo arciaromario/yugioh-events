@@ -1,8 +1,7 @@
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
-import { PageHeader, linkClass } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { UserActions } from "./UserActions";
@@ -48,9 +47,8 @@ export default async function UsuariosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href="/perfil/editar" className={linkClass}><ArrowLeft aria-hidden className="size-4" /> Editar perfil</Link>
         <PageHeader title="Usuarios" />
-        <p className="-mt-2 text-sm text-mute">
+        <p className="text-sm text-mute">
           Una cuenta desactivada no puede entrar a la app, reservar puestos ni reportar resultados. Su historial y su Elo se conservan.
         </p>
       </div>

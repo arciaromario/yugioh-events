@@ -1,11 +1,12 @@
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { Avatar } from "@/components/Avatar";
 import { FabAction } from "@/components/FabAction";
 import { StatusPill } from "@/components/StatusPill";
-import { buttonClass, linkClass } from "@/components/ui";
+import { TabBar } from "@/components/TabBar";
+import { buttonClass } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { MIN_PLAYERS, recommendFormat } from "@/lib/domain/format";
 import { getSessionProfile } from "@/lib/supabase/server";
@@ -15,13 +16,17 @@ import {
 } from "./actions";
 import { AddPlayer } from "./AddPlayer";
 import { ReserveButton } from "./ReserveButton";
-import { Rounds } from "./Rounds";
+import { RoundMatches } from "./Rounds";
 import { Standings } from "./Standings";
 import { StructureForm } from "./StructureForm";
 
 
-export default async function TorneoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TorneoPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { id } = await params;
+  const { tab: tabParam } = await searchParams;
   const { supabase, user, profile } = await getSessionProfile();
   const view = await loadTournament(supabase, id);
   if (!view) notFound();
@@ -35,7 +40,24 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
   const proposal = confirmed.length >= MIN_PLAYERS ? recommendFormat(confirmed.length) : null;
   const pendingInRound = current ? current.matches.length - current.confirmed : 0;
 
-  // Players the admin can add by hand.
+  // Torneo en curso: pestañas Ronda 1…N, Clasificación e Info (con la gestión).
+  const ordered = [...rounds].sort((a, b) => a.number - b.number);
+  const tabs = [
+    ...ordered.map((r) => ({
+      key: `r${r.number}`,
+      label: r.phase === "top" ? "Top cut" : `Ronda ${r.number}`,
+      href: `/torneos/${id}?tab=r${r.number}`,
+      hint: r.confirmed < r.matches.length ? `${r.confirmed}/${r.matches.length}` : undefined,
+    })),
+    { key: "clasificacion", label: "Clasificación", href: `/torneos/${id}?tab=clasificacion` },
+    { key: "info", label: "Info", href: `/torneos/${id}?tab=info` },
+  ];
+  const defaultTab = `r${current?.number ?? ordered.at(-1)?.number ?? 1}`;
+  const tab = tabs.some((x) => x.key === tabParam) ? tabParam! : defaultTab;
+  const shownRound = tab.startsWith("r") ? ordered.find((r) => `r${r.number}` === tab) : undefined;
+  const showInfo = !started || tab === "info";
+
+  // Jugadores que el admin puede inscribir a mano.
   let candidates: { id: string; alias: string }[] = [];
   if (isAdmin && preStart && t.status !== "draft") {
     const taken = new Set(view.registrations.map((r) => r.player.id));
@@ -46,7 +68,6 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href="/torneos" className={linkClass}><ArrowLeft aria-hidden className="size-4" /> Torneos</Link>
         <h1 className="font-display text-3xl font-bold tracking-tight">{t.name}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusPill status={t.status} />
@@ -56,7 +77,8 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
         </div>
       </div>
 
-      {/* Details */}
+      {/* Detalles */}
+      {showInfo && <>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-xl border border-line bg-card p-4 text-sm">
         <dt className="text-mute">Fecha</dt><dd>{formatDateTime(t.starts_at)}</dd>
         <dt className="text-mute">Lugar</dt><dd>{t.location ?? "Por definir"}</dd>
@@ -70,9 +92,10 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
         </dd>
       </dl>
       {t.description && <p className="-mt-2 whitespace-pre-line">{t.description}</p>}
+      </>}
 
-      {/* Admin management (before and during the Swiss phase) */}
-      {isAdmin && (preStart || t.status === "swiss") && (
+      {/* Gestión del admin antes de empezar */}
+      {isAdmin && preStart && (
         <section aria-labelledby="sec-gestion" className="flex flex-col gap-4 rounded-xl border border-line p-4">
           <h2 id="sec-gestion" className="font-display text-lg font-bold">Gestión</h2>
           {t.status === "draft" && <p className="text-sm text-mute">Borrador: solo lo ven los admins. Publícalo para abrir las reservas.</p>}
@@ -86,15 +109,6 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
               <p className="text-sm text-mute">Inscripciones cerradas con {confirmed.length} jugadores. Ajusta la estructura si quieres y pulsa Iniciar torneo.</p>
               <StructureForm id={id} players={confirmed.length} rounds={t.swiss_rounds ?? 3} top={t.top_cut ?? 0} />
             </>
-          )}
-          {t.status === "swiss" && current && (
-            <p className="text-sm">
-              {view.swissFinished
-                ? <>Fase suiza terminada. <span className="text-mute">El top cut llegará en la próxima entrega; mientras tanto la clasificación queda fija.</span></>
-                : pendingInRound > 0
-                  ? <>Ronda {current.number}: faltan <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar. <span className="text-mute">Puedes confirmar tú cualquier resultado desde la ronda.</span></>
-                  : <>Ronda {current.number} completa. Ya puedes generar la siguiente.</>}
-            </p>
           )}
           {preStart && (
             <div className="flex flex-wrap gap-2">
@@ -115,25 +129,35 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
         </section>
       )}
 
-      {/* Spot reservation */}
+      {/* Reserva de puesto */}
       {preStart && <ReserveButton tournamentId={t.id} open={open} mine={mine?.status} spotsLeft={Math.max(0, t.capacity - confirmed.length)} />}
 
-      {/* Tournament under way */}
-      {started && standings.length > 0 && (
-        <section aria-labelledby="sec-clasificacion" className="flex flex-col gap-3">
-          <h2 id="sec-clasificacion" className="font-display text-xl font-bold tracking-tight">Clasificación</h2>
-          <Standings rows={standings} topCut={t.top_cut ?? 0} me={user?.id} />
-        </section>
-      )}
-      {started && (
-        <section aria-labelledby="sec-rondas" className="flex flex-col gap-3">
-          <h2 id="sec-rondas" className="font-display text-xl font-bold tracking-tight">Rondas</h2>
-          <Rounds tournamentId={id} rounds={rounds} me={user?.id} isAdmin={isAdmin && t.status === "swiss"} bestOf={t.best_of} />
+      {/* Torneo en curso, por pestañas */}
+      {started && <TabBar label="Secciones del torneo" tabs={tabs} active={tab} />}
+
+      {shownRound && (
+        <section aria-label={tabs.find((x) => x.key === tab)?.label} className="flex flex-col gap-3">
+          {isAdmin && t.status === "swiss" && current?.number === shownRound.number && (
+            <p className="text-sm">
+              {view.swissFinished
+                ? <>Fase suiza terminada. <span className="text-mute">El top cut llegará en la próxima entrega; la clasificación queda fija.</span></>
+                : pendingInRound > 0
+                  ? <>Faltan <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar. <span className="text-mute">Puedes confirmar tú cualquier resultado.</span></>
+                  : <>Ronda completa. Ya puedes generar la siguiente.</>}
+            </p>
+          )}
+          <RoundMatches tournamentId={id} round={shownRound} me={user?.id} isAdmin={isAdmin && t.status === "swiss"} bestOf={t.best_of} />
         </section>
       )}
 
-      {/* Signups (before starting) */}
-      {!started && (
+      {started && tab === "clasificacion" && (
+        standings.length > 0
+          ? <Standings rows={standings} topCut={t.top_cut ?? 0} me={user?.id} />
+          : <p className="text-sm text-mute">La clasificación aparece con el primer resultado confirmado.</p>
+      )}
+
+      {/* Inscritos (antes de empezar, o en Info) */}
+      {showInfo && (
         <section aria-labelledby="sec-inscritos" className="flex flex-col gap-3">
           <h2 id="sec-inscritos" className="font-display text-xl font-bold tracking-tight">
             Inscritos <span className="text-mute tabular-nums">{confirmed.length}/{t.capacity}</span>
@@ -168,7 +192,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
         </section>
       )}
 
-      {/* Main action of each state, in the FAB (admin) */}
+      {/* Acción principal de cada estado, en el FAB (admin) */}
       {isAdmin && t.status === "draft" && <FabAction icon="play" label="Publicar" action={publishTournament.bind(null, id)} />}
       {isAdmin && t.status === "published" && (
         <FabAction

@@ -1,30 +1,81 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Avatar } from "@/components/Avatar";
 
-/** Fixed top bar: brand on the left, the user's avatar (their profile) on the right. */
+/** Sección de cada ruta y, en las pantallas secundarias, a dónde vuelve la flecha. */
+const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string }[] = [
+  { match: /^\/torneos$/, title: "Torneos" },
+  { match: /^\/torneos\/[^/]+\/editar$/, title: "Editar torneo", parent: (p) => p.replace(/\/editar$/, "") },
+  { match: /^\/torneos\/[^/]+$/, title: "Torneo", parent: () => "/torneos" },
+  { match: /^\/admin\/usuarios$/, title: "Usuarios", parent: () => "/perfil/editar" },
+  { match: /^\/admin$/, title: "Nuevo torneo", parent: () => "/torneos" },
+  { match: /^\/ranking$/, title: "Ranking" },
+  { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },
+  { match: /^\/jugadores\/[^/]+$/, title: "Jugador", parent: () => "/jugadores" },
+  { match: /^\/mi-partida$/, title: "Mi partida" },
+  { match: /^\/perfil\/editar$/, title: "Editar perfil", parent: () => "/perfil" },
+  { match: /^\/perfil$/, title: "Mi perfil" },
+];
+
+// Se activa al primer cambio de ruta dentro de la app: a partir de ahí,
+// «volver» puede usar el historial como hace Flutter al hacer pop.
+let navigatedInApp = false;
+
+/**
+ * Barra superior fija: volver (en pantallas secundarias), el nombre de la app con
+ * la sección actual debajo y el avatar del usuario, que abre su perfil.
+ */
 export function AppBar({ alias, avatarUrl }: { alias: string; avatarUrl: string | null }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const route = ROUTES.find((r) => r.match.test(pathname));
+  const parent = route?.parent?.(pathname);
   const onProfile = pathname.startsWith("/perfil") || pathname.startsWith("/admin/usuarios");
+
+  useEffect(() => {
+    const first = pathname;
+    return () => {
+      if (first !== window.location.pathname) navigatedInApp = true;
+    };
+  }, [pathname]);
+
+  const back = () => {
+    if (navigatedInApp && window.history.length > 1) router.back();
+    else router.push(parent ?? "/torneos");
+  };
 
   return (
     <header
       className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
-      <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4">
-        <Link href="/torneos" className="-ml-1 flex min-h-11 items-center gap-2 rounded-lg px-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-md" />
-          <span className="font-display text-base font-bold">YGO Events</span>
-        </Link>
+      <div className="mx-auto flex h-14 max-w-xl items-center gap-2 px-2">
+        {parent ? (
+          <button type="button" onClick={back} aria-label="Volver"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-card">
+            <ArrowLeft aria-hidden className="size-6" />
+          </button>
+        ) : (
+          <Link href="/torneos" aria-label="YGO Events, inicio" className="flex size-11 shrink-0 items-center justify-center rounded-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-md" />
+          </Link>
+        )}
+
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="text-xs font-medium text-mute">YGO Events</p>
+          <p className="truncate font-display text-lg font-bold">{route?.title ?? "YGO Events"}</p>
+        </div>
+
         <Link
           href="/perfil"
           aria-label="Tu perfil"
           aria-current={onProfile ? "page" : undefined}
-          className="-mr-1 flex size-11 items-center justify-center rounded-full"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full"
         >
           <span className={`rounded-full ring-2 ring-offset-2 ring-offset-bg ${onProfile ? "ring-brand" : "ring-transparent"}`}>
             <Avatar alias={alias} url={avatarUrl} size={32} />

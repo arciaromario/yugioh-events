@@ -2,7 +2,7 @@ import { LogOut, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { signOut } from "@/app/actions";
-import { COVER_BLEED, CoverBack } from "@/components/ProfileCover";
+import { COVER_BLEED } from "@/components/ProfileCover";
 import { buttonClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -20,10 +20,9 @@ export default async function EditarPerfilPage() {
       {/* The cover is the preview of your public profile and also the zone for changing the photo */}
       <div className={`relative ${COVER_BLEED}`}>
         <AvatarUpload userId={p.id} alias={p.alias} url={p.avatar_url} displayName={p.display_name} deck={p.favorite_deck} />
-        <CoverBack href="/perfil" label="Mi perfil" />
       </div>
 
-      <h1 className="-mt-2 font-display text-3xl font-bold tracking-tight">Editar perfil</h1>
+      <h1 className="sr-only">Editar perfil</h1>
 
       <section aria-labelledby="sec-publico" className="flex flex-col gap-5">
         <div>

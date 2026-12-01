@@ -1,8 +1,6 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { TournamentForm } from "@/components/TournamentForm";
-import { PageHeader, linkClass } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import type { Tournament } from "@/lib/types";
 import { updateTournament } from "../actions";
@@ -21,8 +19,8 @@ export default async function EditarTorneoPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <Link href={`/torneos/${id}`} className={linkClass}><ArrowLeft aria-hidden className="size-4" /> {t.name}</Link>
       <PageHeader title="Editar torneo" />
+      <p className="mb-4 text-sm text-mute">{t.name}</p>
       <TournamentForm
         formats={settings?.game_formats ?? []}
         tournament={t}

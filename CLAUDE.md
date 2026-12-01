@@ -48,3 +48,4 @@ Usuarios del seed: `admin@local.test` (Kaiba, admin), `yugi@local.test`, `joey@l
 - Los cambios de esquema van siempre en una migración nueva en `supabase/migrations/`. Nunca edites una ya aplicada.
 - Las fechas se guardan en ISO desde el navegador y se muestran con `src/lib/datetime.ts` (zona `NEXT_PUBLIC_TIME_ZONE`).
 - Antes de decir que algo funciona, pruébalo contra Supabase local. Si una prueba crea datos, deja los datos del usuario como estaban.
+- **El usuario puede estar usando la app mientras pruebas.** Nunca restaures el Elo ni otros datos desde una copia tomada antes de la prueba: borrarías lo que el usuario hizo entretanto. Deshaz solo lo que cambió la prueba (por ejemplo, resta a cada perfil los `delta` de `elo_history` de las partidas de prueba y descuenta esas partidas de `matches_played` antes de borrarlas), y comprueba al final que el Elo de cada perfil coincide con su historial.

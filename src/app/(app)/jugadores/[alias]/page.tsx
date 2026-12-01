@@ -11,6 +11,6 @@ export default async function JugadorPage({ params }: { params: Promise<{ alias:
   if (!data) notFound();
 
   return (
-    <PlayerProfile data={data} isOwn={data.profile.id === user?.id} back={{ href: "/jugadores", label: "Jugadores" }} />
+    <PlayerProfile data={data} isOwn={data.profile.id === user?.id} />
   );
 }

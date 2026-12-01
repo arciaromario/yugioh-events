@@ -1,5 +1,4 @@
-import { ArrowLeft, Layers } from "lucide-react";
-import Link from "next/link";
+import { Layers } from "lucide-react";
 import { colorFor } from "@/components/Avatar";
 
 /**
@@ -8,9 +7,6 @@ import { colorFor } from "@/components/Avatar";
  */
 export const COVER_BLEED = "-mx-4 -mt-[var(--main-pt)] w-[calc(100%+2rem)] sm:mx-0 sm:mt-0 sm:w-full";
 export const COVER_FRAME = "relative flex aspect-square max-h-[60svh] flex-col justify-end overflow-hidden text-white sm:rounded-2xl";
-
-/** Top offset for floating buttons over the cover. */
-export const COVER_TOP = { top: "0.75rem" };
 
 /** Background of the cover: the photo, or the player's color with their initial in the center. */
 export function CoverArt({ alias, url }: { alias: string; url: string | null }) {
@@ -54,17 +50,5 @@ export function CoverIdentity({ alias, displayName, deck, as: Heading = "h1" }: 
         </p>
       )}
     </div>
-  );
-}
-
-/** Floating button over the cover (back, etc.). 44px target. */
-export const coverButtonClass =
-  "absolute z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-black/45 px-3 text-sm font-semibold text-white backdrop-blur-sm";
-
-export function CoverBack({ href, label }: { href: string; label: string }) {
-  return (
-    <Link href={href} className={`${coverButtonClass} left-3`} style={COVER_TOP}>
-      <ArrowLeft aria-hidden className="size-4" /> {label}
-    </Link>
   );
 }

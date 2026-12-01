@@ -2,7 +2,7 @@ import { Pencil, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EloChart } from "@/components/EloChart";
-import { COVER_BLEED, COVER_FRAME, CoverArt, CoverBack, CoverIdentity } from "@/components/ProfileCover";
+import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
 import { buttonClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
@@ -13,12 +13,7 @@ import type { Profile, RecentMatch } from "@/lib/types";
  * Player profile, read-only (RF-08). Shared by /perfil and /jugadores/[alias].
  * Editing lives on its own screen (/perfil/editar).
  */
-export function PlayerProfile({ data, isOwn, back }: {
-  data: PlayerProfileData;
-  isOwn: boolean;
-  /** Back link, drawn over the cover. */
-  back?: { href: string; label: string };
-}) {
+export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn: boolean }) {
   const { profile: p, stats: s, elo, tournaments, matches } = data;
   const played = s.wins + s.draws + s.losses;
   const rate = winRate(s);
@@ -26,7 +21,7 @@ export function PlayerProfile({ data, isOwn, back }: {
 
   return (
     <div className="flex flex-col gap-8">
-      <ProfileCover profile={p} back={back} />
+      <ProfileCover profile={p} />
       {(p.bio || isOwn) && (
         <div className="-mt-4 flex flex-col gap-4">
           {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
@@ -179,11 +174,10 @@ function MatchRow({ m }: { m: RecentMatch }) {
   );
 }
 
-function ProfileCover({ profile: p, back }: { profile: Profile; back?: { href: string; label: string } }) {
+function ProfileCover({ profile: p }: { profile: Profile }) {
   return (
     <header className={`${COVER_BLEED} ${COVER_FRAME}`}>
       <CoverArt alias={p.alias} url={p.avatar_url} />
-      {back && <CoverBack {...back} />}
       <CoverIdentity alias={p.alias} displayName={p.display_name} deck={p.favorite_deck} />
     </header>
   );

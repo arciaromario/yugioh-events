@@ -1,10 +1,14 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 
+/**
+ * Título de la página. La sección ya se ve en la AppBar, así que el h1 queda solo
+ * para lectores de pantalla; si hay `action`, se muestra alineada a la derecha.
+ */
 export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <header className="mb-4 flex items-center justify-between gap-3">
-      <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
+    <header className={action ? "mb-2 flex items-center justify-end gap-3" : ""}>
+      <h1 className="sr-only">{title}</h1>
       {action}
     </header>
   );
