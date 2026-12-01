@@ -18,7 +18,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-xl border border-dashed border-line p-6 text-center text-mute">{children}</p>;
 }
 
-type ButtonVariant = "primary" | "secondary" | "danger";
+type ButtonVariant = "primary" | "secondary" | "danger" | "danger-outline";
 
 const BUTTON_BASE =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
@@ -27,6 +27,7 @@ const BUTTON_VARIANT: Record<ButtonVariant, string> = {
   primary: "bg-brand-solid text-on-brand hover:bg-brand-solid/90",
   secondary: "border border-line bg-bg text-brand hover:bg-card",
   danger: "bg-danger-solid text-on-brand hover:bg-danger-solid/90",
+  "danger-outline": "border border-line bg-bg text-danger hover:border-danger/50 hover:bg-danger/5",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary") {

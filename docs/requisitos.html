@@ -233,10 +233,10 @@ document.getElementById('flow').innerHTML=flow.map(([t,i,c,d,w,x],k)=>`<div clas
 
 // Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
 const S={
- 'RF-01':['done','Registro con email, contraseña y alias. El inicio con Google queda para después.'],
+ 'RF-01':['done','Registro con email, contraseña y alias. Los enlaces de los correos (confirmar cuenta) vuelven por /auth/callback, y los correos llegan en español. El inicio con Google queda pendiente: necesita credenciales de Google Cloud.'],
  'RF-02':['done','Sesión en cookies, refrescada por el middleware.'],
- 'RF-03':['todo'],
- 'RF-04':['part','Las reservas ya rechazan cuentas desactivadas. Falta la pantalla del admin para desactivarlas.'],
+ 'RF-03':['done','¿Olvidaste tu contraseña? en el login → enlace por email (en español, caduca en 1 hora) → elegir contraseña nueva. Responde igual exista o no la cuenta, y un enlace usado o caducado se rechaza con aviso.'],
+ 'RF-04':['done','El admin desactiva desde Usuarios, con confirmación. Una cuenta desactivada solo ve un aviso y la base de datos le rechaza reservar, reportar, confirmar y disputar. Su historial y su Elo se conservan.'],
  'RF-05':['done','Un trigger impide que un jugador se cambie el rol o el Elo.'],
  'RF-06':['done','Alias, nombre, bio, deck favorito y avatar. La foto se cambia tocando la portada de Editar perfil (la misma que ve el resto) o arrastrando una imagen sobre ella (componente reutilizable ImageDropzone, variante portada), acepta JPG, PNG o WebP de hasta 10 MB, se recorta cuadrada a 1024 px en WebP para verse nítida como portada; cada jugador solo puede escribir en su carpeta.'],
  'RF-07':['done','Pantalla propia (Perfil → Editar perfil), separada de las estadísticas. Se abre con la portada a todo el ancho, igual que el perfil público, que sirve de vista previa y de zona para cambiar la foto; debajo, alias, nombre, deck y bio con contador, y la cuenta (email, rol, cerrar sesión).'],
@@ -275,7 +275,7 @@ const S={
  'RF-40':['part','El perfil muestra las últimas 10 partidas con resultado, rival (enlazado), marcador, torneo, ronda y cambio de Elo. Falta el historial completo con paginación.'],
  'RF-41':['todo'],
  'RF-42':['todo'],
- 'RF-43':['todo'],
+ 'RF-43':['done','Pantalla Usuarios (desde Editar perfil → Gestionar usuarios): activos y desactivados, desactivar, reactivar y hacer o quitar admin. Un admin no puede quitarse el rol ni desactivarse a sí mismo, tampoco por la API.'],
  'RF-44':['todo','Los ajustes ya se guardan en la base de datos. Falta la pantalla.']};
 const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 const COLOR={done:'#5fd38d',part:'#e8b923',todo:'rgba(255,255,255,.28)'};
@@ -361,7 +361,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];

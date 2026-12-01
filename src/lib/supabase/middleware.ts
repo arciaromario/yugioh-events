@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasSupabaseEnv, SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/registro", "/auth"];
+const PUBLIC_PATHS = ["/login", "/registro", "/auth", "/recuperar"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

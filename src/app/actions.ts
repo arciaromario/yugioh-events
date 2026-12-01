@@ -1,12 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, getSessionProfile } from "@/lib/supabase/server";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/** Public origin of the app (for the email links). */
+async function origin() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") || host?.startsWith("127.") ? "http" : "https");
+  return `${proto}://${host}`;
+}
 
 // ── Autenticación (RF-01..03) ──
 export async function signIn(_: ActionState, form: FormData): Promise<ActionState> {
@@ -26,11 +35,71 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
   const { data, error } = await supabase.auth.signUp({
     email: text(form, "email"),
     password: text(form, "password"),
-    options: { data: { alias } },
+    options: { data: { alias }, emailRedirectTo: `${await origin()}/auth/callback?next=/torneos` },
   });
   if (error) return { error: error.message };
   if (!data.session) return { ok: "Revisa tu email para confirmar la cuenta." };
   redirect("/torneos");
+}
+
+// ── Password recovery (RF-03) ──
+export async function requestPasswordReset(_: ActionState, form: FormData): Promise<ActionState> {
+  const email = text(form, "email");
+  if (!email.includes("@")) return { error: "Escribe un email válido." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await origin()}/auth/callback?next=/nueva-contrasena`,
+  });
+  // Too many attempts is the only error worth showing; the rest is answered the same way
+  // so we don't reveal which emails have an account.
+  if (error?.status === 429) return { error: "Has pedido demasiados enlaces. Espera un minuto e inténtalo de nuevo." };
+  return { ok: `Si ${email} tiene una cuenta, te llegará un enlace en unos minutos. Caduca en 1 hora.` };
+}
+
+export async function updatePassword(_: ActionState, form: FormData): Promise<ActionState> {
+  const password = String(form.get("password") ?? "");
+  if (password.length < 6) return { error: "La contraseña debe tener al menos 6 caracteres." };
+  if (password !== String(form.get("confirm") ?? "")) return { error: "Las contraseñas no coinciden." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { error: error.code === "same_password" ? "Usa una contraseña distinta de la anterior." : "El enlace ha caducado. Pide uno nuevo desde Recupera tu cuenta." };
+  }
+  await supabase.auth.signOut();
+  redirect("/login?aviso=contrasena-cambiada");
+}
+
+// ── User management (RF-04, RF-43) ──
+async function adminOnly() {
+  const { supabase, user, profile } = await getSessionProfile();
+  if (profile?.role !== "admin" || !profile.is_active) throw new Error("Solo un admin puede gestionar usuarios");
+  return { supabase, me: user!.id };
+}
+
+export async function setUserActive(userId: string, active: boolean): Promise<ActionState> {
+  try {
+    const { supabase, me } = await adminOnly();
+    if (userId === me) return { error: "No puedes desactivar tu propia cuenta." };
+    const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", userId);
+    if (error) return { error: "No se pudo actualizar la cuenta. Inténtalo de nuevo." };
+    revalidatePath("/", "layout");
+    return { ok: active ? "Cuenta reactivada." : "Cuenta desactivada." };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+export async function setUserRole(userId: string, role: "player" | "admin"): Promise<ActionState> {
+  try {
+    const { supabase, me } = await adminOnly();
+    if (userId === me) return { error: "No puedes cambiar tu propio rol." };
+    const { error } = await supabase.from("profiles").update({ role }).eq("id", userId);
+    if (error) return { error: "No se pudo cambiar el rol. Inténtalo de nuevo." };
+    revalidatePath("/", "layout");
+    return { ok: role === "admin" ? "Ahora es administrador." : "Ahora es jugador." };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }
 
 export async function signOut() {

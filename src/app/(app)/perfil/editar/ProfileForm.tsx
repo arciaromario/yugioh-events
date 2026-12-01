@@ -4,6 +4,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import { updateProfile } from "@/app/actions";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import type { Profile } from "@/lib/types";
+import { keepValues } from "@/components/forms";
 
 const BIO_MAX = 280;
 
@@ -22,7 +23,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   const [bio, setBio] = useState(profile.bio ?? "");
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={keepValues(action)} className="flex flex-col gap-4">
       <Field label="Alias" htmlFor="alias" hint="Único. Así apareces en el ranking y en los emparejamientos.">
         <input id="alias" name="alias" defaultValue={profile.alias} required minLength={2} maxLength={24}
           autoComplete="nickname" aria-describedby="alias-hint" className={inputClass} />

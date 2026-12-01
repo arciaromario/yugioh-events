@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import { createTournament } from "@/app/actions";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
+import { keepValues } from "@/components/forms";
 
 export function CreateTournamentForm({ formats }: { formats: string[] }) {
   const [state, action, pending] = useActionState(createTournament, undefined);
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form onSubmit={keepValues(action)} className="flex flex-col gap-3">
       <label className="text-sm font-semibold">Nombre
         <input name="name" required placeholder="Torneo de diciembre" className={inputClass} />
       </label>

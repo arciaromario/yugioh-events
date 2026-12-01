@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "@/app/actions";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
+import { keepValues } from "@/components/forms";
 
 export function AuthForm() {
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -12,7 +14,7 @@ export function AuthForm() {
   const pending = inPending || upPending;
 
   return (
-    <form action={mode === "in" ? inAction : upAction} className="flex flex-col gap-3">
+    <form onSubmit={keepValues(mode === "in" ? inAction : upAction)} className="flex flex-col gap-3">
       {mode === "up" && (
         <label className="text-sm font-semibold">
           Alias de duelista
@@ -32,6 +34,11 @@ export function AuthForm() {
         />
         {mode === "up" && <span id="password-hint" className="mt-1 block text-xs font-normal text-mute">Mínimo 6 caracteres.</span>}
       </label>
+      {mode === "in" && (
+        <Link href="/recuperar" className="-mt-1 inline-flex min-h-11 items-center self-end text-sm font-semibold text-brand">
+          ¿Olvidaste tu contraseña?
+        </Link>
+      )}
       <Notice state={state} />
       <button className={buttonClass()} disabled={pending}>
         {pending ? "Un momento…" : mode === "in" ? "Iniciar sesión" : "Crear cuenta"}
