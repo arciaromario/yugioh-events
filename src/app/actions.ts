@@ -317,6 +317,11 @@ async function fetchFromYGOProDeck(query: string): Promise<{ cards: CardSearchRe
     });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
+      // 400 con "No card matching" no es un error: simplemente no hay resultados
+      const isNotFound = res.status === 400 && body.includes("No card matching your query");
+      if (isNotFound) {
+        return { cards: [] };
+      }
       return { cards: [], error: `YGOPRODeck respondió ${res.status}${body ? `: ${body.slice(0, 200)}` : ""}` };
     }
     const data = (await res.json()) as YGOProDeckResponse;

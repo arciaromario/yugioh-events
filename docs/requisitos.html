@@ -189,10 +189,11 @@ footer{font-size:14px;color:var(--mute)}
     <div>
       <h2>Extensión: Cartas y Decks (en progreso)</h2>
       <ul class="out">
-        <li><b>Buscador de cartas con filtros</b> — nombre, tipo, arquetipo, nivel/rango/enlace, atributo, raza, ATK/DEF. <i>Implementado.</i></li>
-        <li><b>Caché local desde YGOPRODeck</b> — la primera búsqueda consulta la API y guarda en BD; las siguientes son instantáneas. <i>Implementado.</i></li>
-        <li>Pestaña "Cartas" en la barra inferior (4 tabs). <i>Implementado.</i></li>
-        <li><b>Detalle de carta con imagen, texto y stats</b>. <i>Implementado.</i></li>
+        <li><b>Buscador de cartas con filtros</b> — nombre, tipo, arquetipo, nivel/rango/enlace, atributo, raza, ATK/DEF. Filtros en modal/popover abierto desde botón flotante. <i>Implementado.</i></li>
+        <li><b>Caché local desde YGOPRODeck</b> — la primera búsqueda consulta la API y guarda en BD; las siguientes son instantáneas. Búsqueda sin resultados en API no muestra error (carta inexistente). <i>Implementado.</i></li>
+        <li>Pestaña "Cartas" en la barra inferior (4 tabs: Torneos · Ranking · Cartas · Mi partida). <i>Implementado.</i></li>
+        <li><b>Paginación con infinite scroll</b> — 20 cartas por página; al llegar al final se cargan las siguientes automáticamente. <i>Implementado.</i></li>
+        <li><b>Detalle de carta con imagen, texto y stats</b> (`/cartas/[id]`). <i>Implementado.</i></li>
         <li>Constructor de decks (guardar listas, validar legalidad). <i>Pendiente.</i></li>
         <li>Estadísticas por arquetipo y metajuego</li>
         <li>Notificaciones push ("empieza la ronda 3", "tu rival reportó el resultado")</li>
