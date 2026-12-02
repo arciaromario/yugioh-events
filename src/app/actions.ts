@@ -350,7 +350,24 @@ async function fetchFromYGOProDeck(query: string): Promise<{ cards: CardSearchRe
       })),
     };
   } catch (e) {
+    console.error("fetchFromYGOProDeck exception:", e);
     return { cards: [], error: e instanceof Error ? e.message : "Error consultando YGOPRODeck" };
+  }
+}
+
+export async function testYGOProDeck(query: string = "Dark Magician"): Promise<{ status: number; body: string; error?: string }> {
+  try {
+    const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "YGO-Events/1.0",
+        "Accept": "application/json",
+      },
+    });
+    const body = await res.text();
+    return { status: res.status, body: body.slice(0, 500) };
+  } catch (e) {
+    return { status: 0, body: "", error: e instanceof Error ? e.message : "Error" };
   }
 }
 
