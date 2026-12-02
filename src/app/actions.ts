@@ -254,6 +254,12 @@ type YGOProDeckResponse = {
 };
 
 // ── Cartas: búsqueda y caché (Extensión post-MVP) ──────────────────
+// Error reportado por la búsqueda (para mostrar al usuario)
+export type CardSearchError = {
+  api?: string;
+  local?: string;
+};
+
 export type CardSearchFilters = {
   query?: string;
   card_type?: "monster" | "spell" | "trap";
@@ -300,41 +306,50 @@ function normalizeQuery(q: string): string {
   return q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-async function fetchFromYGOProDeck(query: string, limit: number): Promise<CardSearchResult[]> {
+async function fetchFromYGOProDeck(query: string, limit: number): Promise<{ cards: CardSearchResult[]; error?: string }> {
   try {
     const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(query)}&num=${limit}&offset=0`;
-    const res = await fetch(url, { next: { revalidate: 3600 } }); // caché 1 hora en Next.js
-    if (!res.ok) return [];
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "YGO-Events/1.0 (https://yugioh-events.vercel.app)",
+      },
+      // Sin next.revalidate: Server Actions no admiten caché de fetch de Next.js
+    });
+    if (!res.ok) {
+      return { cards: [], error: `YGOPRODeck respondió ${res.status}` };
+    }
     const data = (await res.json()) as YGOProDeckResponse;
     const cards = data.data ?? [];
-    return cards.map((c: YGOProDeckCard) => ({
-      id: crypto.randomUUID(), // temporal, se asigna UUID real al guardar
-      name: c.name,
-      card_type: c.type.toLowerCase().includes("monster") ? "monster" : c.type.toLowerCase().includes("spell") ? "spell" : "trap",
-      monster_type: c.type?.toLowerCase().includes("xyz") ? "xyz" :
-                    c.type?.toLowerCase().includes("synchro") ? "synchro" :
-                    c.type?.toLowerCase().includes("fusion") ? "fusion" :
-                    c.type?.toLowerCase().includes("ritual") ? "ritual" :
-                    c.type?.toLowerCase().includes("pendulum") ? "pendulum" :
-                    c.type?.toLowerCase().includes("link") ? "link" :
-                    c.type?.toLowerCase().includes("effect") ? "effect" : "normal",
-      attribute: c.attribute?.toLowerCase() ?? null,
-      level: c.level ?? null,
-      rank: c.rank ?? null,
-      link_rating: c.linkval ?? null,
-      pendulum_scale: c.scale ?? null,
-      atk: c.atk ?? null,
-      def: c.def ?? null,
-      race: c.race ?? null,
-      archetype: c.archetype ?? null,
-      description: c.desc ?? null,
-      set_code: c.card_sets?.[0]?.set_code ?? null,
-      rarity: c.card_sets?.[0]?.set_rarity ?? null,
-      image_url: c.card_images?.[0]?.image_url ?? null,
-      source: "api" as const,
-    }));
-  } catch {
-    return [];
+    return {
+      cards: cards.map((c: YGOProDeckCard) => ({
+        id: crypto.randomUUID(), // temporal, se asigna UUID real al guardar
+        name: c.name,
+        card_type: c.type.toLowerCase().includes("monster") ? "monster" : c.type.toLowerCase().includes("spell") ? "spell" : "trap",
+        monster_type: c.type?.toLowerCase().includes("xyz") ? "xyz" :
+                      c.type?.toLowerCase().includes("synchro") ? "synchro" :
+                      c.type?.toLowerCase().includes("fusion") ? "fusion" :
+                      c.type?.toLowerCase().includes("ritual") ? "ritual" :
+                      c.type?.toLowerCase().includes("pendulum") ? "pendulum" :
+                      c.type?.toLowerCase().includes("link") ? "link" :
+                      c.type?.toLowerCase().includes("effect") ? "effect" : "normal",
+        attribute: c.attribute?.toLowerCase() ?? null,
+        level: c.level ?? null,
+        rank: c.rank ?? null,
+        link_rating: c.linkval ?? null,
+        pendulum_scale: c.scale ?? null,
+        atk: c.atk ?? null,
+        def: c.def ?? null,
+        race: c.race ?? null,
+        archetype: c.archetype ?? null,
+        description: c.desc ?? null,
+        set_code: c.card_sets?.[0]?.set_code ?? null,
+        rarity: c.card_sets?.[0]?.set_rarity ?? null,
+        image_url: c.card_images?.[0]?.image_url ?? null,
+        source: "api" as const,
+      })),
+    };
+  } catch (e) {
+    return { cards: [], error: e instanceof Error ? e.message : "Error consultando YGOPRODeck" };
   }
 }
 
@@ -370,7 +385,7 @@ async function saveCardsToCache(supabase: Awaited<ReturnType<typeof import("@/li
   return (data ?? []).map((d: CardSearchResult) => ({ ...d, source: "local" as const }));
 }
 
-export async function searchCards(filters: CardSearchFilters): Promise<{ cards: CardSearchResult[]; total: number; fromCache: boolean }> {
+export async function searchCards(filters: CardSearchFilters): Promise<{ cards: CardSearchResult[]; total: number; fromCache: boolean; apiError?: string }> {
   const supabase = await createClient();
   const {
     query,
@@ -428,8 +443,11 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
 
   // 2. Siempre consultar la API de YGOPRODeck cuando hay un término de búsqueda
   let apiResults: CardSearchResult[] = [];
+  let apiError: string | undefined;
   if (query) {
-    apiResults = await fetchFromYGOProDeck(query, limit);
+    const result = await fetchFromYGOProDeck(query, limit);
+    apiResults = result.cards;
+    apiError = result.error;
     // Guardar en caché las que vengan de la API
     if (apiResults.length > 0) {
       await saveCardsToCache(supabase, apiResults);
@@ -443,8 +461,9 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
 
   return {
     cards: combined,
-    total: combined.length, // total de esta página
+    total: combined.length,
     fromCache: apiResults.length === 0 && query ? false : true,
+    apiError,
   };
 }
 

@@ -67,6 +67,7 @@ export default function CartasPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [fromCache, setFromCache] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
   const [archetypes, setArchetypes] = useState<string[]>([]);
@@ -95,6 +96,7 @@ export default function CartasPage() {
       }
       setTotal(data.total);
       setFromCache(data.fromCache);
+      setApiError(data.apiError ?? null);
     } catch {
       setError("Error al buscar cartas. Inténtalo de nuevo.");
     } finally {
@@ -505,8 +507,9 @@ export default function CartasPage() {
       </div>
 
       {error && <Notice state={{ error }} />}
+      {apiError && <Notice state={{ error: apiError }} />}
 
-      {results.length === 0 && !loading && !error ? (
+      {results.length === 0 && !loading && !error && !apiError ? (
         <Empty>
           {query || hasActiveFilters
             ? "No hay cartas que coincidan con tu búsqueda. Prueba a quitar filtros o busca otro nombre."
