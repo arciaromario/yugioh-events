@@ -4,7 +4,8 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { createTournament } from "@/app/actions";
 import { TournamentForm } from "@/components/TournamentForm";
 
-export default async function AdminPage() {
+/** Crear un torneo (RF-10). */
+export default async function NuevoTorneoPage() {
   const { supabase, profile } = await getSessionProfile();
   if (profile?.role !== "admin") redirect("/torneos");
   const { data: settings } = await supabase.from("app_settings").select("game_formats").single();

@@ -1,0 +1,27 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_FORMAT_TABLE, type FormatRow } from "./domain/format";
+
+/** Configuración de la app (RF-44), una sola fila en app_settings. */
+export interface AppSettings {
+  elo_initial: number;
+  k_base: number;
+  k_provisional: number;
+  provisional_games: number;
+  ranking_min_matches: number;
+  confirm_timeout_minutes: number;
+  game_formats: string[];
+  format_table: FormatRow[];
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  elo_initial: 1500, k_base: 32, k_provisional: 40, provisional_games: 10, ranking_min_matches: 5,
+  confirm_timeout_minutes: 15, game_formats: ["Avanzado (TCG)"], format_table: DEFAULT_FORMAT_TABLE,
+};
+
+export async function loadSettings(supabase: SupabaseClient): Promise<AppSettings> {
+  const { data } = await supabase
+    .from("app_settings")
+    .select("elo_initial, k_base, k_provisional, provisional_games, ranking_min_matches, confirm_timeout_minutes, game_formats, format_table")
+    .maybeSingle<AppSettings>();
+  return data ?? DEFAULT_SETTINGS;
+}

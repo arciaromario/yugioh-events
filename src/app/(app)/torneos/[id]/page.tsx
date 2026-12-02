@@ -9,6 +9,7 @@ import { TabBar } from "@/components/TabBar";
 import { buttonClass } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { MIN_PLAYERS, recommendFormat } from "@/lib/domain/format";
+import { loadSettings } from "@/lib/settings";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { loadTournament, type TournamentRound } from "@/lib/tournament";
 import {
@@ -44,7 +45,8 @@ export default async function TorneoPage({ params, searchParams }: {
   const started = rounds.length > 0;
   const mine = view.registrations.find((r) => r.player.id === user?.id);
   const open = t.status === "published" && new Date(t.registration_deadline) > new Date();
-  const proposal = confirmed.length >= MIN_PLAYERS ? recommendFormat(confirmed.length) : null;
+  const { format_table: formatTable } = await loadSettings(supabase);
+  const proposal = confirmed.length >= MIN_PLAYERS ? recommendFormat(confirmed.length, formatTable) : null;
   const pendingInRound = current ? current.matches.length - current.confirmed : 0;
   const champion = finalStandings.find((r) => r.finalPosition === 1);
   const top = t.top_cut ?? 0;
@@ -151,7 +153,7 @@ export default async function TorneoPage({ params, searchParams }: {
               ) : (
                 <>
                   <p className="text-sm text-mute">Inscripciones cerradas con {confirmed.length} jugadores. Ajusta la estructura si quieres y pulsa Iniciar torneo.</p>
-                  <StructureForm id={id} players={confirmed.length} rounds={t.swiss_rounds ?? 3} top={top} />
+                  <StructureForm id={id} players={confirmed.length} rounds={t.swiss_rounds ?? 3} top={top} table={formatTable} />
                 </>
               )}
             </>

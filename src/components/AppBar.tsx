@@ -11,9 +11,11 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/torneos$/, title: "Torneos" },
   { match: /^\/torneos\/[^/]+\/editar$/, title: "Editar torneo", parent: (p) => p.replace(/\/editar$/, "") },
   { match: /^\/torneos\/[^/]+$/, title: "Torneo", parent: () => "/torneos" },
-  { match: /^\/admin\/usuarios$/, title: "Usuarios", parent: () => "/perfil/editar" },
+  { match: /^\/admin\/usuarios$/, title: "Usuarios", parent: () => "/admin" },
+  { match: /^\/admin\/configuracion$/, title: "Configuración", parent: () => "/admin" },
+  { match: /^\/admin\/nuevo$/, title: "Nuevo torneo", parent: () => "/torneos" },
   { match: /^\/admin\/temporadas$/, title: "Temporadas", parent: () => "/ranking" },
-  { match: /^\/admin$/, title: "Nuevo torneo", parent: () => "/torneos" },
+  { match: /^\/admin$/, title: "Administración", parent: () => "/perfil/editar" },
   { match: /^\/ranking$/, title: "Ranking" },
   { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },
   { match: /^\/jugadores\/[^/]+\/partidas$/, title: "Partidas", parent: (p) => p.replace(/\/partidas$/, "") },
@@ -39,7 +41,7 @@ export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatar
   const router = useRouter();
   const route = ROUTES.find((r) => r.match.test(pathname));
   const parent = route?.parent?.(pathname);
-  const onProfile = pathname.startsWith("/perfil") || pathname.startsWith("/admin/usuarios");
+  const onProfile = pathname.startsWith("/perfil") || ["/admin", "/admin/usuarios", "/admin/configuracion"].includes(pathname);
 
   useEffect(() => {
     const first = pathname;

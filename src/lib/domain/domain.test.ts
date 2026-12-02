@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eloChange, expectedScore, replayElo } from "./elo";
-import { recommendFormat } from "./format";
+import { recommendFormat, validateFormatTable } from "./format";
 import { computeStandings } from "./standings";
 import { pairFirstRound, pairSwissRound } from "./swiss";
 import { bracketSeeds, topCutPairings } from "./topcut";
@@ -50,6 +50,18 @@ describe("formato", () => {
     expect(recommendFormat(30)).toEqual({ swissRounds: 6, topCut: 8 });
     expect(recommendFormat(45)).toEqual({ swissRounds: 6, topCut: 16 });
     expect(() => recommendFormat(3)).toThrow();
+  });
+  it("usa la tabla de la configuración y nunca da un top mayor que los inscritos", () => {
+    const table = [{ max: 10, rounds: 2, top: 8 as const }, { max: 64, rounds: 7, top: 16 as const }];
+    expect(recommendFormat(5, table)).toEqual({ swissRounds: 2, topCut: 4 });
+    expect(recommendFormat(20, table)).toEqual({ swissRounds: 7, topCut: 16 });
+  });
+  it("valida la tabla editada", () => {
+    expect(validateFormatTable([{ max: 64, rounds: 5, top: 8 }])).toBeNull();
+    expect(validateFormatTable([{ max: 12, rounds: 4, top: 4 }])).toMatch(/última fila/);
+    expect(validateFormatTable([{ max: 12, rounds: 4, top: 4 }, { max: 10, rounds: 5, top: 8 }])).toMatch(/mayor que el anterior/);
+    expect(validateFormatTable([{ max: 64, rounds: 0, top: 8 }])).toMatch(/rondas/);
+    expect(validateFormatTable([{ max: 64, rounds: 3, top: 3 as 2 }])).toMatch(/top/);
   });
 });
 

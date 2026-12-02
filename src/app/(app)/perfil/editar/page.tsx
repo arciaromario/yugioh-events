@@ -1,4 +1,4 @@
-import { LogOut, UsersRound } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { signOut } from "@/app/actions";
@@ -44,8 +44,8 @@ export default async function EditarPerfilPage() {
           <dd className="font-medium">{p.role === "admin" ? "Administrador" : "Jugador"}</dd>
         </dl>
         {p.role === "admin" && (
-          <Link href="/admin/usuarios" className={`${buttonClass("secondary")} w-full sm:w-auto`}>
-            <UsersRound aria-hidden className="size-4" /> Gestionar usuarios
+          <Link href="/admin" className={`${buttonClass("secondary")} w-full sm:w-auto`}>
+            <LayoutDashboard aria-hidden className="size-4" /> Panel de administración
           </Link>
         )}
         <form action={signOut}>

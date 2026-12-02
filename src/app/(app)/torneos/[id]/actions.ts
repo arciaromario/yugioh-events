@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/app/actions";
 import { recommendFormat } from "@/lib/domain/format";
+import { loadSettings } from "@/lib/settings";
 import { computeStandings } from "@/lib/domain/standings";
 import { pairFirstRound, pairSwissRound, type Pairing } from "@/lib/domain/swiss";
 import { topCutPairings } from "@/lib/domain/topcut";
@@ -44,7 +45,7 @@ export async function closeRegistration(id: string): Promise<ActionState> {
       .eq("tournament_id", id).eq("status", "confirmed");
     const players = count ?? 0;
     if (players < 4) return { error: `Se necesitan al menos 4 inscritos para cerrar (hay ${players}).` };
-    const f = recommendFormat(players);
+    const f = recommendFormat(players, (await loadSettings(supabase)).format_table);
     const { error } = await supabase.rpc("close_registration", { p_tournament: id, p_rounds: f.swissRounds, p_top: f.topCut });
     return error ? fail(error, "No se pudieron cerrar las inscripciones.")
       : done(id, `Inscripciones cerradas. Propuesta para ${players} jugadores: ${f.swissRounds} rondas y top ${f.topCut}.`);

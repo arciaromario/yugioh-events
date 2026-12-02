@@ -87,7 +87,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
-      {profile?.role === "admin" && <Fab href="/admin" label="Nuevo torneo" icon={Plus} />}
+      {profile?.role === "admin" && <Fab href="/admin/nuevo" label="Nuevo torneo" icon={Plus} />}
     </>
   );
 }

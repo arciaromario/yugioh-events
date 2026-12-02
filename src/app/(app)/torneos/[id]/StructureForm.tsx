@@ -3,16 +3,16 @@
 import { useState, useTransition } from "react";
 import type { ActionState } from "@/app/actions";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
-import { recommendFormat } from "@/lib/domain/format";
+import { recommendFormat, type FormatRow } from "@/lib/domain/format";
 import { setStructure } from "./actions";
 
 /** Ajustar las rondas suizas y el top cut antes de empezar (RF-15). */
-export function StructureForm({ id, players, rounds, top }: { id: string; players: number; rounds: number; top: number }) {
+export function StructureForm({ id, players, rounds, top, table }: { id: string; players: number; rounds: number; top: number; table: FormatRow[] }) {
   const [r, setR] = useState(rounds);
   const [t, setT] = useState(top);
   const [pending, start] = useTransition();
   const [state, setState] = useState<ActionState>();
-  const suggested = players >= 4 ? recommendFormat(players) : null;
+  const suggested = players >= 4 ? recommendFormat(players, table) : null;
   const tops = [0, 2, 4, 8, 16].filter((n) => n <= players);
   const dirty = r !== rounds || t !== top;
 
