@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 /**
@@ -18,8 +18,28 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <div className={`rounded-xl border border-line bg-card p-4 ${className}`}>{children}</div>;
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-line p-6 text-center text-mute">{children}</p>;
+/**
+ * Estado vacío. Con `icon` y `action` pasa a ser una pantalla con propósito: qué falta
+ * y qué hacer para llenarla.
+ */
+export function Empty({ children, icon: Icon, title, action }: {
+  children: ReactNode; icon?: LucideIcon; title?: string; action?: ReactNode;
+}) {
+  if (!Icon && !title && !action) {
+    return <p className="rounded-xl border border-dashed border-line p-6 text-center text-mute">{children}</p>;
+  }
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
+      {Icon && (
+        <span className="grid size-14 place-items-center rounded-2xl bg-brand-solid/10 text-brand">
+          <Icon aria-hidden className="size-7" />
+        </span>
+      )}
+      {title && <h2 className="font-display text-lg font-bold">{title}</h2>}
+      <p className="max-w-xs text-mute">{children}</p>
+      {action}
+    </div>
+  );
 }
 
 type ButtonVariant = "primary" | "secondary" | "danger" | "danger-outline";

@@ -39,14 +39,14 @@ export function AddCardsSheet({ open, onClose, onAdd, copiesOf, legality, saveEr
           const name = displayName(card);
           const zone = card.is_extra ? "Extra" : "Main";
           return (
-            <>
+            <span className="flex shrink-0 overflow-hidden rounded-lg border border-line">
               <button type="button" disabled={full} onClick={() => onAdd(card, false)} className={addButton} aria-label={`Añadir ${name} al ${zone}`}>
                 <Plus aria-hidden className="size-4" /> {zone}
               </button>
-              <button type="button" disabled={full} onClick={() => onAdd(card, true)} className={addButton} aria-label={`Añadir ${name} al Side`}>
+              <button type="button" disabled={full} onClick={() => onAdd(card, true)} className={`${addButton} border-l border-line`} aria-label={`Añadir ${name} al Side`}>
                 <Plus aria-hidden className="size-4" /> Side
               </button>
-            </>
+            </span>
           );
         }}
       />
@@ -54,5 +54,7 @@ export function AddCardsSheet({ open, onClose, onAdd, copiesOf, legality, saveEr
   );
 }
 
+// Main/Extra y Side, como un solo control con dos mitades: el «+» arriba y la zona debajo,
+// para que el nombre de la carta tenga sitio.
 const addButton =
-  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-line px-2 text-sm font-semibold text-brand hover:border-brand disabled:cursor-not-allowed disabled:opacity-40";
+  "flex min-h-11 w-12 flex-col items-center justify-center text-xs font-semibold leading-tight text-brand hover:bg-brand-solid/10 disabled:cursor-not-allowed disabled:opacity-40";

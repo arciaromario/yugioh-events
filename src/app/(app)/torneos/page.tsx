@@ -61,7 +61,11 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
         ))}
       </nav>
       {tournaments.length === 0 ? (
-        <Empty>No hay torneos aquí todavía.</Empty>
+        <Empty icon={Trophy} title="No hay torneos aquí">
+          {tab === "proximos" ? "Cuando se publique uno lo verás aquí y podrás reservar tu puesto."
+            : tab === "en-curso" ? "Ningún torneo se está jugando ahora mismo."
+            : "Aún no ha terminado ningún torneo. Aquí quedarán los resultados y los campeones."}
+        </Empty>
       ) : (
         <ul className="flex flex-col gap-3">
           {tournaments.map((t) => t.status === "finished" ? (

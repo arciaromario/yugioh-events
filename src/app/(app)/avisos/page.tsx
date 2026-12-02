@@ -19,9 +19,8 @@ export default async function AvisosPage() {
     <>
       <PageHeader title="Avisos" />
       {items.length === 0 ? (
-        <Empty>
-          <BellOff aria-hidden className="mx-auto mb-2 size-6" />
-          No tienes avisos. Aquí te contaremos, por ejemplo, si se cancela un torneo en el que estás inscrito.
+        <Empty icon={BellOff} title="No tienes avisos">
+          Aquí te contaremos, por ejemplo, si se cancela un torneo en el que estás inscrito.
         </Empty>
       ) : (
         <AvisosList items={items} />

@@ -147,9 +147,14 @@ function Legal({ legality }: { legality: Legality }) {
     );
   }
   return (
-    <div className="rounded-xl border border-danger/40 bg-danger/5 px-3 py-2">
-      <LegalBadge legality={legality} className="text-sm" />
-      <ul className="mt-1 list-disc pl-5 text-sm">
+    <div className="rounded-xl border border-danger/40 bg-danger/5 px-3 py-2.5">
+      <p className="flex items-center justify-between gap-2">
+        <LegalBadge legality={legality} className="text-sm" />
+        <span className="text-xs text-mute tabular-nums">
+          {legality.reasons.length} {legality.reasons.length === 1 ? "cosa que arreglar" : "cosas que arreglar"}
+        </span>
+      </p>
+      <ul className="mt-1.5 flex flex-col gap-1 pl-5 text-sm marker:text-danger list-disc">
         {legality.reasons.map((r) => <li key={r}>{r}</li>)}
       </ul>
     </div>

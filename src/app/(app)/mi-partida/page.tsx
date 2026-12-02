@@ -1,4 +1,6 @@
-import { Card, Empty, PageHeader } from "@/components/ui";
+import { Swords } from "lucide-react";
+import Link from "next/link";
+import { Card, Empty, PageHeader, linkClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { MatchActions } from "./MatchActions";
 
@@ -28,7 +30,13 @@ export default async function MiPartidaPage() {
     return (
       <>
         <PageHeader title="Mi partida" />
-        <Empty>No tienes ninguna partida en juego ahora mismo.</Empty>
+        <Empty
+          icon={Swords}
+          title="Sin partida en juego"
+          action={<Link href="/torneos" className={linkClass}>Ver torneos</Link>}
+        >
+          Cuando empiece una ronda de un torneo en el que estés inscrito, aquí verás tu mesa, tu rival y podrás reportar el resultado.
+        </Empty>
       </>
     );
   }

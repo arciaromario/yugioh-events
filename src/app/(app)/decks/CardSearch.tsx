@@ -89,7 +89,7 @@ export function CardSearch({ archetypes, action, extra }: {
             )}
           </button>
         </div>
-        <div role="group" aria-label="Tipo de carta" className="-mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label="Tipo de carta" className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
           {KINDS.map(([kind, label]) => {
             const on = filters.kind === kind;
             return (
@@ -98,7 +98,7 @@ export function CardSearch({ archetypes, action, extra }: {
                 type="button"
                 aria-pressed={on}
                 onClick={() => changeKind(kind)}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold ${
+                className={`min-h-11 shrink-0 rounded-full border px-3 text-sm font-semibold ${
                   on ? "border-brand-solid bg-brand-solid text-on-brand" : "border-line text-ink hover:border-brand"
                 }`}
               >

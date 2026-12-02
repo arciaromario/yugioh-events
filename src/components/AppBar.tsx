@@ -39,8 +39,8 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
 let navigatedInApp = false;
 
 /**
- * Barra superior fija: volver (en pantallas secundarias), el nombre de la app con
- * la sección actual debajo, la campana de avisos con los no leídos y el avatar del
+ * Barra superior fija: volver (en pantallas secundarias) o el logo, el título de la
+ * sección actual, la campana de avisos con los no leídos y el avatar del
  * usuario, que abre su perfil.
  */
 export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatarUrl: string | null; unread?: number }) {
@@ -79,10 +79,7 @@ export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatar
           </Link>
         )}
 
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-xs font-medium text-mute">Yugioh Events</p>
-          <p className="truncate font-display text-lg font-bold">{route?.title ?? "Yugioh Events"}</p>
-        </div>
+        <p className="min-w-0 flex-1 truncate font-display text-xl font-bold">{route?.title ?? "Yugioh Events"}</p>
 
         <Link
           href="/avisos"

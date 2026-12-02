@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/torneos",
     display: "standalone",
     background_color: "#12102b", // el fondo del icono, para la pantalla de arranque
-    theme_color: "#1d3fbf",
+    theme_color: "#5b34e6",
     lang: "es",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

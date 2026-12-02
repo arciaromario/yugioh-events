@@ -1,7 +1,9 @@
+import { TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { Empty, PageHeader, inputClass } from "@/components/ui";
 import { cardImage } from "@/lib/cards";
+import { loadHistoricRanking } from "@/lib/ranking";
 import { createClient } from "@/lib/supabase/server";
 
 interface Row { id: string; alias: string; display_name: string | null; avatar_url: string | null; elo: number; favorite_deck: string | null }
@@ -23,10 +25,15 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
   const players = (data ?? []) as Row[];
 
   // Portadas de los decks de cada jugador (RF-57), de la más reciente a la más antigua.
-  const { data: deckData } = players.length
-    ? await supabase.from("decks").select("owner_id, name, cover:cards!decks_cover_card_id_fkey(image_ids)")
-        .in("owner_id", players.map((p) => p.id)).order("updated_at", { ascending: false })
-    : { data: [] };
+  // y su puesto en el ranking histórico (solo quien tiene las partidas mínimas).
+  const [{ data: deckData }, ranking] = players.length
+    ? await Promise.all([
+        supabase.from("decks").select("owner_id, name, cover:cards!decks_cover_card_id_fkey(image_ids)")
+          .in("owner_id", players.map((p) => p.id)).order("updated_at", { ascending: false }),
+        loadHistoricRanking(supabase),
+      ])
+    : [{ data: [] }, []];
+  const rankBy = new Map(ranking.map((r) => [r.player.id, r]));
   const decksBy = new Map<string, { name: string; image: number }[]>();
   for (const d of (deckData ?? []) as unknown as DeckRow[]) {
     const image = d.cover?.image_ids[0];
@@ -59,13 +66,37 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
                   )}
                 </span>
                 <DeckCovers decks={decksBy.get(p.id) ?? []} />
-                <span className="font-display text-lg font-bold tabular-nums">{p.elo}</span>
+                <EloCell elo={p.elo} rank={rankBy.get(p.id)} />
               </Link>
             </li>
           ))}
         </ul>
       )}
     </>
+  );
+}
+
+/** Elo con su puesto en el ranking debajo (el top 3 en oro) y lo que movió en su último torneo. */
+function EloCell({ elo, rank }: { elo: number; rank?: { position: number; lastDelta: number | null } }) {
+  const delta = rank?.lastDelta ?? null;
+  return (
+    <span className="flex min-w-14 shrink-0 flex-col items-end leading-tight">
+      <span className="font-display text-lg font-bold tabular-nums"><span className="sr-only">Elo </span>{elo}</span>
+      <span className="flex items-center gap-1 text-xs font-semibold tabular-nums">
+        {delta !== null && delta !== 0 && (
+          delta > 0
+            ? <TrendingUp aria-label={`Subió ${delta} en su último torneo`} className="size-3.5 text-ok" />
+            : <TrendingDown aria-label={`Bajó ${-delta} en su último torneo`} className="size-3.5 text-danger" />
+        )}
+        {rank ? (
+          <span className={rank.position <= 3 ? "text-gold" : "text-mute"}>
+            <span className="sr-only">Puesto </span>#{rank.position}
+          </span>
+        ) : (
+          <span className="whitespace-nowrap font-normal text-mute">Sin ranking</span>
+        )}
+      </span>
+    </span>
   );
 }
 

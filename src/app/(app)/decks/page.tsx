@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Layers, Plus } from "lucide-react";
 import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { Fab } from "@/components/Fab";
 import { Empty, PageHeader } from "@/components/ui";
@@ -16,8 +16,8 @@ export default async function DecksPage() {
       <PageHeader title="Mis decks" />
       <div className="flex flex-col gap-3">
         {decks.length === 0 ? (
-          <Empty>
-            Aún no tienes decks. Crea uno, añade cartas desde el buscador y la app te dirá si es legal con la banlist TCG.
+          <Empty icon={Layers} title="Aún no tienes decks">
+            Crea uno, añade cartas desde el buscador y la app te dirá si es legal con la banlist TCG.
             Puedes tener hasta {MAX_DECKS}.
           </Empty>
         ) : (
