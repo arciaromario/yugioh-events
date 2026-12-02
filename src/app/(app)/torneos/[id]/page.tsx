@@ -87,7 +87,7 @@ export default async function TorneoPage({ params, searchParams }: {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">{t.name}</h1>
+        <h1 className="font-logo text-3xl font-bold tracking-tight">{t.name}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusPill status={t.status} />
           {t.status === "swiss" && t.swiss_rounds && (

@@ -40,7 +40,7 @@ export function CoverIdentity({ alias, displayName, deck, as: Heading = "h1" }: 
 }) {
   return (
     <div className="relative px-4 pb-5">
-      <Heading className="font-display text-4xl font-bold tracking-tight [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">{alias}</Heading>
+      <Heading className="font-logo text-4xl font-bold tracking-tight [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">{alias}</Heading>
       {displayName && <p className="text-white/90">{displayName}</p>}
       {deck && (
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm backdrop-blur-sm">

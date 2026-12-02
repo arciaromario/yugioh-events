@@ -193,7 +193,7 @@ export function SearchDialog({ open, onClose, title, aside, children }: {
     >
       <div className="flex h-full flex-col">
           <header className="flex items-center gap-2 py-1 pl-4 pr-1">
-            <h2 className="font-display text-lg font-bold">{title}</h2>
+            <h2 className="font-logo text-xl font-bold">{title}</h2>
             <div className="ml-auto text-xs text-mute tabular-nums">{aside}</div>
             <button type="button" onClick={onClose} className="flex size-11 items-center justify-center rounded-full text-mute hover:text-ink" aria-label="Cerrar">
               <X aria-hidden className="size-5" />

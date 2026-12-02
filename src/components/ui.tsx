@@ -35,7 +35,7 @@ export function Empty({ children, icon: Icon, title, action }: {
           <Icon aria-hidden className="size-7" />
         </span>
       )}
-      {title && <h2 className="font-display text-lg font-bold">{title}</h2>}
+      {title && <h2 className="font-logo text-xl font-bold">{title}</h2>}
       <p className="max-w-xs text-mute">{children}</p>
       {action}
     </div>

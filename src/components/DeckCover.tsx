@@ -42,7 +42,7 @@ export function DeckCover({ deck, owner, editable }: {
       <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
       <div className="relative flex items-end gap-2 px-4 pb-5">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-4xl font-bold tracking-tight text-balance [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">{deck.name}</h1>
+          <h1 className="font-logo text-4xl font-bold tracking-tight text-balance [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">{deck.name}</h1>
           <p className="mt-1 text-white/90">
             Deck de{" "}
             <Link href={`/jugadores/${encodeURIComponent(owner)}`} className="font-semibold underline decoration-white/50 underline-offset-2 hover:decoration-white">

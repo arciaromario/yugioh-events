@@ -1,4 +1,4 @@
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { Layers, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { Empty, PageHeader, inputClass } from "@/components/ui";
@@ -58,12 +58,11 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
               <Link href={`/jugadores/${encodeURIComponent(p.alias)}`} className="flex items-center gap-3 px-4 py-3">
                 <Avatar alias={p.alias} url={p.avatar_url} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{p.alias}</span>
-                  {(p.display_name || p.favorite_deck) && (
-                    <span className="block truncate text-xs text-mute">
-                      {[p.display_name, p.favorite_deck].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
+                  <span className="block truncate font-semibold">
+                    {p.alias}
+                    {p.display_name && <span className="font-normal text-mute"> · {p.display_name}</span>}
+                  </span>
+                  <PlayerDeck favorite={p.favorite_deck} latest={decksBy.get(p.id)?.[0]?.name} />
                 </span>
                 <DeckCovers decks={decksBy.get(p.id) ?? []} />
                 <EloCell elo={p.elo} rank={rankBy.get(p.id)} />
@@ -73,6 +72,22 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
         </ul>
       )}
     </>
+  );
+}
+
+/**
+ * Con qué juega: el deck favorito de su perfil o, si no lo ha puesto, su deck más
+ * reciente. Sin ninguno de los dos no muestra nada.
+ */
+function PlayerDeck({ favorite, latest }: { favorite: string | null; latest?: string }) {
+  const deck = favorite?.trim() || latest;
+  if (!deck) return null;
+  return (
+    <span className="flex min-w-0 items-center gap-1 text-xs text-mute">
+      <Layers aria-hidden className="size-3.5 shrink-0" />
+      <span className="sr-only">Juega con </span>
+      <span className="truncate">{deck}</span>
+    </span>
   );
 }
 

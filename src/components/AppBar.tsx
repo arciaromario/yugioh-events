@@ -79,7 +79,7 @@ export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatar
           </Link>
         )}
 
-        <p className="min-w-0 flex-1 truncate font-display text-xl font-bold">{route?.title ?? "Yugioh Events"}</p>
+        <p className="min-w-0 flex-1 truncate font-logo text-xl font-bold">{route?.title ?? "Yugioh Events"}</p>
 
         <Link
           href="/avisos"
