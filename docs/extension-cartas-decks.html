@@ -170,7 +170,7 @@ footer{font-size:14px;color:var(--mute)}
     <div class="fine">
       <h2>Fuera de esta fase</h2>
       <ul class="out">
-        <li>Varios decks por jugador</li>
+        <li>Más de 3 decks por jugador</li>
         <li>Registrar el deck al inscribirse en un torneo (decklist por torneo)</li>
         <li>Estadísticas por arquetipo y metajuego a partir de los decks</li>
         <li>Precios de las cartas</li>
@@ -181,7 +181,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44, todos hechos). Los IDs continúan desde RF-45. Hechos el catálogo, las imágenes, el buscador y la ficha (RF-45 a RF-49). Siguiente paso: el estado de la sincronización en Configuración (RF-50) y el deck del jugador (RF-51 en adelante).</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44, todos hechos). Los IDs continúan desde RF-45. Hechos de RF-45 a RF-56, y las migraciones están aplicadas en la nube. Queda la portada del deck en la lista de jugadores (RF-57).</div></footer>
 
 <script>
 {
@@ -206,7 +206,7 @@ const S={
  'RF-47':['done','Función search_cards en Postgres con pg_trgm: busca en el nombre en español y en inglés, sin acentos ni mayúsculas, ordena por exacto, empieza por, contiene y parecido (tolera erratas). Cuadrícula de imágenes de 30 en 30 con scroll infinito y botón Ver más. Probado: «dark magi» y «mago oscuro» dan Mago Oscuro primero; responde en 60–150 ms.'],
  'RF-48':['done','Buscador y tipo de carta fijos bajo la barra superior; el resto en un panel (dialog nativo): clase, Main/Extra, atributo, tipo, subtipo de mágica/trampa, nivel o rango, Link, ATK, DEF, arquetipo (selector con autocompletado: se filtra al escribir y se aplica al elegir) y banlist TCG. Orden por relevancia, nombre, ATK, DEF, nivel o más nuevas. Los filtros viven en la URL, así se puede volver atrás o compartir la búsqueda.'],
  'RF-49':['done','Imagen grande, nombre y texto en español con el original en inglés, atributo y tipo, estadísticas, escala, flechas Link, Extra Deck, banlist, enlace al arquetipo y a YGOPRODeck. Los passcodes de ilustraciones alternativas redirigen a la ficha. Botón «Añadir a «deck»» (con selector si tienes varios) que la pone en el Main o el Extra; sin decks, invita a crear uno. Probado: la cuarta copia se rechaza con un mensaje claro.'],
- 'RF-50':['done','Sección «Catálogo de cartas» en Configuración del admin: número de cartas, cuántas tienen español, versión y fecha de la última sincronización. El botón abre la tarea de GitHub Actions para lanzarla a mano (una sincronización completa no cabe en una función de Vercel). Funciona cuando estén los secretos de RF-45.'],
+ 'RF-50':['done','Sección «Catálogo de cartas» en Configuración del admin: número de cartas, cuántas tienen español, versión y fecha de la última sincronización. El botón abre la tarea de GitHub Actions para lanzarla a mano (una sincronización completa no cabe en una función de Vercel). Probado: la tarea manual termina bien con los secretos de RF-45.'],
  'RF-51':['done','Pantalla Mis decks (pestaña Decks de la barra inferior) con hasta 3 decks, cada uno con portada, tamaños y legalidad; botón Nuevo deck que desaparece al llegar a 3. Crear, renombrar, describir y borrar (con confirmación). Postgres rechaza el cuarto con un trigger. Probado en el navegador.'],
  'RF-52':['done','Editor en /decks/[id]: pestañas Main, Extra y Side con su recuento, botones de ±1 copia de 44 px, «Pasar 1 al Side» y vuelta, y un panel «Añadir cartas» con el buscador dentro. Las cartas de Extra van solas al Extra. Cada cambio se guarda al momento con funciones de Postgres (set_deck_card, move_deck_card); la pantalla se adelanta y lo deshace si el servidor lo rechaza.'],
  'RF-53':['done','deck_legality() en Postgres: tamaños de cada zona, 3 copias entre las tres zonas y banlist TCG (prohibida, limitada, semilimitada). El deck muestra «Legal» o la lista de motivos, y se recalcula en cada cambio. Probado en SQL y en el navegador.'],
