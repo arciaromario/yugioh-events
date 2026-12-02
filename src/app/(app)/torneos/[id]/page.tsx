@@ -1,4 +1,4 @@
-import { Pencil, Trophy } from "lucide-react";
+import { Ban, Pencil, Trophy } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
@@ -91,6 +91,12 @@ export default async function TorneoPage({ params, searchParams }: {
           )}
           {t.status === "top_cut" && currentTop && <span className="text-sm text-mute">{stageName(currentTop)}</span>}
         </div>
+        {t.status === "cancelled" && (
+          <p role="status" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/5 p-3 text-sm">
+            <Ban aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+            Este torneo se canceló. Se avisó a todos los inscritos y no se jugará.
+          </p>
+        )}
         {champion && (
           <Link href={`/jugadores/${encodeURIComponent(champion.player.alias)}`}
             className="mt-4 flex items-center gap-3 rounded-xl border border-gold/40 bg-gold/10 p-3">

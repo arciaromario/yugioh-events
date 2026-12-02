@@ -9,7 +9,15 @@ import { getSessionProfile } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ready = hasSupabaseEnv();
-  const { profile } = ready ? await getSessionProfile() : { profile: null };
+  const { supabase, profile } = ready ? await getSessionProfile() : { supabase: null, profile: null };
+
+  // Avisos sin leer, para el contador de la campana.
+  let unread = 0;
+  if (supabase && profile?.is_active) {
+    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true })
+      .eq("user_id", profile.id).is("read_at", null);
+    unread = count ?? 0;
+  }
 
   // Una cuenta desactivada (RF-04) no ve nada más hasta que un admin la reactive.
   if (profile && !profile.is_active) {
@@ -30,7 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      {profile && <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} />}
+      {profile && <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} unread={unread} />}
       {/* pb deja sitio para la barra inferior más un FAB (56 px + margen) */}
       <main
         className="mx-auto max-w-xl px-4 pb-44"

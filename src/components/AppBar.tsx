@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -19,6 +19,7 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/mi-partida$/, title: "Mi partida" },
   { match: /^\/perfil\/editar$/, title: "Editar perfil", parent: () => "/perfil" },
   { match: /^\/perfil$/, title: "Mi perfil" },
+  { match: /^\/avisos$/, title: "Avisos", parent: () => "/torneos" },
 ];
 
 // Se activa al primer cambio de ruta dentro de la app: a partir de ahí,
@@ -27,9 +28,10 @@ let navigatedInApp = false;
 
 /**
  * Barra superior fija: volver (en pantallas secundarias), el nombre de la app con
- * la sección actual debajo y el avatar del usuario, que abre su perfil.
+ * la sección actual debajo, la campana de avisos con los no leídos y el avatar del
+ * usuario, que abre su perfil.
  */
-export function AppBar({ alias, avatarUrl }: { alias: string; avatarUrl: string | null }) {
+export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatarUrl: string | null; unread?: number }) {
   const pathname = usePathname();
   const router = useRouter();
   const route = ROUTES.find((r) => r.match.test(pathname));
@@ -70,6 +72,20 @@ export function AppBar({ alias, avatarUrl }: { alias: string; avatarUrl: string 
           <p className="text-xs font-medium text-mute">YGO Events</p>
           <p className="truncate font-display text-lg font-bold">{route?.title ?? "YGO Events"}</p>
         </div>
+
+        <Link
+          href="/avisos"
+          aria-label={unread ? `Avisos, ${unread} sin leer` : "Avisos"}
+          aria-current={pathname === "/avisos" ? "page" : undefined}
+          className={`relative flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-card ${pathname === "/avisos" ? "text-brand" : ""}`}
+        >
+          <Bell aria-hidden className="size-6" />
+          {unread > 0 && (
+            <span aria-hidden className="absolute top-1.5 right-1 flex min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-xs font-bold leading-5 text-on-brand tabular-nums ring-2 ring-bg">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
+        </Link>
 
         <Link
           href="/perfil"

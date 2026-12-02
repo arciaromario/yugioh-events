@@ -102,6 +102,18 @@ export async function setUserRole(userId: string, role: "player" | "admin"): Pro
   }
 }
 
+// ── Avisos (RF-11) ──
+/** Marca como leídos todos los avisos del usuario. */
+export async function markNotificationsRead(): Promise<ActionState> {
+  const { supabase, user } = await getSessionProfile();
+  if (!user) return { error: "Sesión caducada" };
+  const { error } = await supabase.from("notifications").update({ read_at: new Date().toISOString() })
+    .eq("user_id", user.id).is("read_at", null);
+  if (error) return { error: "No se pudieron marcar los avisos como leídos." };
+  revalidatePath("/", "layout");
+  return { ok: "Avisos leídos." };
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
