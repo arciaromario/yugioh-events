@@ -7,6 +7,7 @@ import {
   ATTRIBUTE_LABEL, BAN_LABEL, FRAMES, RACE_LABEL, SPELL_TRAP_LABEL, SPELL_TYPES, TRAP_TYPES, type CardKind,
 } from "@/lib/cards";
 import type { CardFilters } from "./actions";
+import { ArchetypeCombobox } from "./ArchetypeCombobox";
 
 interface Props {
   open: boolean;
@@ -119,16 +120,13 @@ export function FilterSheet({ open, onClose, filters: f, update, clear, changeKi
           {monster && !isLink && <Range label="DEF" name="def" min={0} max={5000} step={100} f={f} update={update} />}
 
           <Field label="Arquetipo" id="f-arch">
-            <input
+            <ArchetypeCombobox
+              key={f.archetype ?? ""}
               id="f-arch"
-              list="f-arch-list"
-              value={f.archetype ?? ""}
-              onChange={(e) => update({ archetype: e.target.value || undefined })}
-              placeholder="Por ejemplo, Blue-Eyes"
-              autoComplete="off"
-              className={inputClass}
+              value={f.archetype}
+              options={archetypes}
+              onChange={(archetype) => update({ archetype })}
             />
-            <datalist id="f-arch-list">{archetypes.map((a) => <option key={a} value={a} />)}</datalist>
           </Field>
 
           <Field label="Banlist TCG" id="f-ban">

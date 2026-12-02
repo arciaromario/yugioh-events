@@ -91,6 +91,8 @@ export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSi
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Buscador y tipo fijos bajo la AppBar (h-14 + borde + zona segura), con su mismo fondo. */}
+      <div className="sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-10 -mx-4 -mt-2 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <label htmlFor="card-q" className="sr-only">Buscar cartas por nombre, en español o en inglés</label>
@@ -149,6 +151,7 @@ export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSi
             </button>
           );
         })}
+      </div>
       </div>
 
       <div className="flex items-center justify-between gap-3">
