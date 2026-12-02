@@ -6,6 +6,10 @@ PWA mobile first para torneos de Yu-Gi-Oh! entre amigos. Next.js 15 + Supabase.
 
 **Todo en español**: las respuestas al usuario, los textos de la interfaz, los comentarios del código, los mensajes de commit, la documentación y este archivo. Los nombres de variables, funciones y archivos pueden seguir en inglés, como es habitual en el código.
 
+## Revisión de Sourcery (obligatoria en PRs)
+
+Sourcery revisa los pull requests de este repositorio. Tras abrir o subir un PR, espera a que termine el check `Sourcery review`, lee su resumen y sigue las `<agent_instructions>` que contiene (corregir o responder cada comentario pendiente). Si en 5 minutos no aparece el check, continúa sin él.
+
 ## Documento de requisitos (obligatorio)
 
 `docs/requisitos.html` es la fuente del artefacto https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp

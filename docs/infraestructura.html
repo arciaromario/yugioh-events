@@ -57,7 +57,7 @@ footer{font-size:14px;color:var(--mute)}
       <div class="stat"><b>5/5</b><span>migraciones aplicadas</span></div>
       <div class="stat"><b>3</b><span>variables en Vercel</span></div>
       <div class="stat"><b>1</b><span>deploy en producción</span></div>
-      <div class="stat"><b>5</b><span>tareas pendientes</span></div>
+      <div class="stat"><b>6</b><span>tareas pendientes</span></div>
     </div>
   </div>
 </section>
@@ -70,7 +70,7 @@ footer{font-size:14px;color:var(--mute)}
       <thead><tr><th>Pieza</th><th>Estado</th><th>Comprobación</th></tr></thead>
       <tbody>
         <tr><td><b>Supabase Cloud</b></td><td><span class="state done">Hecho</span></td><td>Proyecto <code>reserva-pro</code> (<code>kplidrkknxcfpenhtisi</code>). Se limpiaron los datos de la app anterior y se aplicaron las 5 migraciones + <code>seed.sql</code>.</td></tr>
-        <tr><td><b>Datos de prueba</b></td><td><span class="state done">Hecho</span></td><td>8 usuarios y perfiles, 3 torneos, 23 inscripciones, 30 partidas y 60 filas de Elo. Kaiba es admin.</td></tr>
+        <tr><td><b>Datos de prueba</b></td><td><span class="state done">Hecho</span></td><td>8 usuarios y perfiles, 3 torneos, 23 inscripciones, 30 partidas y 60 filas de Elo. Los usuarios del seed siguen activos; ver INF-04.</td></tr>
         <tr><td><b>Seguridad y API</b></td><td><span class="state done">Hecho</span></td><td>RLS activo, bucket <code>avatars</code>, Realtime con <code>matches</code>, <code>registrations</code> y <code>tournaments</code>. Login y RPC <code>is_admin()</code> responden 200.</td></tr>
         <tr><td><b>Vercel</b></td><td><span class="state done">Hecho</span></td><td>Variables <code>NEXT_PUBLIC_*</code> en Production y Preview; las dos variables mal nombradas se borraron.</td></tr>
         <tr><td><b>Deploy</b></td><td><span class="state done">Hecho</span></td><td><code>https://yugioh-events.vercel.app</code> → redirige a <code>/login</code> y ya no muestra el aviso de configuración.</td></tr>
@@ -91,8 +91,8 @@ footer{font-size:14px;color:var(--mute)}
     </div>
     <div class="mod">
       <h3>Seguridad y datos <small>INF-03 a INF-04</small></h3>
-      <div class="rf"><code>INF-03</code><div>Avisos del advisor: unas 30 funciones <code>SECURITY DEFINER</code> ejecutables por <code>anon</code>, dos sin <code>set search_path</code> (<code>protect_profile_fields</code>, <code>guard_tournament_status</code>) y <code>auth.uid()</code> sin <code>(select …)</code> en la policy de perfil.<span class="why">Migración <code>20261206000001_harden_security.sql</code>: revoca EXECUTE a <code>public, anon</code>, concede a <code>authenticated</code> solo lo que usa la app, fija <code>search_path</code> en los triggers y usa <code>(select auth.uid())</code> en la policy. Falta aplicarla al cloud y activar la protección contra contraseñas filtradas en el dashboard.</span></div><span class="state done">Hecho</span></div>
-      <div class="rf"><code>INF-04</code><div>Los 8 usuarios del seed tienen la contraseña pública <code>duelo1234</code> en producción. Borrarlos o cambiar las contraseñas.<span class="why">Se conservan mientras se desarrolla el top cut; retirarlos antes de invitar a nadie.</span></div><span class="state todo">Pendiente</span></div>
+      <div class="rf"><code>INF-03</code><div>Avisos del advisor: unas 30 funciones <code>SECURITY DEFINER</code> ejecutables por <code>anon</code>, dos sin <code>set search_path</code> (<code>protect_profile_fields</code>, <code>guard_tournament_status</code>) y <code>auth.uid()</code> sin <code>(select …)</code> en la policy de perfil.<span class="why">Código listo en la migración <code>20261206000001_harden_security.sql</code>: revoca EXECUTE a <code>public, anon</code>, concede a <code>authenticated</code> solo la lista explícita de RPC, fija <code>search_path</code> en los triggers y usa <code>(select auth.uid())</code> en la policy. <b>Pendiente de aplicar al cloud</b> y de activar la protección contra contraseñas filtradas en el dashboard.</span></div><span class="state part">Parcial</span></div>
+      <div class="rf"><code>INF-04</code><div>Los 8 usuarios del seed siguen activos en producción con la contraseña conocida del seed. Borrarlos o rotar sus credenciales.<span class="why">Se conservan mientras se desarrolla el top cut; retirarlos o cambiar la contraseña antes de invitar a nadie.</span></div><span class="state todo">Pendiente</span></div>
     </div>
     <div class="mod">
       <h3>Mejoras posteriores <small>INF-05 a INF-06</small></h3>

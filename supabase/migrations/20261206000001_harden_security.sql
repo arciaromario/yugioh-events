@@ -2,6 +2,7 @@
 -- La app las llama por RPC con el rol authenticated; las auxiliares las ejecuta
 -- su dueño desde otras funciones SECURITY DEFINER o desde triggers.
 
+-- Quitar a las funciones que ya existen.
 do $$
 declare
   fn record;
@@ -12,36 +13,46 @@ begin
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
   loop
-    execute format('revoke execute on function %s from public, anon', fn.firma);
+    execute format('revoke execute on function %s from public, anon, authenticated', fn.firma);
   end loop;
 end $$;
 
--- Sí se concede a authenticated lo que la interfaz necesita. La lista se calcula
--- en tiempo de migración para incluir también las funciones del top cut.
+-- Y no concederlo por defecto a las que creen migraciones futuras.
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+
+-- Lista explícita de RPC que puede llamar la interfaz. Cualquier función nueva
+-- tendrá que añadirse aquí (o en su propia migración) para ser callable.
+grant execute on function public.reserve_spot(uuid, text) to authenticated;
+grant execute on function public.release_spot(uuid) to authenticated;
+grant execute on function public.report_result(uuid, integer, integer) to authenticated;
+grant execute on function public.confirm_result(uuid) to authenticated;
+grant execute on function public.dispute_result(uuid) to authenticated;
+grant execute on function public.admin_set_result(uuid, integer, integer) to authenticated;
+grant execute on function public.close_registration(uuid, integer, integer) to authenticated;
+grant execute on function public.reopen_registration(uuid) to authenticated;
+grant execute on function public.set_structure(uuid, integer, integer) to authenticated;
+grant execute on function public.admin_add_registration(uuid, uuid) to authenticated;
+grant execute on function public.admin_remove_registration(uuid, uuid) to authenticated;
+grant execute on function public.cancel_tournament(uuid) to authenticated;
+grant execute on function public.create_round(uuid, integer, jsonb) to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
+-- close_swiss llega con la migración del top cut; si ya está aplicada, también
+-- debe quedar disponible para la app (sin hacerla pública).
 do $$
-declare
-  fn record;
 begin
-  for fn in
-    select p.oid::regprocedure::text as firma
+  if exists (
+    select 1
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
-      and p.proname not in (
-        'apply_elo',             -- interna: solo la llama confirm_result
-        'handle_new_user',       -- trigger de auth.users
-        'protect_profile_fields',-- trigger de profiles
-        'guard_tournament_status',-- trigger de tournaments
-        'require_active',        -- auxiliar interna
-        'require_admin'          -- auxiliar interna
-      )
-  loop
-    execute format('grant execute on function %s to authenticated', fn.firma);
-  end loop;
+    where n.nspname = 'public' and p.proname = 'close_swiss'
+  ) then
+    grant execute on function public.close_swiss(uuid, jsonb, jsonb) to authenticated;
+  end if;
 end $$;
 
--- Supabase concede EXECUTE a authenticated por defecto también a las auxiliares;
--- se quita de forma explícita para que no puedan llamarse por RPC.
+-- Funciones internas: Supabase concede EXECUTE a authenticated por defecto,
+-- así que se retira de forma explícita para que no se llamen por RPC.
 revoke execute on function public.handle_new_user() from authenticated;
 revoke execute on function public.protect_profile_fields() from authenticated;
 revoke execute on function public.guard_tournament_status() from authenticated;
