@@ -189,11 +189,11 @@ footer{font-size:14px;color:var(--mute)}
     <div>
       <h2>Extensión: Cartas y Decks (en progreso)</h2>
       <ul class="out">
-        <li><b>Buscador de cartas con filtros</b> — nombre, tipo, arquetipo, nivel/rango/enlace, atributo, raza, ATK/DEF. Filtros en modal/popover abierto desde botón flotante. <i>Implementado.</i></li>
-        <li><b>Caché local desde YGOPRODeck</b> — la primera búsqueda consulta la API y guarda en BD; las siguientes son instantáneas. Búsqueda sin resultados en API no muestra error (carta inexistente). <i>Implementado.</i></li>
-        <li>Pestaña "Cartas" en la barra inferior (4 tabs: Torneos · Ranking · Cartas · Mi partida). <i>Implementado.</i></li>
-        <li><b>Paginación con infinite scroll</b> — 20 cartas por página; al llegar al final se cargan las siguientes automáticamente. <i>Implementado.</i></li>
-        <li><b>Detalle de carta con imagen, texto y stats</b> (`/cartas/[id]`). <i>Implementado.</i></li>
+        <li><b>Catálogo local completo</b> (RF-45 de la extensión de cartas y decks, <code>docs/extension-cartas-decks.html</code>): <code>bun run cards:sync</code> descarga una sola vez las 14.057 cartas TCG de YGOPRODeck (datos, banlist, ilustraciones) y el nombre y el texto oficiales en español de YAML Yugi (gratuito; 14.023 cartas con español), y solo repite si <code>checkDBVer.php</code> da una versión nueva. El buscador nunca llama a la API. <i>Implementado y probado en local; falta ejecutarlo en la nube.</i></li>
+        <li><b>Buscador</b> (<code>/cartas</code>): nombre en español o inglés, aproximado y con erratas («drak magician»), ordenado por relevancia; tipo de carta en botones; filtros en un panel (clase, Main/Extra, atributo, tipo, nivel o rango, Link, ATK, DEF, arquetipo, banlist TCG) y orden por nombre, ATK, DEF, nivel o novedad. Los filtros viven en la URL. Cuadrícula de imágenes con scroll infinito de 30 en 30. Responde en 60–150 ms. <i>Implementado.</i></li>
+        <li><b>Imágenes re-hospedadas</b> en el bucket <code>card-images</code>: cada una se copia desde YGOPRODeck la primera vez que alguien la ve (como mucho 5 por segundo) y después sale de Supabase Storage. <i>Implementado; aún en JPEG, sin pasar a WebP.</i></li>
+        <li><b>Ficha de carta</b> (<code>/cartas/[id]</code>): imagen grande, nombre y texto en español con el original en inglés, estadísticas, flechas Link, estado en la banlist, enlace al arquetipo y a YGOPRODeck. Los passcodes de ilustraciones alternativas redirigen a la ficha principal. <i>Implementado.</i></li>
+        <li>Pestaña «Cartas» en la barra inferior (Torneos · Ranking · Cartas · Mi partida). <i>Implementado.</i></li>
         <li>Constructor de decks (guardar listas, validar legalidad). <i>Pendiente.</i></li>
         <li>Estadísticas por arquetipo y metajuego</li>
         <li>Notificaciones push ("empieza la ronda 3", "tu rival reportó el resultado")</li>
@@ -208,7 +208,7 @@ footer{font-size:14px;color:var(--mute)}
           <tr><td><b>Frontend</b></td><td>Next.js 15 + Tailwind 4, como PWA</td></tr>
           <tr><td><b>Backend</b></td><td>Supabase: Postgres, Auth, Realtime y permisos por fila (RLS)</td></tr>
           <tr><td><b>Deploy</b></td><td>Vercel, en el plan gratuito</td></tr>
-          <tr><td><b>Entidades</b></td><td>profiles, tournaments, registrations, rounds, matches, elo_history, seasons, season_ratings, app_settings, <b>cards</b></td></tr>
+          <tr><td><b>Entidades</b></td><td>profiles, tournaments, registrations, rounds, matches, elo_history, seasons, season_ratings, app_settings, <b>cards</b>, <b>card_sync</b></td></tr>
         </tbody>
       </table></div>
     </div>

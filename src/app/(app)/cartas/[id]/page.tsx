@@ -1,158 +1,119 @@
-import { notFound } from "next/navigation";
+import { ExternalLink, Maximize2 } from "lucide-react";
 import Image from "next/image";
-import { ExternalLink, Image as LucideImage, Maximize2, Plus } from "lucide-react";
-import { getCardById } from "@/app/actions";
-import { buttonClass, linkClass, Card, Empty } from "@/components/ui";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { BanBadge } from "@/components/BanBadge";
+import { Card as Panel, linkClass } from "@/components/ui";
+import { ATTRIBUTE_LABEL, cardImage, displayName, statValue, typeLine, type Card } from "@/lib/cards";
+import { createClient } from "@/lib/supabase/server";
 
-type CardStat = {
-  label: string;
-  value: string | number;
-  unit?: string;
-  color?: string;
-};
-
+/** Ficha de carta (RF-49): imagen, texto en español, estadísticas y banlist TCG. */
 export default async function CartaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const card = await getCardById(id);
-  if (!card) return notFound();
-
-  // Atributo con color asociado
-  const ATTRIBUTE_COLORS: Record<string, string> = {
-    dark: "text-mute",
-    earth: "text-[#5a3a00]",
-    fire: "text-[#b3261e]",
-    light: "text-[#1d3fbf]",
-    water: "text-[#2563eb]",
-    wind: "text-[#3b82f6]",
-    divine: "text-[#7a5c00]",
-  };
-
-  const ATTRIBUTE_LABELS: Record<string, string> = {
-    dark: "OSCURIDAD",
-    earth: "TIERRA",
-    fire: "FUEGO",
-    light: "LUZ",
-    water: "AGUA",
-    wind: "VIENTO",
-    divine: "DIVINA",
-  };
-
-  // Construir estadísticas mostrables
-  const stats: CardStat[] = [];
-  if (card.card_type === "monster") {
-    if (card.level != null) stats.push({ label: "Nivel", value: card.level, unit: "★" });
-    if (card.rank != null) stats.push({ label: "Rango", value: card.rank, unit: "✦" });
-    if (card.link_rating != null) stats.push({ label: "Enlace", value: card.link_rating, unit: "⎋" });
-    if (card.atk != null) stats.push({ label: "ATK", value: card.atk });
-    if (card.def != null) stats.push({ label: "DEF", value: card.def });
-    if (card.race) stats.push({ label: "Raza", value: card.race });
-    if (card.attribute) stats.push({ label: "Atributo", value: ATTRIBUTE_LABELS[card.attribute] ?? card.attribute, color: ATTRIBUTE_COLORS[card.attribute] });
-  } else if (card.card_type === "spell" || card.card_type === "trap") {
-    stats.push({ label: "Tipo de carta", value: card.card_type === "spell" ? "Mágica" : "Trampa" });
+  if (!/^\d{1,10}$/.test(id)) notFound();
+  const supabase = await createClient();
+  const { data } = await supabase.from("cards").select("*").eq("id", Number(id)).maybeSingle();
+  if (!data) {
+    // Passcode de una ilustración alternativa: lleva a la ficha principal.
+    const { data: alt } = await supabase.from("cards").select("id").contains("image_ids", [Number(id)]).limit(1).maybeSingle();
+    if (alt) redirect(`/cartas/${alt.id}`);
+    notFound();
   }
-  if (card.monster_type) stats.push({ label: "Tipo de monstruo", value: card.monster_type.charAt(0).toUpperCase() + card.monster_type.slice(1) });
-  if (card.archetype) stats.push({ label: "Arquetipo", value: card.archetype });
-  if (card.set_code) stats.push({ label: "Set", value: card.set_code });
-  if (card.rarity) stats.push({ label: "Rareza", value: card.rarity });
+  const card = data as Card;
+
+  const isXyz = card.frame_type.startsWith("xyz");
+  const stats: [string, string][] = [];
+  if (card.kind === "monster") {
+    if (card.link_rating != null) stats.push(["Link", String(card.link_rating)]);
+    else if (card.level != null) stats.push([isXyz ? "Rango" : "Nivel", String(card.level)]);
+    if (card.scale != null) stats.push(["Escala", String(card.scale)]);
+    const atk = statValue(card.atk);
+    const def = statValue(card.def);
+    if (atk != null) stats.push(["ATK", atk]);
+    if (def != null) stats.push(["DEF", def]);
+  }
+  const text = card.description_es ?? card.description;
+  const imageId = card.image_ids[0] ?? card.id;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Imagen grande */}
-      <div className="relative aspect-[2/3] rounded-xl border border-line bg-card overflow-hidden">
-        {card.image_url ? (
-          <Image
-            src={card.image_url}
-            alt={card.name}
-            width={600}
-            height={900}
-            className="w-full h-full object-cover"
-            sizes="(max-width: 640px) 100vw, 600px"
-            priority
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-card text-mute">
-            <LucideImage className="size-20 opacity-20" aria-hidden />
-          </div>
-        )}
-        {card.image_url && (
-          <a
-            href={card.image_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="absolute right-2 top-2 flex size-9 items-center justify-center rounded-full bg-bg/90 backdrop-blur text-ink hover:bg-brand text-on-brand"
-            aria-label="Abrir imagen completa"
-          >
-            <Maximize2 className="size-5" />
-          </a>
-        )}
-      </div>
-
-      {/* Nombre y tipo */}
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-bold tracking-tight">{card.name}</h1>
-        <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
-          <span
-            className={`px-2.5 py-0.5 rounded-full border border-line bg-card ${card.card_type === "monster" ? "text-brand border-brand" : card.card_type === "spell" ? "text-[#5b5cff] border-[#5b5cff]" : "text-[#b3261e] border-[#b3261e]"}`}
-          >
-            {card.card_type === "monster" ? "Monstruo" : card.card_type === "spell" ? "Mágica" : "Trampa"}
-          </span>
-          {card.monster_type && (
-            <span className="px-2.5 py-0.5 rounded-full border border-line bg-card text-mute">
-              {card.monster_type.charAt(0).toUpperCase() + card.monster_type.slice(1)}
-            </span>
-          )}
-          {card.attribute && (
-            <span className={`px-2.5 py-0.5 rounded-full border border-line bg-card capitalize ${ATTRIBUTE_COLORS[card.attribute]}`}>
-              {ATTRIBUTE_LABELS[card.attribute] ?? card.attribute}
-            </span>
-          )}
-        </div>
-      </header>
-
-      {/* Estadísticas */}
-      <Card className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3">
-        {stats.map((stat, i) => (
-          <div key={i} className="flex flex-col items-center gap-1">
-            <span className="text-[10px] uppercase font-semibold text-mute tracking-wider">{stat.label}</span>
-            <span className={`text-sm font-semibold ${stat.color ?? ""}`}>
-              {stat.value}{stat.unit ? ` ${stat.unit}` : ""}
-            </span>
-          </div>
-        ))}
-        {stats.length === 0 && (
-          <div className="col-span-full flex items-center justify-center py-8 text-mute">
-            <Empty>
-              Esta carta no tiene estadísticas mostrables.
-            </Empty>
-          </div>
-        )}
-      </Card>
-
-      {/* Texto de la carta */}
-      {card.description && (
-        <Card className="p-4">
-          <h2 className="text-sm font-semibold text-mute uppercase tracking-wider mb-2">Texto de la carta</h2>
-          <p className="text-base leading-relaxed whitespace-pre-wrap">{card.description}</p>
-        </Card>
-      )}
-
-      {/* Acciones */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <button
-          className={`${buttonClass("primary")} w-full sm:w-auto flex items-center justify-center gap-2`}
-        >
-          <Plus className="size-4" /> Añadir a mi deck
-        </button>
+    <article className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+      <div className="relative mx-auto aspect-[421/614] w-full max-w-[17rem] shrink-0 overflow-hidden rounded-xl border border-line bg-card sm:mx-0">
+        <Image src={cardImage(imageId, "big")} alt={displayName(card)} fill unoptimized priority className="object-cover" />
         <a
-          href={`https://db.ygoprodeck.com/card/${card.name.replace(/\s/g, "_")}`}
+          href={cardImage(imageId, "big")}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${linkClass} w-full sm:w-auto justify-center sm:justify-start`}
-          aria-label="Ver en YGOPRODeck"
+          className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full bg-bg/90 text-ink shadow-sm hover:text-brand"
+          aria-label="Abrir la imagen a tamaño completo"
         >
-          <ExternalLink className="size-4" aria-hidden /> Ver en YGOPRODeck
+          <Maximize2 aria-hidden className="size-5" />
         </a>
       </div>
-    </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <header className="flex flex-col gap-1.5">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-balance">{displayName(card)}</h1>
+          {card.name_es && card.name_es !== card.name && <p lang="en" className="text-sm text-mute">{card.name}</p>}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-sm font-semibold">
+              {[card.attribute ? ATTRIBUTE_LABEL[card.attribute] ?? card.attribute : null, typeLine(card)].filter(Boolean).join(" · ")}
+            </span>
+            {card.is_extra && <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-mute">Extra Deck</span>}
+            <BanBadge status={card.ban_tcg} />
+          </div>
+        </header>
+
+        {stats.length > 0 && (
+          <dl
+            className="grid gap-px overflow-hidden rounded-xl border border-line bg-line"
+            style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
+          >
+            {stats.map(([label, value]) => (
+              <div key={label} className="flex flex-col gap-0.5 bg-card px-3 py-2">
+                <dt className="text-xs font-semibold text-mute">{label}</dt>
+                <dd className="font-display text-lg font-bold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {card.link_markers && card.link_markers.length > 0 && (
+          <p className="text-sm text-mute">
+            <span className="font-semibold text-ink">Flechas Link:</span> {card.link_markers.map(markerLabel).join(", ")}
+          </p>
+        )}
+
+        <Panel className="flex flex-col gap-3">
+          <p lang={card.description_es ? "es" : "en"} className="max-w-prose whitespace-pre-line leading-relaxed">{text}</p>
+          {card.description_es && (
+            <details className="group text-sm">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-brand">Texto original en inglés</summary>
+              <p lang="en" className="max-w-prose whitespace-pre-line leading-relaxed text-mute">{card.description}</p>
+            </details>
+          )}
+        </Panel>
+
+        <div className="flex flex-wrap gap-x-5">
+          {card.archetype && (
+            <Link href={`/cartas?arquetipo=${encodeURIComponent(card.archetype)}`} className={linkClass}>
+              Más cartas de «{card.archetype}»
+            </Link>
+          )}
+          {card.ygoprodeck_url && (
+            <a href={card.ygoprodeck_url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              Ver en YGOPRODeck <ExternalLink aria-hidden className="size-4" />
+              <span className="sr-only">(se abre en otra pestaña)</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
+
+const MARKERS: Record<string, string> = {
+  Top: "arriba", Bottom: "abajo", Left: "izquierda", Right: "derecha",
+  "Top-Left": "arriba a la izquierda", "Top-Right": "arriba a la derecha",
+  "Bottom-Left": "abajo a la izquierda", "Bottom-Right": "abajo a la derecha",
+};
+const markerLabel = (m: string) => MARKERS[m] ?? m;

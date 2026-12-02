@@ -14,7 +14,8 @@
     "db:status": "supabase status -o env",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
-    "db:new": "supabase migration new"
+    "db:new": "supabase migration new",
+    "cards:sync": "bun scripts/sync-cards.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
