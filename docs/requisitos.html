@@ -187,9 +187,13 @@ footer{font-size:14px;color:var(--mute)}
 <section class="band" style="padding-top:0">
   <div class="wrap two">
     <div>
-      <h2>Fuera del MVP</h2>
+      <h2>Extensión: Cartas y Decks (en progreso)</h2>
       <ul class="out">
-        <li>Decklists con cartas reales (integrando la API de YGOPRODeck)</li>
+        <li><b>Buscador de cartas con filtros</b> — nombre, tipo, arquetipo, nivel/rango/enlace, atributo, raza, ATK/DEF. <i>Implementado.</i></li>
+        <li><b>Caché local desde YGOPRODeck</b> — la primera búsqueda consulta la API y guarda en BD; las siguientes son instantáneas. <i>Implementado.</i></li>
+        <li>Pestaña "Cartas" en la barra inferior (4 tabs). <i>Implementado.</i></li>
+        <li><b>Detalle de carta con imagen, texto y stats</b>. <i>Implementado.</i></li>
+        <li>Constructor de decks (guardar listas, validar legalidad). <i>Pendiente.</i></li>
         <li>Estadísticas por arquetipo y metajuego</li>
         <li>Notificaciones push ("empieza la ronda 3", "tu rival reportó el resultado")</li>
         <li>Insignias y logros</li>
@@ -203,7 +207,7 @@ footer{font-size:14px;color:var(--mute)}
           <tr><td><b>Frontend</b></td><td>Next.js 15 + Tailwind 4, como PWA</td></tr>
           <tr><td><b>Backend</b></td><td>Supabase: Postgres, Auth, Realtime y permisos por fila (RLS)</td></tr>
           <tr><td><b>Deploy</b></td><td>Vercel, en el plan gratuito</td></tr>
-          <tr><td><b>Entidades</b></td><td>profiles, tournaments, registrations, rounds, matches, elo_history, seasons, season_ratings, app_settings</td></tr>
+          <tr><td><b>Entidades</b></td><td>profiles, tournaments, registrations, rounds, matches, elo_history, seasons, season_ratings, app_settings, <b>cards</b></td></tr>
         </tbody>
       </table></div>
     </div>
@@ -221,7 +225,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">El código está en GitHub, en arciaromario/yugioh-events. Siguiente paso: la pantalla del admin para cerrar inscripciones, iniciar el torneo y generar las rondas suizas y el top.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">El código está en GitHub, en arciaromario/yugioh-events. Siguiente paso: constructor de decks (guardar listas, validar legalidad).</div></footer>
 
 <script>
 {

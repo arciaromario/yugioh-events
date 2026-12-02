@@ -1,0 +1,509 @@
+"use client";
+
+import { useState, useEffect, useCallback, FormEvent } from "react";
+import { Search, Filter, X, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { searchCards, getArchetypes, getRaces, type CardSearchResult, type CardSearchFilters } from "@/app/actions";
+import { buttonClass, inputClass, Empty, Notice } from "@/components/ui";
+
+const CARD_TYPES = [
+  { value: "monster", label: "Monstruo" },
+  { value: "spell", label: "Mágica" },
+  { value: "trap", label: "Trampa" },
+] as const;
+
+const MONSTER_TYPES = [
+  { value: "normal", label: "Normal" },
+  { value: "effect", label: "Efecto" },
+  { value: "ritual", label: "Ritual" },
+  { value: "fusion", label: "Fusión" },
+  { value: "synchro", label: "Sincro" },
+  { value: "xyz", label: "XYZ" },
+  { value: "pendulum", label: "Péndulo" },
+  { value: "link", label: "Enlace" },
+] as const;
+
+const ATTRIBUTES = [
+  { value: "dark", label: "OSCURIDAD" },
+  { value: "earth", label: "TIERRA" },
+  { value: "fire", label: "FUEGO" },
+  { value: "light", label: "LUZ" },
+  { value: "water", label: "AGUA" },
+  { value: "wind", label: "VIENTO" },
+  { value: "divine", label: "DIVINA" },
+] as const;
+
+type FilterKey = keyof CardSearchFilters;
+
+function updateFilter<K extends FilterKey>(
+  setFilters: React.Dispatch<React.SetStateAction<CardSearchFilters>>,
+  key: K,
+  value: CardSearchFilters[K]
+) {
+  setFilters(prev => ({ ...prev, [key]: value }));
+}
+
+export default function CartasPage() {
+  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<CardSearchFilters>({
+    card_type: undefined,
+    monster_type: undefined,
+    attribute: undefined,
+    race: undefined,
+    archetype: undefined,
+    level_min: undefined,
+    level_max: undefined,
+    rank_min: undefined,
+    rank_max: undefined,
+    link_min: undefined,
+    link_max: undefined,
+    atk_min: undefined,
+    atk_max: undefined,
+    def_min: undefined,
+    def_max: undefined,
+  });
+  const [results, setResults] = useState<CardSearchResult[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fromCache, setFromCache] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [archetypes, setArchetypes] = useState<string[]>([]);
+  const [races, setRaces] = useState<string[]>([]);
+
+  // Cargar listas para autocompletar
+  useEffect(() => {
+    getArchetypes().then(setArchetypes);
+    getRaces().then(setRaces);
+  }, []);
+
+  const doSearch = useCallback(async (isLoadMore = false) => {
+    setLoading(true);
+    setError(null);
+    const searchFilters: CardSearchFilters = {
+      ...filters,
+      query: query || undefined,
+      limit: 50,
+      offset: isLoadMore ? results.length : 0,
+    };
+    try {
+      const data = await searchCards(searchFilters);
+      if (isLoadMore) {
+        setResults(prev => [...prev, ...data.cards]);
+      } else {
+        setResults(data.cards);
+      }
+      setTotal(data.total);
+      setFromCache(data.fromCache);
+    } catch {
+      setError("Error al buscar cartas. Inténtalo de nuevo.");
+    } finally {
+      setLoading(false);
+    }
+  }, [query, filters, results.length]);
+
+  // Búsqueda al cambiar query o filtros (con debounce)
+  useEffect(() => {
+    const t = setTimeout(() => doSearch(false), 300);
+    return () => clearTimeout(t);
+  }, [doSearch]);
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    doSearch(false);
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      card_type: undefined,
+      monster_type: undefined,
+      attribute: undefined,
+      race: undefined,
+      archetype: undefined,
+      level_min: undefined,
+      level_max: undefined,
+      rank_min: undefined,
+      rank_max: undefined,
+      link_min: undefined,
+      link_max: undefined,
+      atk_min: undefined,
+      atk_max: undefined,
+      def_min: undefined,
+      def_max: undefined,
+    });
+  };
+
+  const hasActiveFilters = Object.values(filters).some(v => v !== undefined && v !== "");
+
+  const renderCard = (card: CardSearchResult) => (
+    <Link
+      key={card.id}
+      href={`/cartas/${card.id}`}
+      className="group flex gap-3 p-3 rounded-xl border border-line bg-card transition-colors hover:bg-card/80"
+    >
+      {card.image_url && (
+        <Image
+          src={card.image_url}
+          alt=""
+          width={80}
+          height={114}
+          className="flex-shrink-0 rounded-lg object-cover border border-line"
+          loading="lazy"
+          sizes="80px"
+        />
+      )}
+      <div className="min-w-0 flex-1 flex flex-col justify-between">
+        <div>
+          <h3 className="font-semibold truncate group-hover:text-brand transition-colors">{card.name}</h3>
+          <div className="flex flex-wrap gap-1 mt-1 text-xs text-mute">
+            <span className="px-2 py-0.5 rounded bg-card border border-line">
+              {card.card_type === "monster" ? "Monstruo" : card.card_type === "spell" ? "Mágica" : "Trampa"}
+            </span>
+            {card.monster_type && (
+              <span className="px-2 py-0.5 rounded bg-card border border-line">
+                {MONSTER_TYPES.find(m => m.value === card.monster_type)?.label ?? card.monster_type}
+              </span>
+            )}
+            {card.attribute && (
+              <span className={`px-2 py-0.5 rounded bg-card border border-line capitalize ${card.attribute}`}>
+                {ATTRIBUTES.find(a => a.value === card.attribute)?.label ?? card.attribute}
+              </span>
+            )}
+            {card.race && (
+              <span className="px-2 py-0.5 rounded bg-card border border-line">
+                {card.race}
+              </span>
+            )}
+            {card.archetype && (
+              <span className="px-2 py-0.5 rounded bg-gold/10 border border-gold/30 text-gold">
+                {card.archetype}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-4 text-sm text-mute mt-2">
+          {card.level != null && <span>★ {card.level}</span>}
+          {card.rank != null && <span>✦ {card.rank}</span>}
+          {card.link_rating != null && <span>⎋ {card.link_rating}</span>}
+          {card.atk != null && <span>ATK {card.atk}</span>}
+          {card.def != null && <span>DEF {card.def}</span>}
+        </div>
+      </div>
+      <ExternalLink className="flex-shrink-0 text-mute group-hover:text-brand transition-colors" aria-label="Ver detalle" />
+    </Link>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Buscador principal */}
+      <form onSubmit={handleSubmit} className="flex gap-2">
+        <label htmlFor="search" className="sr-only">Buscar cartas</label>
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-mute" aria-hidden />
+          <input
+            id="search"
+            type="search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder='Buscar por nombre... (ej. "Blue-Eyes")'
+            className={`${inputClass} pl-10 pr-10`}
+            autoComplete="off"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-mute hover:text-ink"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="size-5" />
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowFilters(!showFilters)}
+          className={`${buttonClass("secondary")} gap-2`}
+          aria-expanded={showFilters}
+          aria-controls="filters-panel"
+        >
+          <Filter className="size-4" aria-hidden />
+          Filtros
+          {showFilters ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+        </button>
+      </form>
+
+      {/* Panel de filtros */}
+      {showFilters && (
+        <div id="filters-panel" className="rounded-xl border border-line bg-card p-4 space-y-4 animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold">Filtros</h3>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-sm text-brand hover:underline"
+              >
+                Limpiar todo
+              </button>
+            )}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Tipo de carta */}
+            <div>
+              <label htmlFor="card_type" className="block text-sm font-medium text-mute mb-1">Tipo</label>
+              <select
+                id="card_type"
+                value={filters.card_type || ""}
+                onChange={e => updateFilter(setFilters, "card_type", (e.target.value as CardSearchFilters["card_type"]) || undefined)}
+                className={inputClass}
+              >
+                <option value="">Todos</option>
+                {CARD_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              </select>
+            </div>
+
+            {/* Tipo de monstruo */}
+            {filters.card_type === "monster" && (
+              <div>
+                <label htmlFor="monster_type" className="block text-sm font-medium text-mute mb-1">Tipo de monstruo</label>
+                <select
+                  id="monster_type"
+                  value={filters.monster_type || ""}
+                  onChange={e => updateFilter(setFilters, "monster_type", (e.target.value as CardSearchFilters["monster_type"]) || undefined)}
+                  className={inputClass}
+                >
+                  <option value="">Todos</option>
+                  {MONSTER_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
+              </div>
+            )}
+
+            {/* Atributo */}
+            {filters.card_type === "monster" && (
+              <div>
+                <label htmlFor="attribute" className="block text-sm font-medium text-mute mb-1">Atributo</label>
+                <select
+                  id="attribute"
+                  value={filters.attribute || ""}
+                  onChange={e => updateFilter(setFilters, "attribute", (e.target.value as CardSearchFilters["attribute"]) || undefined)}
+                  className={inputClass}
+                >
+                  <option value="">Todos</option>
+                  {ATTRIBUTES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+                </select>
+              </div>
+            )}
+
+            {/* Raza/Tipo - usando input con datalist */}
+            <div>
+              <label htmlFor="race" className="block text-sm font-medium text-mute mb-1">Raza</label>
+              <input
+                id="race"
+                type="text"
+                value={filters.race || ""}
+                onChange={e => updateFilter(setFilters, "race", e.target.value || undefined)}
+                className={inputClass}
+                list="races-list"
+                placeholder="Escribe o elige..."
+              />
+              <datalist id="races-list">
+                {races.map(r => <option key={r} value={r} />)}
+              </datalist>
+            </div>
+
+            {/* Arquetipo - usando input con datalist */}
+            <div>
+              <label htmlFor="archetype" className="block text-sm font-medium text-mute mb-1">Arquetipo</label>
+              <input
+                id="archetype"
+                type="text"
+                value={filters.archetype || ""}
+                onChange={e => updateFilter(setFilters, "archetype", e.target.value || undefined)}
+                className={inputClass}
+                list="archetypes-list"
+                placeholder="Escribe o elige..."
+              />
+              <datalist id="archetypes-list">
+                {archetypes.map(a => <option key={a} value={a} />)}
+              </datalist>
+            </div>
+
+            {/* Nivel / Rango / Enlace */}
+            <div>
+              <label htmlFor="level_min" className="block text-sm font-medium text-mute mb-1">Nivel mín/máx</label>
+              <div className="flex gap-2">
+                <input
+                  id="level_min"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={filters.level_min ?? ""}
+                  onChange={e => updateFilter(setFilters, "level_min", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Mín"
+                />
+                <input
+                  id="level_max"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={filters.level_max ?? ""}
+                  onChange={e => updateFilter(setFilters, "level_max", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Máx"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="rank_min" className="block text-sm font-medium text-mute mb-1">Rango mín/máx</label>
+              <div className="flex gap-2">
+                <input
+                  id="rank_min"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={filters.rank_min ?? ""}
+                  onChange={e => updateFilter(setFilters, "rank_min", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Mín"
+                />
+                <input
+                  id="rank_max"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={filters.rank_max ?? ""}
+                  onChange={e => updateFilter(setFilters, "rank_max", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Máx"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="link_min" className="block text-sm font-medium text-mute mb-1">Enlace mín/máx</label>
+              <div className="flex gap-2">
+                <input
+                  id="link_min"
+                  type="number"
+                  min="1"
+                  max="8"
+                  value={filters.link_min ?? ""}
+                  onChange={e => updateFilter(setFilters, "link_min", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Mín"
+                />
+                <input
+                  id="link_max"
+                  type="number"
+                  min="1"
+                  max="8"
+                  value={filters.link_max ?? ""}
+                  onChange={e => updateFilter(setFilters, "link_max", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Máx"
+                />
+              </div>
+            </div>
+
+            {/* ATK / DEF */}
+            <div>
+              <label htmlFor="atk_min" className="block text-sm font-medium text-mute mb-1">ATK mín/máx</label>
+              <div className="flex gap-2">
+                <input
+                  id="atk_min"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="100"
+                  value={filters.atk_min ?? ""}
+                  onChange={e => updateFilter(setFilters, "atk_min", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Mín"
+                />
+                <input
+                  id="atk_max"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="100"
+                  value={filters.atk_max ?? ""}
+                  onChange={e => updateFilter(setFilters, "atk_max", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Máx"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="def_min" className="block text-sm font-medium text-mute mb-1">DEF mín/máx</label>
+              <div className="flex gap-2">
+                <input
+                  id="def_min"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="100"
+                  value={filters.def_min ?? ""}
+                  onChange={e => updateFilter(setFilters, "def_min", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Mín"
+                />
+                <input
+                  id="def_max"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="100"
+                  value={filters.def_max ?? ""}
+                  onChange={e => updateFilter(setFilters, "def_max", e.target.value ? Number(e.target.value) : undefined)}
+                  className={`${inputClass} w-1/2`}
+                  placeholder="Máx"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Resultados */}
+      <div className="flex items-center justify-between text-sm text-mute">
+        <span>
+          {total > 0 ? `${total} carta${total !== 1 ? "s" : ""} encontrada${total !== 1 ? "s" : ""}` : "No se encontraron cartas"}
+          {!fromCache && <span className="ml-2 text-xs text-gold">(incluye resultados de YGOPRODeck)</span>}
+        </span>
+        {loading && <span className="flex items-center gap-1">Buscando…</span>}
+      </div>
+
+      {error && <Notice state={{ error }} />}
+
+      {results.length === 0 && !loading && !error ? (
+        <Empty>
+          {query || hasActiveFilters
+            ? "No hay cartas que coincidan con tu búsqueda. Prueba a quitar filtros o busca otro nombre."
+            : "Escribe un nombre o usa los filtros para encontrar cartas."}
+        </Empty>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {results.map(renderCard)}
+        </div>
+      )}
+
+      {results.length > 0 && results.length < total && !loading && (
+        <div className="text-center pt-2">
+          <button
+            onClick={() => doSearch(true)}
+            disabled={loading}
+            className={buttonClass("secondary")}
+          >
+            Cargar más ({results.length}/{total})
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

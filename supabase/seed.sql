@@ -116,3 +116,17 @@ from (values
   (4, 'top', 1, 'Bakura', 'Tea', 2, 0),  (4, 'top', 2, 'Yugi', 'Kaiba', 2, 1),
   (5, 'top', 1, 'Bakura', 'Yugi', 1, 2)
 ) as v(r, ph, tb, a, b, ga, gb);
+
+-- ───────────────────────── Cartas de prueba (mínimas para testear UI) ─────────────────────────
+insert into public.cards (name, name_normalized, card_type, monster_type, attribute, level, rank, link_rating, pendulum_scale, atk, def, race, archetype, description, set_code, rarity, image_url) values
+('Blue-Eyes White Dragon', 'blueeyes white dragon', 'monster', 'normal', 'light', 8, null, null, null, 3000, 2500, 'dragon', 'Blue-Eyes', 'Este dragón legendario es una máquina de destrucción poderosa.', 'LOB-001', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/89631139.jpg'),
+('Dark Magician', 'dark magician', 'monster', 'normal', 'dark', 7, null, null, null, 2500, 2100, 'spellcaster', 'Dark Magician', 'El mago definitivo en términos de ataque y defensa.', 'LOB-005', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/46986414.jpg'),
+('Red-Eyes Black Dragon', 'redeyes black dragon', 'monster', 'normal', 'dark', 7, null, null, null, 2400, 2000, 'dragon', 'Red-Eyes', 'Un dragón negro que se usa en ritos antiguos.', 'LOB-070', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/74677422.jpg'),
+('Exodia the Forbidden One', 'exodia the forbidden one', 'monster', 'normal', 'dark', 3, null, null, null, 1000, 1000, 'spellcaster', 'Exodia', 'Si tienes las 5 partes en la mano, ganas el Duelo.', 'LOB-124', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/33396948.jpg'),
+('Pot of Greed', 'pot of greed', 'spell', null, null, null, null, null, null, null, null, null, null, 'Roba 2 cartas.', 'LOB-119', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/55144522.jpg'),
+('Raigeki', 'raigeki', 'spell', null, null, null, null, null, null, null, null, null, null, 'Destruye todos los monstruos que controle tu adversario.', 'LOB-118', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/12580477.jpg'),
+('Mirror Force', 'mirror force', 'trap', null, null, null, null, null, null, null, null, null, null, 'Cuando un monstruo del adversario declara un ataque: destruye todos los monstruos en Posición de Ataque.', 'LOB-115', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/44095762.jpg'),
+('Number 39: Utopia', 'number 39 utopia', 'monster', 'xyz', 'light', null, 4, null, null, 2500, 2000, 'warrior', 'Number', '2 Monstruos de Nivel 4. Puedes desacoplar 1 Material Xyz; niega el ataque de un monstruo del adversario.', 'NUMH-EN039', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/84013237.jpg'),
+('Stardust Dragon', 'stardust dragon', 'monster', 'synchro', 'wind', 8, null, null, null, 2500, 2000, 'dragon', 'Stardust', '1 Cantante + 1+ no Cantantes. Niega la destrucción de una carta.', 'TU02-EN032', 'Ultra Rare', 'https://images.ygoprodeck.com/images/cards/44508094.jpg'),
+('Firewall Dragon', 'firewall dragon', 'monster', 'link', 'dark', null, null, 4, null, 2500, null, 'cyberse', null, '2+ monstruos. Una vez por turno, devuelve 1 monstruo a la mano.', 'CIBR-EN044', 'Secret Rare', 'https://images.ygoprodeck.com/images/cards/37471250.jpg'),
+('Odd-Eyes Pendulum Dragon', 'oddeyes pendulum dragon', 'monster', 'pendulum', 'light', 7, null, null, 4, 2500, 2000, 'dragon', 'Odd-Eyes', 'Escala Péndulo 4. Efecto de péndulo y monstruo.', 'SHVI-EN046', 'Secret Rare', 'https://images.ygoprodeck.com/images/cards/16178681.jpg');
