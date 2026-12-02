@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-02T14:06:08.911Z",
+        "reason": "Claude: docs/extension-cartas-decks.html reuses the type pair of the existing docs/requisitos.html so both requirement docs match"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-02T14:06:08.917Z",
+        "reason": "Claude: same type pair as the existing docs/requisitos.html, kept for consistency between requirement docs"
+      }
+    ]
+  }
+}

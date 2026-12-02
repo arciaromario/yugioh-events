@@ -393,13 +393,12 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
     offset = 0,
   } = filters;
 
-  // 1. Búsqueda en BD local
+  // 1. Búsqueda en BD local (ilike sobre nombre normalizado)
   let q = supabase.from("cards").select("*", { count: "exact" });
 
   if (query) {
-    const norm = await normalizeQuery(query);
-    // Usamos trigram similarity para búsqueda difusa
-    q = q.textSearch("name_normalized", norm, { config: "spanish", type: "websearch" });
+    const norm = normalizeQuery(query);
+    q = q.ilike("name_normalized", `%${norm}%`);
   }
   if (card_type) q = q.eq("card_type", card_type);
   if (monster_type) q = q.eq("monster_type", monster_type);
@@ -419,7 +418,7 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
 
   q = q.order("name").range(offset, offset + limit - 1);
 
-  const { data: localCards, count, error } = await q;
+  const { data: localCards, error } = await q;
   if (error) console.error("Error buscando cartas:", error);
 
   const localResults: CardSearchResult[] = (localCards ?? []).map((c: CardSearchResult) => ({
@@ -427,26 +426,25 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
     source: "local" as const,
   }));
 
-  // Si hay query y pocos resultados locales, buscamos en la API y cacheamos
-  if (query && (localResults.length < limit || localResults.length === 0)) {
-    const apiCards = await fetchFromYGOProDeck(query, limit - localResults.length);
-    if (apiCards.length > 0) {
-      const saved = await saveCardsToCache(supabase, apiCards);
-      // Combinamos evitando duplicados por nombre
-      const existingNames = new Set(localResults.map(c => c.name.toLowerCase()));
-      const newCards = saved.filter(c => !existingNames.has(c.name.toLowerCase()));
-      return {
-        cards: [...localResults, ...newCards].slice(0, limit),
-        total: (count ?? 0) + newCards.length,
-        fromCache: false,
-      };
+  // 2. Siempre consultar la API de YGOPRODeck cuando hay un término de búsqueda
+  let apiResults: CardSearchResult[] = [];
+  if (query) {
+    apiResults = await fetchFromYGOProDeck(query, limit);
+    // Guardar en caché las que vengan de la API
+    if (apiResults.length > 0) {
+      await saveCardsToCache(supabase, apiResults);
     }
   }
 
+  // 3. Combinar evitando duplicados por nombre (local primero, luego API)
+  const existingNames = new Set(localResults.map(c => c.name.toLowerCase()));
+  const newApiCards = apiResults.filter(c => !existingNames.has(c.name.toLowerCase()));
+  const combined = [...localResults, ...newApiCards].slice(0, limit);
+
   return {
-    cards: localResults,
-    total: count ?? 0,
-    fromCache: true,
+    cards: combined,
+    total: combined.length, // total de esta página
+    fromCache: apiResults.length === 0 && query ? false : true,
   };
 }
 

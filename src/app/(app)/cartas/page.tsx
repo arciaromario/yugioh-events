@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, FormEvent } from "react";
-import { Search, Filter, X, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { Search, Filter, X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { searchCards, getArchetypes, getRaces, type CardSearchResult, type CardSearchFilters } from "@/app/actions";
@@ -72,7 +72,6 @@ export default function CartasPage() {
   const [archetypes, setArchetypes] = useState<string[]>([]);
   const [races, setRaces] = useState<string[]>([]);
 
-  // Cargar listas para autocompletar
   useEffect(() => {
     getArchetypes().then(setArchetypes);
     getRaces().then(setRaces);
@@ -103,7 +102,6 @@ export default function CartasPage() {
     }
   }, [query, filters, results.length]);
 
-  // Búsqueda al cambiar query o filtros (con debounce)
   useEffect(() => {
     const t = setTimeout(() => doSearch(false), 300);
     return () => clearTimeout(t);
@@ -196,7 +194,6 @@ export default function CartasPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Buscador principal */}
       <form onSubmit={handleSubmit} className="flex gap-2">
         <label htmlFor="search" className="sr-only">Buscar cartas</label>
         <div className="relative flex-1">
@@ -206,7 +203,7 @@ export default function CartasPage() {
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder='Buscar por nombre... (ej. "Blue-Eyes")'
+            placeholder="Buscar por nombre... (ej. Blue-Eyes)"
             className={`${inputClass} pl-10 pr-10`}
             autoComplete="off"
           />
@@ -223,254 +220,282 @@ export default function CartasPage() {
         </div>
         <button
           type="button"
-          onClick={() => setShowFilters(!showFilters)}
-          className={`${buttonClass("secondary")} gap-2`}
+          onClick={() => setShowFilters(true)}
+          className={`${buttonClass("secondary")} gap-2 min-w-12`}
           aria-expanded={showFilters}
-          aria-controls="filters-panel"
+          aria-haspopup="dialog"
         >
           <Filter className="size-4" aria-hidden />
-          Filtros
-          {showFilters ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          <span className="hidden sm:inline">Filtros</span>
         </button>
       </form>
 
-      {/* Panel de filtros */}
       {showFilters && (
-        <div id="filters-panel" className="rounded-xl border border-line bg-card p-4 space-y-4 animate-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold">Filtros</h3>
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm"
+            onClick={() => setShowFilters(false)}
+            aria-hidden="true"
+          />
+          <div
+            className="fixed left-4 right-4 top-4 z-50 max-h-[90vh] rounded-xl border border-line bg-card p-6 shadow-lg overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filtros de búsqueda"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold">Filtros</h3>
+              <button
+                type="button"
+                onClick={() => setShowFilters(false)}
+                className="rounded-full p-1.5 text-mute hover:bg-card hover:text-ink transition-colors"
+                aria-label="Cerrar filtros"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-sm text-brand hover:underline"
+                className="mb-4 text-sm text-brand hover:underline"
               >
                 Limpiar todo
               </button>
             )}
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Tipo de carta */}
-            <div>
-              <label htmlFor="card_type" className="block text-sm font-medium text-mute mb-1">Tipo</label>
-              <select
-                id="card_type"
-                value={filters.card_type || ""}
-                onChange={e => updateFilter(setFilters, "card_type", (e.target.value as CardSearchFilters["card_type"]) || undefined)}
-                className={inputClass}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label htmlFor="card_type" className="block text-sm font-medium text-mute mb-1">Tipo</label>
+                <select
+                  id="card_type"
+                  value={filters.card_type || ""}
+                  onChange={e => updateFilter(setFilters, "card_type", (e.target.value as CardSearchFilters["card_type"]) || undefined)}
+                  className={inputClass}
+                >
+                  <option value="">Todos</option>
+                  {CARD_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
+              </div>
+
+              {filters.card_type === "monster" && (
+                <div>
+                  <label htmlFor="monster_type" className="block text-sm font-medium text-mute mb-1">Tipo de monstruo</label>
+                  <select
+                    id="monster_type"
+                    value={filters.monster_type || ""}
+                    onChange={e => updateFilter(setFilters, "monster_type", (e.target.value as CardSearchFilters["monster_type"]) || undefined)}
+                    className={inputClass}
+                  >
+                    <option value="">Todos</option>
+                    {MONSTER_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  </select>
+                </div>
+              )}
+
+              {filters.card_type === "monster" && (
+                <div>
+                  <label htmlFor="attribute" className="block text-sm font-medium text-mute mb-1">Atributo</label>
+                  <select
+                    id="attribute"
+                    value={filters.attribute || ""}
+                    onChange={e => updateFilter(setFilters, "attribute", (e.target.value as CardSearchFilters["attribute"]) || undefined)}
+                    className={inputClass}
+                  >
+                    <option value="">Todos</option>
+                    {ATTRIBUTES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  </select>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="race" className="block text-sm font-medium text-mute mb-1">Raza</label>
+                <input
+                  id="race"
+                  type="text"
+                  value={filters.race || ""}
+                  onChange={e => updateFilter(setFilters, "race", e.target.value || undefined)}
+                  className={inputClass}
+                  list="races-list"
+                  placeholder="Escribe o elige..."
+                />
+                <datalist id="races-list">
+                  {races.map(r => <option key={r} value={r} />)}
+                </datalist>
+              </div>
+
+              <div>
+                <label htmlFor="archetype" className="block text-sm font-medium text-mute mb-1">Arquetipo</label>
+                <input
+                  id="archetype"
+                  type="text"
+                  value={filters.archetype || ""}
+                  onChange={e => updateFilter(setFilters, "archetype", e.target.value || undefined)}
+                  className={inputClass}
+                  list="archetypes-list"
+                  placeholder="Escribe o elige..."
+                />
+                <datalist id="archetypes-list">
+                  {archetypes.map(a => <option key={a} value={a} />)}
+                </datalist>
+              </div>
+
+              <div>
+                <label htmlFor="level_min" className="block text-sm font-medium text-mute mb-1">Nivel mín/máx</label>
+                <div className="flex gap-2">
+                  <input
+                    id="level_min"
+                    type="number"
+                    min="1"
+                    max="12"
+                    value={filters.level_min ?? ""}
+                    onChange={e => updateFilter(setFilters, "level_min", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Mín"
+                  />
+                  <input
+                    id="level_max"
+                    type="number"
+                    min="1"
+                    max="12"
+                    value={filters.level_max ?? ""}
+                    onChange={e => updateFilter(setFilters, "level_max", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Máx"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="rank_min" className="block text-sm font-medium text-mute mb-1">Rango mín/máx</label>
+                <div className="flex gap-2">
+                  <input
+                    id="rank_min"
+                    type="number"
+                    min="1"
+                    max="12"
+                    value={filters.rank_min ?? ""}
+                    onChange={e => updateFilter(setFilters, "rank_min", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Mín"
+                  />
+                  <input
+                    id="rank_max"
+                    type="number"
+                    min="1"
+                    max="12"
+                    value={filters.rank_max ?? ""}
+                    onChange={e => updateFilter(setFilters, "rank_max", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Máx"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="link_min" className="block text-sm font-medium text-mute mb-1">Enlace mín/máx</label>
+                <div className="flex gap-2">
+                  <input
+                    id="link_min"
+                    type="number"
+                    min="1"
+                    max="8"
+                    value={filters.link_min ?? ""}
+                    onChange={e => updateFilter(setFilters, "link_min", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Mín"
+                  />
+                  <input
+                    id="link_max"
+                    type="number"
+                    min="1"
+                    max="8"
+                    value={filters.link_max ?? ""}
+                    onChange={e => updateFilter(setFilters, "link_max", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Máx"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="atk_min" className="block text-sm font-medium text-mute mb-1">ATK mín/máx</label>
+                <div className="flex gap-2">
+                  <input
+                    id="atk_min"
+                    type="number"
+                    min="0"
+                    max="5000"
+                    step="100"
+                    value={filters.atk_min ?? ""}
+                    onChange={e => updateFilter(setFilters, "atk_min", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Mín"
+                  />
+                  <input
+                    id="atk_max"
+                    type="number"
+                    min="0"
+                    max="5000"
+                    step="100"
+                    value={filters.atk_max ?? ""}
+                    onChange={e => updateFilter(setFilters, "atk_max", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Máx"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="def_min" className="block text-sm font-medium text-mute mb-1">DEF mín/máx</label>
+                <div className="flex gap-2">
+                  <input
+                    id="def_min"
+                    type="number"
+                    min="0"
+                    max="5000"
+                    step="100"
+                    value={filters.def_min ?? ""}
+                    onChange={e => updateFilter(setFilters, "def_min", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Mín"
+                  />
+                  <input
+                    id="def_max"
+                    type="number"
+                    min="0"
+                    max="5000"
+                    step="100"
+                    value={filters.def_max ?? ""}
+                    onChange={e => updateFilter(setFilters, "def_max", e.target.value ? Number(e.target.value) : undefined)}
+                    className={`${inputClass} w-1/2`}
+                    placeholder="Máx"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowFilters(false)}
+                className={buttonClass("secondary") + " flex-1"}
               >
-                <option value="">Todos</option>
-                {CARD_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-              </select>
-            </div>
-
-            {/* Tipo de monstruo */}
-            {filters.card_type === "monster" && (
-              <div>
-                <label htmlFor="monster_type" className="block text-sm font-medium text-mute mb-1">Tipo de monstruo</label>
-                <select
-                  id="monster_type"
-                  value={filters.monster_type || ""}
-                  onChange={e => updateFilter(setFilters, "monster_type", (e.target.value as CardSearchFilters["monster_type"]) || undefined)}
-                  className={inputClass}
-                >
-                  <option value="">Todos</option>
-                  {MONSTER_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                </select>
-              </div>
-            )}
-
-            {/* Atributo */}
-            {filters.card_type === "monster" && (
-              <div>
-                <label htmlFor="attribute" className="block text-sm font-medium text-mute mb-1">Atributo</label>
-                <select
-                  id="attribute"
-                  value={filters.attribute || ""}
-                  onChange={e => updateFilter(setFilters, "attribute", (e.target.value as CardSearchFilters["attribute"]) || undefined)}
-                  className={inputClass}
-                >
-                  <option value="">Todos</option>
-                  {ATTRIBUTES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
-                </select>
-              </div>
-            )}
-
-            {/* Raza/Tipo - usando input con datalist */}
-            <div>
-              <label htmlFor="race" className="block text-sm font-medium text-mute mb-1">Raza</label>
-              <input
-                id="race"
-                type="text"
-                value={filters.race || ""}
-                onChange={e => updateFilter(setFilters, "race", e.target.value || undefined)}
-                className={inputClass}
-                list="races-list"
-                placeholder="Escribe o elige..."
-              />
-              <datalist id="races-list">
-                {races.map(r => <option key={r} value={r} />)}
-              </datalist>
-            </div>
-
-            {/* Arquetipo - usando input con datalist */}
-            <div>
-              <label htmlFor="archetype" className="block text-sm font-medium text-mute mb-1">Arquetipo</label>
-              <input
-                id="archetype"
-                type="text"
-                value={filters.archetype || ""}
-                onChange={e => updateFilter(setFilters, "archetype", e.target.value || undefined)}
-                className={inputClass}
-                list="archetypes-list"
-                placeholder="Escribe o elige..."
-              />
-              <datalist id="archetypes-list">
-                {archetypes.map(a => <option key={a} value={a} />)}
-              </datalist>
-            </div>
-
-            {/* Nivel / Rango / Enlace */}
-            <div>
-              <label htmlFor="level_min" className="block text-sm font-medium text-mute mb-1">Nivel mín/máx</label>
-              <div className="flex gap-2">
-                <input
-                  id="level_min"
-                  type="number"
-                  min="1"
-                  max="12"
-                  value={filters.level_min ?? ""}
-                  onChange={e => updateFilter(setFilters, "level_min", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Mín"
-                />
-                <input
-                  id="level_max"
-                  type="number"
-                  min="1"
-                  max="12"
-                  value={filters.level_max ?? ""}
-                  onChange={e => updateFilter(setFilters, "level_max", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Máx"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="rank_min" className="block text-sm font-medium text-mute mb-1">Rango mín/máx</label>
-              <div className="flex gap-2">
-                <input
-                  id="rank_min"
-                  type="number"
-                  min="1"
-                  max="12"
-                  value={filters.rank_min ?? ""}
-                  onChange={e => updateFilter(setFilters, "rank_min", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Mín"
-                />
-                <input
-                  id="rank_max"
-                  type="number"
-                  min="1"
-                  max="12"
-                  value={filters.rank_max ?? ""}
-                  onChange={e => updateFilter(setFilters, "rank_max", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Máx"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="link_min" className="block text-sm font-medium text-mute mb-1">Enlace mín/máx</label>
-              <div className="flex gap-2">
-                <input
-                  id="link_min"
-                  type="number"
-                  min="1"
-                  max="8"
-                  value={filters.link_min ?? ""}
-                  onChange={e => updateFilter(setFilters, "link_min", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Mín"
-                />
-                <input
-                  id="link_max"
-                  type="number"
-                  min="1"
-                  max="8"
-                  value={filters.link_max ?? ""}
-                  onChange={e => updateFilter(setFilters, "link_max", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Máx"
-                />
-              </div>
-            </div>
-
-            {/* ATK / DEF */}
-            <div>
-              <label htmlFor="atk_min" className="block text-sm font-medium text-mute mb-1">ATK mín/máx</label>
-              <div className="flex gap-2">
-                <input
-                  id="atk_min"
-                  type="number"
-                  min="0"
-                  max="5000"
-                  step="100"
-                  value={filters.atk_min ?? ""}
-                  onChange={e => updateFilter(setFilters, "atk_min", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Mín"
-                />
-                <input
-                  id="atk_max"
-                  type="number"
-                  min="0"
-                  max="5000"
-                  step="100"
-                  value={filters.atk_max ?? ""}
-                  onChange={e => updateFilter(setFilters, "atk_max", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Máx"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="def_min" className="block text-sm font-medium text-mute mb-1">DEF mín/máx</label>
-              <div className="flex gap-2">
-                <input
-                  id="def_min"
-                  type="number"
-                  min="0"
-                  max="5000"
-                  step="100"
-                  value={filters.def_min ?? ""}
-                  onChange={e => updateFilter(setFilters, "def_min", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Mín"
-                />
-                <input
-                  id="def_max"
-                  type="number"
-                  min="0"
-                  max="5000"
-                  step="100"
-                  value={filters.def_max ?? ""}
-                  onChange={e => updateFilter(setFilters, "def_max", e.target.value ? Number(e.target.value) : undefined)}
-                  className={`${inputClass} w-1/2`}
-                  placeholder="Máx"
-                />
-              </div>
+                Cerrar
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowFilters(false); doSearch(false); }}
+                className={buttonClass("primary") + " flex-1"}
+              >
+                Aplicar filtros
+              </button>
             </div>
           </div>
-        </div>
+        </>
       )}
 
-      {/* Resultados */}
       <div className="flex items-center justify-between text-sm text-mute">
         <span>
           {total > 0 ? `${total} carta${total !== 1 ? "s" : ""} encontrada${total !== 1 ? "s" : ""}` : "No se encontraron cartas"}
@@ -485,7 +510,7 @@ export default function CartasPage() {
         <Empty>
           {query || hasActiveFilters
             ? "No hay cartas que coincidan con tu búsqueda. Prueba a quitar filtros o busca otro nombre."
-            : "Escribe un nombre o usa los filtros para encontrar cartas."}
+            : "Escribe un nombre o abre los filtros para encontrar cartas."}
         </Empty>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
