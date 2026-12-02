@@ -1,6 +1,6 @@
--- Running a tournament, delivery 1: registration → start → Swiss rounds.
--- Pairing is computed in TypeScript (src/lib/domain/swiss.ts, with tests);
--- the database validates and saves it atomically.
+-- Jugar un torneo, entrega 1: inscripciones → inicio → rondas suizas.
+-- El emparejamiento se calcula en TypeScript (src/lib/domain/swiss.ts, con tests);
+-- la base de datos lo valida y lo guarda de forma atómica.
 
 create or replace function public.require_admin()
 returns void language plpgsql stable security definer set search_path = public as $$
@@ -8,7 +8,7 @@ begin
   if not public.is_admin() then raise exception 'Solo el admin puede hacer esto'; end if;
 end $$;
 
--- ───────────────────────── Valid status transitions (RF-12) ─────────────────────────
+-- ───────────────────────── Transiciones de estado válidas (RF-12) ─────────────────────────
 create or replace function public.guard_tournament_status()
 returns trigger language plpgsql as $$
 begin
@@ -29,7 +29,7 @@ create trigger tournaments_status_guard
   before update of status on public.tournaments
   for each row execute function public.guard_tournament_status();
 
--- ───────────────────────── Registration (RF-12, RF-13, RF-15) ─────────────────────────
+-- ───────────────────────── Inscripciones (RF-12, RF-13, RF-15) ─────────────────────────
 create or replace function public.close_registration(p_tournament uuid, p_rounds int, p_top int)
 returns void language plpgsql security definer set search_path = public as $$
 declare players int;
@@ -114,7 +114,7 @@ begin
   end if;
 end $$;
 
--- ───────────────────────── Rounds (RF-14, RF-16, RF-31) ─────────────────────────
+-- ───────────────────────── Rondas (RF-14, RF-16, RF-31) ─────────────────────────
 -- p_pairings: [{"table": 1, "p1": "<uuid>", "p2": "<uuid>" | null}]  (p2 null = bye)
 create or replace function public.create_round(p_tournament uuid, p_number int, p_pairings jsonb)
 returns uuid language plpgsql security definer set search_path = public as $$
@@ -151,7 +151,7 @@ begin
     end if;
   end if;
 
-  -- Every signed-up player appears exactly once.
+  -- Cada jugador inscrito aparece exactamente una vez.
   select array_agg(player_id order by player_id) into expected
     from registrations where tournament_id = p_tournament and status = 'confirmed';
   if coalesce(array_length(expected, 1), 0) < 4 then raise exception 'Se necesitan al menos 4 jugadores'; end if;
@@ -167,7 +167,7 @@ begin
     raise exception 'Solo puede haber un bye por ronda';
   end if;
 
-  win := (t.best_of + 1) / 2; -- a bye counts as 2-0 in Bo3 and 1-0 in Bo1
+  win := (t.best_of + 1) / 2; -- un bye cuenta como 2-0 en Bo3 y 1-0 en Bo1
   insert into rounds (tournament_id, number, phase) values (p_tournament, p_number, 'swiss') returning id into rid;
   insert into matches (round_id, tournament_id, table_number, player1_id, player2_id,
                        player1_games, player2_games, status, confirmed_at)

@@ -4,7 +4,7 @@ import { Swords, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Each tab is active on its route and on the ones in `also` (except those in `not`). */
+/** Cada pestaña está activa en su ruta y en las de `also` (salvo las de `not`). */
 const TABS: { href: string; label: string; icon: LucideIcon; also?: string[]; not?: string[] }[] = [
   { href: "/torneos", label: "Torneos", icon: Trophy, also: ["/admin"], not: ["/admin/usuarios"] },
   { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },

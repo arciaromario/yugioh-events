@@ -8,7 +8,7 @@ import { ImageDropzone } from "@/components/ImageDropzone";
 import { Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
-const SIZE = 1024; // the photo is used as a full-width cover
+const SIZE = 1024; // la foto se usa como portada a todo el ancho
 
 /** Recorta al centro, reduce a 1024×1024 y convierte a WebP antes de subir. */
 async function toSquareWebp(file: File): Promise<Blob> {

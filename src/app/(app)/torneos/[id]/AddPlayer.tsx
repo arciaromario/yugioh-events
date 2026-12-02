@@ -5,7 +5,7 @@ import type { ActionState } from "@/app/actions";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import { addPlayer } from "./actions";
 
-/** The admin signs up a player by hand (RF-13). */
+/** El admin inscribe a un jugador a mano (RF-13). */
 export function AddPlayer({ id, candidates }: { id: string; candidates: { id: string; alias: string }[] }) {
   const [player, setPlayer] = useState("");
   const [pending, start] = useTransition();

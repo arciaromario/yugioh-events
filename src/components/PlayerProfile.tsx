@@ -10,8 +10,8 @@ import type { Profile, RecentMatch } from "@/lib/types";
 
 
 /**
- * Player profile, read-only (RF-08). Shared by /perfil and /jugadores/[alias].
- * Editing lives on its own screen (/perfil/editar).
+ * Perfil del jugador, solo lectura (RF-08). Lo comparten /perfil y /jugadores/[alias].
+ * La edición está en su propia pantalla (/perfil/editar).
  */
 export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn: boolean }) {
   const { profile: p, stats: s, elo, tournaments, matches } = data;
@@ -57,7 +57,7 @@ export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn:
         <EloChart points={elo} />
       </Section>
 
-      {/* Matches */}
+      {/* Partidas */}
       <Section id="partidas" title="Partidas">
         <dl className="grid grid-cols-4 gap-2">
           <Figure label="Ganadas" value={s.wins} dot="bg-brand" />
@@ -83,7 +83,7 @@ export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn:
         )}
       </Section>
 
-      {/* Tournaments */}
+      {/* Torneos */}
       <Section id="torneos" title="Torneos">
         <dl className="grid grid-cols-3 gap-2">
           <Figure label="Jugados" value={s.tournaments_played} />

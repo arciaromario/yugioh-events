@@ -1,4 +1,4 @@
-/** Shown while a screen waits for Supabase on the server. */
+/** Se muestra mientras una pantalla espera a Supabase en el servidor. */
 export default function Loading() {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-3">

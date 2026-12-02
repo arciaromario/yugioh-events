@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { confirmResult, disputeResult, reportResult, type ActionState } from "@/app/actions";
 import { Notice, buttonClass } from "@/components/ui";
 
-/** Result from the viewer's side: "ganaste 2-1", "perdiste 1-2", "empate 1-1". */
+/** Resultado desde el lado de quien mira: «ganaste 2-1», «perdiste 1-2», «empate 1-1». */
 function outcome(mine: number, theirs: number) {
   if (mine > theirs) return `ganaste ${mine}-${theirs}`;
   if (mine < theirs) return `perdiste ${mine}-${theirs}`;

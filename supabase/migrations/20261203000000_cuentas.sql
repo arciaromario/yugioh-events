@@ -1,5 +1,5 @@
--- Accounts (RF-04): a deactivated account cannot reserve, report, confirm or dispute.
--- reserve_spot already checked it; the result functions are added here.
+-- Cuentas (RF-04): una cuenta desactivada no puede reservar, reportar, confirmar ni disputar.
+-- reserve_spot ya lo comprobaba; aquí se añade a las funciones de resultados.
 
 create or replace function public.require_active()
 returns void language plpgsql stable security definer set search_path = public as $$
@@ -67,8 +67,8 @@ begin
   update matches set status = 'disputed' where id = p_match;
 end $$;
 
--- An admin cannot remove their own admin role or deactivate themselves (so the
--- group can't be left without an admin by mistake).
+-- Un admin no puede quitarse su propio rol ni desactivarse (para que el grupo no
+-- se quede sin admin por error).
 create or replace function public.protect_profile_fields()
 returns trigger language plpgsql as $$
 begin

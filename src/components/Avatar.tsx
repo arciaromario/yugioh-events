@@ -1,6 +1,6 @@
 const COLORS = ["#1d3fbf", "#b3261e", "#7a1fa2", "#11743f", "#8a6800", "#3a2e8c", "#0b6b7a", "#a3360f"];
 
-/** Stable color per player, derived from the alias. All pass 4.5:1 with white text. */
+/** Color estable por jugador, derivado del alias. Todos pasan 4,5:1 con texto blanco. */
 export function colorFor(alias: string) {
   let h = 0;
   for (const c of alias) h = (h * 31 + c.charCodeAt(0)) >>> 0;

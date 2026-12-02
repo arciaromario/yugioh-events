@@ -6,9 +6,9 @@ import { ACTION_ICONS, type ActionIcon } from "@/components/actionIcons";
 import { Notice, buttonClass } from "@/components/ui";
 
 /**
- * Floating button that runs the screen's main action (e.g. "Iniciar torneo").
- * With `confirm` it first opens a panel explaining what will happen, because these
- * actions can't be undone. Escape or "Cancelar" closes it.
+ * Botón flotante que ejecuta la acción principal de la pantalla (p. ej. «Iniciar torneo»).
+ * Con `confirm` abre antes un panel que explica qué va a pasar, porque estas acciones
+ * no se pueden deshacer. Se cierra con Escape o «Cancelar».
  */
 export function FabAction({ label, icon, action, confirm }: {
   label: string;

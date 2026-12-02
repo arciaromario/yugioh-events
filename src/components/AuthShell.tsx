@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Frame for the screens outside the session: login, recovery, new password. */
+/** Marco de las pantallas fuera de la sesión: login, recuperación y contraseña nueva. */
 export function AuthShell({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-10">

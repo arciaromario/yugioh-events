@@ -6,7 +6,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { UserActions } from "./UserActions";
 
-/** User management (RF-04, RF-43): deactivate, reactivate and change role. */
+/** Gestión de usuarios (RF-04, RF-43): desactivar, reactivar y cambiar el rol. */
 export default async function UsuariosPage() {
   const { supabase, user, profile } = await getSessionProfile();
   if (profile?.role !== "admin") redirect("/perfil");

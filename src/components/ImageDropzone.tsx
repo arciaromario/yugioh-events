@@ -13,21 +13,21 @@ function formats(types: string[]) {
 }
 
 export interface ImageDropzoneProps {
-  /** Receives the image already validated. Throwing an Error shows it as a message. */
+  /** Recibe la imagen ya validada. Si lanza un Error, se muestra como mensaje. */
   onFile: (file: File) => Promise<void>;
-  /** Current preview (avatar, thumbnail…). With no preview, an icon is shown. */
+  /** Vista previa actual (avatar, miniatura…). Sin vista previa se muestra un icono. */
   preview?: ReactNode;
-  /** Main text, e.g. "Sube tu foto". */
+  /** Texto principal, p. ej. «Sube tu foto». */
   label: string;
-  /** Secondary text: formats, size, crop. */
+  /** Texto secundario: formatos, tamaño, recorte. */
   hint?: string;
   accept?: string[];
   maxSizeMb?: number;
   disabled?: boolean;
   /**
-   * "row": compact zone with a thumbnail and text (default).
-   * "cover": the zone is the cover itself; `preview` fills the background and
-   * `children` goes on top (e.g. the alias). Use `className` for size/bleed.
+   * "row": zona compacta con miniatura y texto (por defecto).
+   * "cover": la zona es la propia portada; `preview` llena el fondo y
+   * `children` va encima (p. ej. el alias). Usa `className` para el tamaño y el sangrado.
    */
   variant?: "row" | "cover";
   className?: string;
@@ -35,9 +35,9 @@ export interface ImageDropzoneProps {
 }
 
 /**
- * Image upload zone: the whole area opens the file picker, and on a computer
- * you can also drag the image onto it. Keyboard accessible: the native input
- * takes focus and opens with Enter or Space.
+ * Zona para subir una imagen: toda el área abre el selector de archivos y, en
+ * ordenador, también se puede arrastrar la imagen encima. Accesible con teclado:
+ * el input nativo recibe el foco y se abre con Enter o Espacio.
  */
 export function ImageDropzone({
   onFile, preview, label, hint,
@@ -50,7 +50,7 @@ export function ImageDropzone({
 }: ImageDropzoneProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const depth = useRef(0); // dragenter/dragleave fire on every child; we count them
+  const depth = useRef(0); // dragenter/dragleave saltan en cada hijo; los contamos
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,7 +133,7 @@ export function ImageDropzone({
           {preview}
           {children}
 
-          {/* Visible action: top-right corner of the cover */}
+          {/* Acción visible: esquina superior derecha de la portada */}
           <span
             className="absolute right-3 z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-black/45 px-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors group-hover:bg-black/60"
             style={{ top: "0.75rem" }}

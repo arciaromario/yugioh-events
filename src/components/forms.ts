@@ -3,9 +3,9 @@
 import { startTransition, type FormEvent } from "react";
 
 /**
- * Submits a form to a `useActionState` action **without clearing its fields**.
- * React 19 clears forms with `action={…}` after each submit, even on error, and
- * the user would lose what they typed (email at login, a whole tournament…).
+ * Envía un formulario a una acción de `useActionState` **sin vaciar sus campos**.
+ * React 19 vacía los formularios con `action={…}` tras cada envío, aunque haya error,
+ * y el usuario perdería lo que escribió (el email del login, un torneo entero…).
  *
  *   <form onSubmit={keepValues(action)}>
  */

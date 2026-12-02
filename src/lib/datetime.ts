@@ -1,7 +1,7 @@
 /**
- * The app's time zone for showing dates. The server formats dates; without this,
- * Vercel (UTC) would show tournament times several hours off.
- * Set NEXT_PUBLIC_TIME_ZONE (e.g. "America/Caracas") in .env.local and in Vercel.
+ * Zona horaria de la app para mostrar fechas. Las fechas las formatea el servidor; sin
+ * esto, Vercel (UTC) mostraría las horas de los torneos desplazadas varias horas.
+ * Define NEXT_PUBLIC_TIME_ZONE (p. ej. "America/Caracas") en .env.local y en Vercel.
  */
 export const APP_TIME_ZONE = process.env.NEXT_PUBLIC_TIME_ZONE || Intl.DateTimeFormat().resolvedOptions().timeZone;
 

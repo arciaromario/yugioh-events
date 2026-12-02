@@ -4,7 +4,7 @@ import type { StandingRow } from "@/lib/tournament";
 
 const pct = (v: number) => `${Math.round(v * 100)}`;
 
-/** Live Swiss standings with tiebreakers (RF-32, RF-33, RF-34). */
+/** Clasificación del suizo en vivo, con desempates (RF-32, RF-33, RF-34). */
 export function Standings({ rows, topCut, me }: { rows: StandingRow[]; topCut: number; me?: string }) {
   return (
     <div className="overflow-x-auto">

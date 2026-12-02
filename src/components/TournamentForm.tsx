@@ -5,7 +5,7 @@ import type { ActionState } from "@/app/actions";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import type { Tournament } from "@/lib/types";
 
-/** ISO → value for <input type="datetime-local"> in the browser's time zone. */
+/** ISO → valor para <input type="datetime-local"> en la zona horaria del navegador. */
 function toLocalInput(iso: string) {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -13,9 +13,9 @@ function toLocalInput(iso: string) {
 }
 
 /**
- * Tournament form, for creating (RF-10) and editing (RF-11).
- * Dates are converted to ISO in the browser, so the time is the one the admin sees,
- * not the server's (Vercel uses UTC). It doesn't clear fields on error.
+ * Formulario de torneo, para crear (RF-10) y editar (RF-11).
+ * Las fechas se convierten a ISO en el navegador, así la hora es la que ve el admin
+ * y no la del servidor (Vercel usa UTC). No vacía los campos al fallar.
  */
 export function TournamentForm({ formats, tournament, action: serverAction, submitLabel }: {
   formats: string[];
@@ -27,7 +27,7 @@ export function TournamentForm({ formats, tournament, action: serverAction, subm
   const starts = useRef<HTMLInputElement>(null);
   const deadline = useRef<HTMLInputElement>(null);
 
-  // Saved dates are filled in after mount so the browser's time zone is used.
+  // Las fechas guardadas se rellenan tras montar el componente, para usar la zona del navegador.
   useEffect(() => {
     if (tournament && starts.current && deadline.current) {
       starts.current.value = toLocalInput(tournament.starts_at);

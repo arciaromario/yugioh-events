@@ -9,7 +9,7 @@ export type ActionState = { error?: string; ok?: string } | undefined;
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
-/** Public origin of the app (for the email links). */
+/** Origen público de la app (para los enlaces de los correos). */
 async function origin() {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -42,7 +42,7 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
   redirect("/torneos");
 }
 
-// ── Password recovery (RF-03) ──
+// ── Recuperar contraseña (RF-03) ──
 export async function requestPasswordReset(_: ActionState, form: FormData): Promise<ActionState> {
   const email = text(form, "email");
   if (!email.includes("@")) return { error: "Escribe un email válido." };
@@ -50,8 +50,8 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${await origin()}/auth/callback?next=/nueva-contrasena`,
   });
-  // Too many attempts is the only error worth showing; the rest is answered the same way
-  // so we don't reveal which emails have an account.
+  // Solo merece la pena mostrar el error de demasiados intentos; el resto se responde igual
+  // para no revelar qué emails tienen cuenta.
   if (error?.status === 429) return { error: "Has pedido demasiados enlaces. Espera un minuto e inténtalo de nuevo." };
   return { ok: `Si ${email} tiene una cuenta, te llegará un enlace en unos minutos. Caduca en 1 hora.` };
 }
@@ -69,7 +69,7 @@ export async function updatePassword(_: ActionState, form: FormData): Promise<Ac
   redirect("/login?aviso=contrasena-cambiada");
 }
 
-// ── User management (RF-04, RF-43) ──
+// ── Gestión de usuarios (RF-04, RF-43) ──
 async function adminOnly() {
   const { supabase, user, profile } = await getSessionProfile();
   if (profile?.role !== "admin" || !profile.is_active) throw new Error("Solo un admin puede gestionar usuarios");
@@ -179,12 +179,12 @@ export async function createTournament(_: ActionState, form: FormData): Promise<
     .from("tournaments")
     .insert({
       name: text(form, "name"),
-      starts_at: text(form, "starts_at"), // ISO, converted in the browser
+      starts_at: text(form, "starts_at"), // ISO, convertido en el navegador
       location: text(form, "location") || null,
       game_format: text(form, "game_format"),
       best_of: Number(form.get("best_of")),
       capacity: Number(form.get("capacity")),
-      registration_deadline: text(form, "registration_deadline"), // ISO, converted in the browser
+      registration_deadline: text(form, "registration_deadline"), // ISO, convertido en el navegador
       description: text(form, "description") || null,
       status: publish ? "published" : "draft",
       created_by: profile.id,

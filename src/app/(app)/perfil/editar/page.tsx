@@ -9,7 +9,7 @@ import type { Profile } from "@/lib/types";
 import { AvatarUpload } from "./AvatarUpload";
 import { ProfileForm } from "./ProfileForm";
 
-/** Profile editing (RF-06, RF-07), separate from the statistics view. */
+/** Edición del perfil (RF-06, RF-07), separada de la vista de estadísticas. */
 export default async function EditarPerfilPage() {
   const { user, profile } = await getSessionProfile();
   if (!user || !profile) notFound();
@@ -17,7 +17,7 @@ export default async function EditarPerfilPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* The cover is the preview of your public profile and also the zone for changing the photo */}
+      {/* La portada es la vista previa del perfil público y también la zona para cambiar la foto */}
       <div className={`relative ${COVER_BLEED}`}>
         <AvatarUpload userId={p.id} alias={p.alias} url={p.avatar_url} displayName={p.display_name} deck={p.favorite_deck} />
       </div>

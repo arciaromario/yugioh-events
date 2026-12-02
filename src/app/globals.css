@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 /*
-  Tokens. Each text color is checked against --bg and --card (≥4.5:1):
-  --brand is brand color used as text; --brand-solid is the button background,
-  with --on-brand on top. --ok / --danger are status colors; --danger-solid is the
-  background of destructive buttons.
+  Tokens. Cada color de texto está comprobado contra --bg y --card (≥4,5:1):
+  --brand es el color de marca usado como texto; --brand-solid es el fondo de los
+  botones, con --on-brand encima. --ok / --danger son colores de estado; --danger-solid
+  es el fondo de los botones destructivos.
 */
 :root {
   color-scheme: light dark;
@@ -79,7 +79,7 @@ h2 {
   opacity: 1;
 }
 
-/* Visible focus for keyboard users on every control (WCAG 2.4.7). */
+/* Foco visible con teclado en todos los controles (WCAG 2.4.7). */
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;

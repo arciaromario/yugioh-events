@@ -4,7 +4,7 @@ import { RotateCw, WifiOff } from "lucide-react";
 import { useEffect } from "react";
 import { buttonClass } from "@/components/ui";
 
-/** If loading a screen fails (Supabase unavailable, connection lost), offer a retry. */
+/** Si falla la carga de una pantalla (Supabase caído, sin conexión), ofrece reintentar. */
 export default function ErrorScreen({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);

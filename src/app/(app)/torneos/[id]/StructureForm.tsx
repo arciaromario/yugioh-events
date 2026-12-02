@@ -6,7 +6,7 @@ import { Notice, buttonClass, inputClass } from "@/components/ui";
 import { recommendFormat } from "@/lib/domain/format";
 import { setStructure } from "./actions";
 
-/** Adjust Swiss rounds and top cut before starting (RF-15). */
+/** Ajustar las rondas suizas y el top cut antes de empezar (RF-15). */
 export function StructureForm({ id, players, rounds, top }: { id: string; players: number; rounds: number; top: number }) {
   const [r, setR] = useState(rounds);
   const [t, setT] = useState(top);

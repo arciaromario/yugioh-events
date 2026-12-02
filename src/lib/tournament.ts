@@ -45,18 +45,18 @@ export interface TournamentView {
   registrations: Registration[];
   confirmed: Registration[];
   waitlist: Registration[];
-  rounds: TournamentRound[]; // most recent first
+  rounds: TournamentRound[]; // la más reciente primero
   standings: StandingRow[];
-  /** Current round of the Swiss phase, with its progress. */
+  /** Ronda actual de la fase suiza, con su progreso. */
   current: TournamentRound | null;
-  /** Can the next Swiss round be generated? */
+  /** ¿Se puede generar la siguiente ronda suiza? */
   canAdvance: boolean;
   swissFinished: boolean;
 }
 
 const PLAYER = "id, alias, avatar_url, elo";
 
-/** Everything the tournament detail shows: signups, rounds and live standings (RF-25, RF-34). */
+/** Todo lo que muestra el detalle del torneo: inscritos, rondas y clasificación en vivo (RF-25, RF-34). */
 export async function loadTournament(supabase: SupabaseClient, id: string): Promise<TournamentView | null> {
   const { data: tournament } = await supabase.from("tournaments").select("*").eq("id", id).maybeSingle<Tournament>();
   if (!tournament) return null;
@@ -90,7 +90,7 @@ export async function loadTournament(supabase: SupabaseClient, id: string): Prom
     return { number: r.number, phase: r.phase, matches, confirmed: matches.filter((m) => m.status === "confirmed").length };
   });
 
-  // Swiss standings with confirmed matches only.
+  // Clasificación del suizo solo con partidas confirmadas.
   const confirmedRegs = registrations.filter((r) => r.status === "confirmed");
   const players = new Map(confirmedRegs.map((r) => [r.player.id, r.player]));
   const results: MatchResult[] = roundList

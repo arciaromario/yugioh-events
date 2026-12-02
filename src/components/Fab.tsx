@@ -2,9 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 /**
- * Floating action button for the screen's main action (e.g. "Nuevo torneo").
- * It sits above the bottom navigation on the right, with a visible label.
- * The layout leaves bottom room so it doesn't cover the last item.
+ * Botón flotante para la acción principal de la pantalla (p. ej. «Nuevo torneo»).
+ * Va sobre la barra inferior, a la derecha, con texto visible.
+ * El layout deja sitio abajo para que no tape el último elemento.
  */
 export function Fab({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) {
   return (

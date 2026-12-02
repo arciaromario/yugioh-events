@@ -7,7 +7,7 @@ import { Notice, buttonClass } from "@/components/ui";
 
 type Variant = Parameters<typeof buttonClass>[0];
 
-/** Secondary action button. With `confirm` it asks for inline confirmation before running. */
+/** Botón de acción secundaria. Con `confirm` pide confirmación en línea antes de ejecutar. */
 export function ActionButton({ label, icon, action, variant = "secondary", confirm, small, pendingLabel }: {
   label: string;
   icon?: ActionIcon;

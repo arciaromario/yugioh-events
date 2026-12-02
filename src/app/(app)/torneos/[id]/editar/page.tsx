@@ -5,7 +5,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import type { Tournament } from "@/lib/types";
 import { updateTournament } from "../actions";
 
-/** Edit a tournament that hasn't started yet (RF-11). */
+/** Editar un torneo que aún no ha empezado (RF-11). */
 export default async function EditarTorneoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, profile } = await getSessionProfile();

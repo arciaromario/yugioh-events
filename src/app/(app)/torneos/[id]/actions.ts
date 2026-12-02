@@ -9,7 +9,7 @@ import { pairFirstRound, pairSwissRound, type Pairing } from "@/lib/domain/swiss
 import { getSessionProfile } from "@/lib/supabase/server";
 import { loadTournament } from "@/lib/tournament";
 
-/** Postgres error → message for the user (functions throw it already written in Spanish). */
+/** Error de Postgres → mensaje para el usuario (las funciones ya lo lanzan en español). */
 const fail = (e: { message: string } | null | undefined, fallback: string): ActionState => ({ error: e?.message || fallback });
 
 async function admin() {
@@ -35,7 +35,7 @@ async function rpc(fn: string, args: Record<string, unknown>, id: string, ok: st
   }
 }
 
-// ── Registration (RF-12, RF-13, RF-15) ──
+// ── Inscripciones (RF-12, RF-13, RF-15) ──
 export async function closeRegistration(id: string): Promise<ActionState> {
   try {
     const { supabase } = await admin();
@@ -84,8 +84,8 @@ export async function publishTournament(id: string): Promise<ActionState> {
   }
 }
 
-// ── Rounds (RF-14, RF-16, RF-31) ──
-/** Starts the tournament (random round 1) or generates the next Swiss round by points. */
+// ── Rondas (RF-14, RF-16, RF-31) ──
+/** Inicia el torneo (ronda 1 al azar) o genera la siguiente ronda suiza por puntos. */
 export async function generateRound(id: string): Promise<ActionState> {
   try {
     const { supabase } = await admin();
@@ -131,7 +131,7 @@ export async function adminSetResult(id: string, matchId: string, p1Games: numbe
   );
 }
 
-// ── Edit (RF-11) ──
+// ── Editar (RF-11) ──
 export async function updateTournament(id: string, _: ActionState, form: FormData): Promise<ActionState> {
   try {
     const { supabase } = await admin();

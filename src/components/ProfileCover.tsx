@@ -2,13 +2,13 @@ import { Layers } from "lucide-react";
 import { colorFor } from "@/components/Avatar";
 
 /**
- * Bleed: on mobile the cover runs edge to edge and starts right under the app bar
- * (cancels the main padding); from 640px it sits inside the column with rounded corners.
+ * Sangrado: en móvil la portada va de borde a borde y empieza justo bajo la app bar
+ * (anula el padding del main); desde 640 px queda dentro de la columna con esquinas redondeadas.
  */
 export const COVER_BLEED = "-mx-4 -mt-[var(--main-pt)] w-[calc(100%+2rem)] sm:mx-0 sm:mt-0 sm:w-full";
 export const COVER_FRAME = "relative flex aspect-square max-h-[60svh] flex-col justify-end overflow-hidden text-white sm:rounded-2xl";
 
-/** Background of the cover: the photo, or the player's color with their initial in the center. */
+/** Fondo de la portada: la foto, o el color del jugador con su inicial en el centro. */
 export function CoverArt({ alias, url }: { alias: string; url: string | null }) {
   return (
     <>
@@ -23,7 +23,7 @@ export function CoverArt({ alias, url }: { alias: string; url: string | null }) 
           </span>
         </span>
       )}
-      {/* Bottom gradient: over a photo it keeps the text at ≥4.5:1; over the color it only adds depth */}
+      {/* Degradado inferior: sobre una foto mantiene el texto a ≥4,5:1; sobre el color solo da profundidad */}
       <span
         aria-hidden
         className={`absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t to-transparent ${
@@ -34,7 +34,7 @@ export function CoverArt({ alias, url }: { alias: string; url: string | null }) 
   );
 }
 
-/** Alias, name and deck over the cover. */
+/** Alias, nombre y deck sobre la portada. */
 export function CoverIdentity({ alias, displayName, deck, as: Heading = "h1" }: {
   alias: string; displayName?: string | null; deck?: string | null; as?: "h1" | "p";
 }) {

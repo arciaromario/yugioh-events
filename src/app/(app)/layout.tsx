@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ready = hasSupabaseEnv();
   const { profile } = ready ? await getSessionProfile() : { profile: null };
 
-  // A deactivated account (RF-04) sees nothing else until an admin reactivates it.
+  // Una cuenta desactivada (RF-04) no ve nada más hasta que un admin la reactive.
   if (profile && !profile.is_active) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 px-4 py-10">
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       {profile && <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} />}
-      {/* pb leaves room for the bottom nav plus a FAB (56px + spacing) */}
+      {/* pb deja sitio para la barra inferior más un FAB (56 px + margen) */}
       <main
         className="mx-auto max-w-xl px-4 pb-44"
         style={{ "--main-pt": "1.25rem", paddingTop: "var(--main-pt)" } as React.CSSProperties}

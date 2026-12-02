@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Destination of the email links (account confirmation, recovery).
- * Exchanges the `code` for a session and sends the user to `next`.
+ * Destino de los enlaces de los correos (confirmar cuenta, recuperación).
+ * Cambia el `code` por una sesión y lleva al usuario a `next`.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;

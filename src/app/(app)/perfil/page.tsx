@@ -3,7 +3,7 @@ import { PlayerProfile } from "@/components/PlayerProfile";
 import { loadPlayerProfile } from "@/lib/profile";
 import { getSessionProfile } from "@/lib/supabase/server";
 
-/** My profile: the same view others see (RF-08), with the edit button. */
+/** Mi perfil: la misma vista que ven los demás (RF-08), con el botón de editar. */
 export default async function PerfilPage() {
   const { supabase, user } = await getSessionProfile();
   const data = await loadPlayerProfile(supabase, { id: user!.id });

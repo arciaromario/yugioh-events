@@ -41,12 +41,12 @@ export function buttonClass(variant: ButtonVariant = "primary") {
 export const inputClass =
   "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-base focus:border-brand";
 
-/** Small link with a 44px touch target. */
+/** Enlace pequeño con objetivo táctil de 44 px. */
 export const linkClass = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand";
 
 /**
- * Result of an action. Screen readers announce it: errors with role="alert",
- * successes with role="status".
+ * Resultado de una acción. Los lectores de pantalla lo anuncian: los errores con
+ * role="alert" y los éxitos con role="status".
  */
 export function Notice({ state }: { state?: { error?: string; ok?: string } }) {
   if (state?.error) {
