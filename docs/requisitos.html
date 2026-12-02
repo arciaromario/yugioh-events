@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MVP Torneos Duelistas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,7 +179,7 @@ footer{font-size:14px;color:var(--mute)}
         <li>El top 4 se juega con cruces 1–4 y 2–3, y la final define al campeón.</li>
         <li>El torneo aparece en el historial y en cada perfil con su posición final, y el ranking muestra el Elo actualizado.</li>
       </ol>
-      <p class="lead" style="font-size:14px">Hoy se cumplen los pasos 1 a 4: publicar, inscribir, emparejar las rondas suizas con byes y confirmar resultados con Elo. Faltan el top cut (paso 5) y el historial (paso 6).</p>
+      <p class="lead" style="font-size:14px">Hoy se cumplen los pasos 1 a 5 y el torneo aparece en cada perfil con su posición final. Falta el historial de torneos (RF-39) para completar el paso 6.</p>
     </div>
   </div>
 </section>
@@ -244,20 +248,20 @@ const S={
  'RF-09':['done','Pantalla Jugadores, accesible desde el Ranking, con buscador por alias. Cada jugador enlaza a su perfil.'],
  'RF-10':['done','Formulario del admin, con opción de publicar directamente.'],
  'RF-11':['part','El admin edita el torneo en su propia pantalla y lo cancela con confirmación mientras no haya empezado. Falta avisar a los inscritos (sin notificaciones todavía).'],
- 'RF-12':['part','La base de datos solo permite transiciones válidas. Desde la app: Borrador → Publicado → Inscripciones cerradas (y reabrir) → Fase suiza, con un FAB por estado. Falta Top cut → Finalizado (segunda entrega).'],
+ 'RF-12':['done','La base de datos solo permite transiciones válidas. Desde la app, cada estado tiene su FAB: Publicar → Cerrar inscripciones (y reabrir) → Iniciar torneo → Generar ronda N → Pasar al top N (o Finalizar torneo sin top); la final cierra el torneo sola.'],
  'RF-13':['done','En Gestión: inscribir a cualquier jugador activo (respeta el cupo) y quitar con confirmación; al quitar entra el primero de la lista de espera.'],
  'RF-14':['done','FAB Iniciar torneo, con confirmación: empareja la ronda 1 al azar; con número impar, un bye confirmado automáticamente.'],
  'RF-15':['done','Al cerrar inscripciones se guarda la propuesta según los inscritos (7 jugadores → 3 rondas y top 2) y el admin la ajusta antes de empezar.'],
  'RF-16':['done','FAB Generar ronda N: empareja por puntos sin revanchas; el bye va al peor clasificado que aún no lo tuvo (cuenta como victoria 2-0, sin Elo).'],
- 'RF-17':['part','Cruces del top listos y con tests. Falta generar las rondas del bracket.'],
- 'RF-18':['todo','El admin ya confirma partidas no cerradas (RF-29). Falta corregir una partida ya confirmada recalculando el Elo, y rehacer emparejamientos.'],
- 'RF-19':['todo'],
- 'RF-20':['todo'],
+ 'RF-17':['done','FAB «Pasar al top N»: guarda la clasificación del suizo y empareja por posición (1-4 y 2-3; 1-8, 4-5, 2-7, 3-6) sin los retirados. Eliminación directa a Bo1/Bo3 sin empates; al confirmarse cada fase se empareja la siguiente sola.'],
+ 'RF-18':['done','El admin corrige una partida confirmada de la ronda en curso (también en el top mientras la fase siga abierta) y el Elo de todos se recalcula reproduciendo el historial en su orden.'],
+ 'RF-19':['done','En Info, el admin retira o descalifica con confirmación: el jugador deja de emparejarse y, si tenía una partida abierta, la gana su rival por abandono (sin Elo); en el top, el rival pasa de ronda.'],
+ 'RF-20':['done','Al confirmarse la final el torneo se cierra solo: campeón, finalista, eliminados de cada fase por su puesto en el suizo y el resto según el suizo (retirados incluidos). El campeón se destaca y las posiciones salen en Clasificación y en los perfiles.'],
  'RF-21':['done'],
  'RF-22':['done','Bloquea el torneo al reservar. Si está lleno, el jugador va a la lista de espera.'],
  'RF-23':['done'],
  'RF-24':['done','Al liberar un puesto entra el primero de la lista de espera.'],
- 'RF-25':['part','Torneo en curso por pestañas: Ronda 1…N (se abre en la ronda en curso, con el progreso «1/3»), Clasificación e Info (datos, gestión e inscritos). Cada pestaña tiene su URL. Falta el bracket del top (segunda entrega).'],
+ 'RF-25':['done','Torneo por pestañas: Ronda 1…N, Top cut (semifinales, final…), Clasificación (posiciones finales y suizo) e Info (datos, gestión e inscritos). Cada pestaña tiene su URL.'],
  'RF-26':['done'],
  'RF-27':['done','Pantalla "Mi partida" con rival, Elo del rival, mesa y ronda.'],
  'RF-28':['done','Botones grandes para cada resultado, con el texto desde tu lado ("ganaste 2-1"). El servidor valida Bo1/Bo3 y que no haya empates en el top.'],
@@ -268,7 +272,7 @@ const S={
  'RF-33':['done','Clasificación por puntos, OMW%, GW% y enfrentamiento directo, con la línea de corte del top. Probado con empates a 6 puntos resueltos por OMW.'],
  'RF-34':['done','La clasificación se recalcula con cada resultado confirmado al recargar el detalle (en tiempo real, cuando se haga RNF-05).'],
  'RF-35':['done','K = 40 en las primeras 10 partidas, K = 32 después. Los byes no cuentan.'],
- 'RF-36':['part','Se guarda el Elo antes y después de cada partida. Falta recalcular al corregir.'],
+ 'RF-36':['done','Se guarda el Elo antes y después de cada partida, y al corregir un resultado se recalcula todo el historial; con los mismos resultados queda idéntico.'],
  'RF-37':['part','Posición, avatar, alias, Elo, partidas, % de victorias y títulos, con enlace al perfil. Falta la variación del último torneo.'],
  'RF-38':['todo','Las tablas de temporadas ya existen.'],
  'RF-39':['todo'],
@@ -361,7 +365,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, el torneo hasta la fase suiza (crear, inscribir, cerrar, iniciar y jugar 3 rondas con 7 jugadores), la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, el torneo completo (crear, inscribir, cerrar, iniciar, 3 rondas suizas, corregir un resultado, retirar a un jugador, top 4 con semifinales y final, y cierre automático con posiciones), la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];

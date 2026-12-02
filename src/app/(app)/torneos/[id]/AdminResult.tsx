@@ -4,21 +4,22 @@ import { Check, PencilLine } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ActionState } from "@/app/actions";
 import { Notice, buttonClass } from "@/components/ui";
-import { adminSetResult } from "./actions";
+import { adminSetResult, correctResult } from "./actions";
 
 const small = "min-h-11 px-3 text-sm";
 
 /**
- * Control del admin para confirmar el resultado de una partida no cerrada.
- * Con un resultado reportado ofrece validarlo con un toque; si no, o si está
- * en disputa, el admin elige el marcador y lo confirma.
+ * Control del admin sobre el resultado de una partida.
+ * Partida abierta: con un resultado reportado ofrece validarlo con un toque; si no,
+ * o si está en disputa, el admin elige el marcador y lo confirma.
+ * Partida confirmada (`status="confirmed"`): «Corregir», que recalcula el Elo.
  */
 export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, bestOf, allowDraw }: {
   tournamentId: string;
   matchId: string;
   p1: string;
   p2: string;
-  status: "pending" | "reported" | "disputed";
+  status: "pending" | "reported" | "disputed" | "confirmed";
   reported: [number, number] | null;
   bestOf: 1 | 3;
   allowDraw: boolean;
@@ -34,7 +35,9 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
 
   const save = (score: [number, number]) =>
     start(async () => {
-      const res = await adminSetResult(tournamentId, matchId, score[0], score[1]);
+      const res = status === "confirmed"
+        ? await correctResult(tournamentId, matchId, score[0], score[1])
+        : await adminSetResult(tournamentId, matchId, score[0], score[1]);
       setState(res);
       if (!res?.error) { setOpen(false); setChoice(null); }
     });
@@ -52,9 +55,9 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
             </button>
           )}
           <button className={`${buttonClass("secondary")} ${small}`} disabled={pending}
-            onClick={() => { setState(undefined); setChoice(status === "pending" ? null : reported); setOpen(true); }}>
+            onClick={() => { setState(undefined); setChoice(status === "pending" || status === "confirmed" ? null : reported); setOpen(true); }}>
             <PencilLine aria-hidden className="size-4" />
-            {status === "reported" ? "Otro resultado" : status === "disputed" ? "Decidir resultado" : "Poner resultado"}
+            {status === "confirmed" ? "Corregir" : status === "reported" ? "Otro resultado" : status === "disputed" ? "Decidir resultado" : "Poner resultado"}
           </button>
         </div>
         <Notice state={state} />
@@ -83,10 +86,14 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
           );
         })}
       </div>
-      {choice && <p className="text-sm text-mute">Se confirmará: {describe(choice)}.</p>}
+      {choice && (
+        <p className="text-sm text-mute">
+          {status === "confirmed" ? `Se corregirá a: ${describe(choice)}. El Elo de todos se recalcula.` : `Se confirmará: ${describe(choice)}.`}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`${buttonClass()} ${small}`} disabled={!choice || pending} onClick={() => choice && save(choice)}>
-          <Check aria-hidden className="size-4" /> {pending ? "Confirmando…" : "Confirmar resultado"}
+          <Check aria-hidden className="size-4" /> {pending ? "Guardando…" : status === "confirmed" ? "Corregir resultado" : "Confirmar resultado"}
         </button>
         <button type="button" className={`${buttonClass("secondary")} ${small}`} onClick={() => setOpen(false)}>Cancelar</button>
       </div>

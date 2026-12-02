@@ -6,6 +6,7 @@ import type { ActionState } from "@/app/actions";
 import { recommendFormat } from "@/lib/domain/format";
 import { computeStandings } from "@/lib/domain/standings";
 import { pairFirstRound, pairSwissRound, type Pairing } from "@/lib/domain/swiss";
+import { topCutPairings } from "@/lib/domain/topcut";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { loadTournament } from "@/lib/tournament";
 
@@ -128,6 +129,58 @@ export async function adminSetResult(id: string, matchId: string, p1Games: numbe
     "admin_set_result",
     { p_match: matchId, p_player1_games: p1Games, p_player2_games: p2Games },
     id, "Resultado confirmado.", "No se pudo confirmar el resultado.",
+  );
+}
+
+// ── Top cut y cierre (RF-17, RF-20) ──
+/**
+ * Cierra la fase suiza: guarda la clasificación y, si hay top, empareja la primera
+ * ronda por posición (1-4, 2-3…); sin top, el torneo se cierra con las posiciones del suizo.
+ * A partir de ahí el top avanza solo al confirmarse cada ronda.
+ */
+export async function closeSwiss(id: string): Promise<ActionState> {
+  try {
+    const { supabase } = await admin();
+    const view = await loadTournament(supabase, id);
+    if (!view) return { error: "Torneo no encontrado." };
+    if (!view.swissFinished) return { error: "La fase suiza aún no ha terminado." };
+    const { tournament: t, standings, registrations, statusOf } = view;
+
+    // Orden del suizo: la clasificación y, por si alguien no jugó, el resto al final.
+    const ranking = standings.map((s) => s.playerId);
+    for (const r of registrations) {
+      if (r.status !== "waitlist" && !ranking.includes(r.player.id)) ranking.push(r.player.id);
+    }
+    const top = t.top_cut ?? 0;
+    const eligible = ranking.filter((pid) => statusOf[pid] === "confirmed");
+    if (top > eligible.length) {
+      return { error: `Para un top ${top} hacen falta ${top} jugadores activos y quedan ${eligible.length}.` };
+    }
+    const pairings = top ? topCutPairings(eligible, top).map((p) => ({ table: p.table, p1: p.player1Id, p2: p.player2Id })) : [];
+
+    const { error } = await supabase.rpc("close_swiss", { p_tournament: id, p_ranking: ranking, p_pairings: pairings });
+    if (error) return fail(error, "No se pudo cerrar la fase suiza.");
+    return done(id, top ? `¡Top ${top} emparejado! Avanza solo al confirmarse cada ronda.` : "Torneo finalizado con las posiciones del suizo.");
+  } catch (e) {
+    return fail(e as Error, "No se pudo cerrar la fase suiza.");
+  }
+}
+
+/** Corrige una partida confirmada de la ronda en curso y recalcula el Elo (RF-18, RF-36). */
+export async function correctResult(id: string, matchId: string, p1Games: number, p2Games: number) {
+  return rpc(
+    "correct_result",
+    { p_match: matchId, p_player1_games: p1Games, p_player2_games: p2Games },
+    id, "Resultado corregido y Elo recalculado.", "No se pudo corregir el resultado.",
+  );
+}
+
+/** Retira o descalifica a un jugador: deja de emparejarse y su partida abierta la gana el rival (RF-19). */
+export async function dropPlayer(id: string, playerId: string, disqualify: boolean) {
+  return rpc(
+    "drop_player",
+    { p_tournament: id, p_player: playerId, p_disqualify: disqualify },
+    id, disqualify ? "Jugador descalificado." : "Jugador retirado del torneo.", "No se pudo retirar al jugador.",
   );
 }
 

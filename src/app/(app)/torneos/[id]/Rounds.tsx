@@ -1,4 +1,4 @@
-import type { TournamentRound } from "@/lib/tournament";
+import type { RegistrationStatus, TournamentRound } from "@/lib/tournament";
 import { AdminResult } from "./AdminResult";
 
 const STATUS: Record<string, { label: string; tone: string }> = {
@@ -8,9 +8,30 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   confirmed: { label: "Confirmada", tone: "text-ok" },
 };
 
-/** Emparejamientos y resultados de una ronda (RF-25). */
-export function RoundMatches({ tournamentId, round: r, me, isAdmin, bestOf }: {
-  tournamentId: string; round: TournamentRound; me?: string; isAdmin: boolean; bestOf: 1 | 3;
+const OUT: Partial<Record<RegistrationStatus, string>> = { dropped: "retirado", disqualified: "descalificado" };
+
+/** Alias con la marca de retirado o descalificado, si corresponde. */
+function Name({ alias, status, align }: { alias: string; status?: RegistrationStatus; align?: "right" }) {
+  const out = status ? OUT[status] : undefined;
+  return (
+    <span className={`min-w-0 truncate font-semibold ${align === "right" ? "text-right" : ""} ${out ? "text-mute line-through decoration-1" : ""}`}>
+      {alias}{out && <span className="sr-only"> ({out})</span>}
+    </span>
+  );
+}
+
+/**
+ * Emparejamientos y resultados de una ronda (RF-25). El admin confirma las partidas
+ * abiertas y, si `correctable`, corrige las confirmadas (ronda en curso).
+ */
+export function RoundMatches({ tournamentId, round: r, me, isAdmin, correctable, bestOf, statusOf }: {
+  tournamentId: string;
+  round: TournamentRound;
+  me?: string;
+  isAdmin: boolean;
+  correctable: boolean;
+  bestOf: 1 | 3;
+  statusOf: Record<string, RegistrationStatus>;
 }) {
   return (
     <ol className="divide-y divide-line rounded-xl border border-line">
@@ -24,16 +45,16 @@ export function RoundMatches({ tournamentId, round: r, me, isAdmin, bestOf }: {
               <span className="text-xs whitespace-nowrap text-mute">Mesa {m.table}</span>
               {m.p2 ? (
                 <span className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-sm">
-                  <span className="truncate text-right font-semibold">{m.p1.alias}</span>
+                  <Name alias={m.p1.alias} status={statusOf[m.p1.id]} align="right" />
                   <span className="font-display font-bold tabular-nums">{shown ? `${m.p1Games}-${m.p2Games}` : "vs"}</span>
-                  <span className="truncate font-semibold">{m.p2.alias}</span>
+                  <Name alias={m.p2.alias} status={statusOf[m.p2.id]} />
                 </span>
               ) : (
                 <span className="text-sm"><b>{m.p1.alias}</b> <span className="text-mute">descansa (bye, cuenta como victoria)</span></span>
               )}
-              <span className={`text-xs font-semibold ${s.tone}`}>{m.p2 ? s.label : ""}</span>
+              <span className={`text-xs font-semibold ${m.walkover ? "text-mute" : s.tone}`}>{m.p2 ? (m.walkover ? "Por abandono" : s.label) : ""}</span>
             </div>
-            {isAdmin && m.p2 && m.status !== "confirmed" && (
+            {isAdmin && m.p2 && !m.walkover && (m.status !== "confirmed" || correctable) && (
               <AdminResult
                 tournamentId={tournamentId}
                 matchId={m.id}

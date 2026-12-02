@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import type { StandingRow } from "@/lib/tournament";
+import type { RegistrationStatus, StandingRow } from "@/lib/tournament";
 
 const pct = (v: number) => `${Math.round(v * 100)}`;
 
 /** Clasificación del suizo en vivo, con desempates (RF-32, RF-33, RF-34). */
-export function Standings({ rows, topCut, me }: { rows: StandingRow[]; topCut: number; me?: string }) {
+export function Standings({ rows, topCut, me, statusOf = {} }: {
+  rows: StandingRow[]; topCut: number; me?: string; statusOf?: Record<string, RegistrationStatus>;
+}) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm tabular-nums">
@@ -26,9 +28,13 @@ export function Standings({ rows, topCut, me }: { rows: StandingRow[]; topCut: n
               className={`border-b border-line ${r.player.id === me ? "bg-brand/6" : ""} ${topCut > 0 && r.position === topCut ? "border-b-2 border-b-gold/60" : ""}`}>
               <td className={`py-2 pr-2 font-display font-bold ${topCut > 0 && r.position <= topCut ? "text-gold" : "text-mute"}`}>{r.position}</td>
               <td className="py-2 pr-2">
-                <Link href={`/jugadores/${encodeURIComponent(r.player.alias)}`} className="flex min-h-9 items-center gap-2 font-semibold">
+                <Link href={`/jugadores/${encodeURIComponent(r.player.alias)}`} className="flex min-h-11 items-center gap-2 font-semibold">
                   <Avatar alias={r.player.alias} url={r.player.avatar_url} size={28} />
-                  <span className="truncate">{r.player.alias}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{r.player.alias}</span>
+                    {statusOf[r.player.id] === "dropped" && <span className="block text-xs font-normal text-mute">Retirado</span>}
+                    {statusOf[r.player.id] === "disqualified" && <span className="block text-xs font-normal text-danger">Descalificado</span>}
+                  </span>
                 </Link>
               </td>
               <td className="py-2 pr-2 text-right font-display text-base font-bold">{r.points}</td>
