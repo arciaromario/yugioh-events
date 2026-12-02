@@ -12,7 +12,7 @@ import { MIN_PLAYERS, recommendFormat } from "@/lib/domain/format";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { loadTournament, type TournamentRound } from "@/lib/tournament";
 import {
-  cancelTournament, closeRegistration, closeSwiss, dropPlayer, generateRound, publishTournament, removePlayer, reopenRegistration,
+  cancelTournament, closeRegistration, closeSwiss, dropPlayer, generateRound, publishTournament, removePlayer, reopenRegistration, repairRound,
 } from "./actions";
 import { AddPlayer } from "./AddPlayer";
 import { ReserveButton } from "./ReserveButton";
@@ -31,6 +31,8 @@ export default async function TorneoPage({ params, searchParams }: {
   const { id } = await params;
   const { tab: tabParam } = await searchParams;
   const { supabase, user, profile } = await getSessionProfile();
+  // Cierra las inscripciones vencidas al momento (pg_cron lo hace también cada 5 minutos).
+  await supabase.rpc("close_expired_registrations");
   const view = await loadTournament(supabase, id);
   if (!view) notFound();
 
@@ -142,8 +144,16 @@ export default async function TorneoPage({ params, searchParams }: {
           )}
           {t.status === "registration_closed" && (
             <>
-              <p className="text-sm text-mute">Inscripciones cerradas con {confirmed.length} jugadores. Ajusta la estructura si quieres y pulsa Iniciar torneo.</p>
-              <StructureForm id={id} players={confirmed.length} rounds={t.swiss_rounds ?? 3} top={top} />
+              {confirmed.length < MIN_PLAYERS ? (
+                <p role="alert" className="text-sm text-danger">
+                  Las inscripciones se cerraron con {confirmed.length} {confirmed.length === 1 ? "jugador" : "jugadores"} y hacen falta al menos {MIN_PLAYERS} para empezar. Reabre las inscripciones, inscribe a alguien a mano o cancela el torneo.
+                </p>
+              ) : (
+                <>
+                  <p className="text-sm text-mute">Inscripciones cerradas con {confirmed.length} jugadores. Ajusta la estructura si quieres y pulsa Iniciar torneo.</p>
+                  <StructureForm id={id} players={confirmed.length} rounds={t.swiss_rounds ?? 3} top={top} />
+                </>
+              )}
             </>
           )}
           <div className="flex flex-wrap gap-2">
@@ -186,10 +196,24 @@ export default async function TorneoPage({ params, searchParams }: {
                   : <>Ronda completa. Ya puedes generar la siguiente; si hay un error, corrígelo antes.</>}
             </p>
           )}
+          {isAdmin && view.canRepair && current?.number === shownRound.number && (
+            <div className="self-start">
+              <ActionButton
+                small icon="shuffle" label="Volver a emparejar"
+                action={repairRound.bind(null, id)}
+                confirm={{
+                  text: shownRound.number === 1
+                    ? "Se sortea de nuevo la ronda 1 con los jugadores activos. Solo se puede mientras nadie haya reportado un resultado."
+                    : `Se empareja de nuevo la ronda ${shownRound.number} por puntos con los jugadores activos. Solo se puede mientras nadie haya reportado un resultado.`,
+                  cta: "Volver a emparejar",
+                }}
+              />
+            </div>
+          )}
           <RoundMatches
             tournamentId={id} round={shownRound} me={user?.id} statusOf={statusOf} bestOf={t.best_of}
-            isAdmin={isAdmin && inProgress && shownRound.number === t.current_round}
-            correctable={isAdmin && t.status === "swiss" && shownRound.number === t.current_round}
+            isAdmin={isAdmin && inProgress}
+            correctable={isAdmin && inProgress}
           />
         </section>
       )}
@@ -322,7 +346,7 @@ export default async function TorneoPage({ params, searchParams }: {
           }}
         />
       )}
-      {isAdmin && t.status === "registration_closed" && (
+      {isAdmin && t.status === "registration_closed" && confirmed.length >= MIN_PLAYERS && (
         <FabAction
           icon="play" label="Iniciar torneo" action={generateRound.bind(null, id)}
           confirm={{

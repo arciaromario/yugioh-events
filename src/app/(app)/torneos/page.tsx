@@ -19,6 +19,8 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
   const { tab: raw } = await searchParams;
   const tab: Tab = raw && raw in TABS ? (raw as Tab) : "proximos";
   const { supabase, profile } = await getSessionProfile();
+  // Cierra las inscripciones vencidas al momento (pg_cron lo hace también cada 5 minutos).
+  await supabase.rpc("close_expired_registrations");
 
   const { data } = await supabase
     .from("tournaments")

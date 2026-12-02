@@ -63,6 +63,8 @@ export interface TournamentView {
   statusOf: Record<string, RegistrationStatus>;
   /** ¿Se puede generar la siguiente ronda suiza? */
   canAdvance: boolean;
+  /** ¿Se puede rehacer la ronda suiza en curso? (ninguna partida con resultado real) */
+  canRepair: boolean;
   swissFinished: boolean;
 }
 
@@ -132,6 +134,8 @@ export async function loadTournament(supabase: SupabaseClient, id: string): Prom
     standings,
     current,
     canAdvance: tournament.status === "swiss" && roundDone && !swissFinished,
+    canRepair: tournament.status === "swiss" && !!current
+      && current.matches.every((m) => m.p2 === null || m.walkover || m.status === "pending"),
     swissFinished,
     topRounds: roundList.filter((r) => r.phase === "top").sort((a, b) => a.number - b.number),
     finalStandings: registrations

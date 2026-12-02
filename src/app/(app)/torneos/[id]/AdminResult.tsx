@@ -88,7 +88,7 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
       </div>
       {choice && (
         <p className="text-sm text-mute">
-          {status === "confirmed" ? `Se corregirá a: ${describe(choice)}. El Elo de todos se recalcula.` : `Se confirmará: ${describe(choice)}.`}
+          {status === "confirmed" ? `Se corregirá a: ${describe(choice)}. El Elo y la clasificación se recalculan; los emparejamientos ya hechos no cambian.` : `Se confirmará: ${describe(choice)}.`}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

@@ -121,6 +121,41 @@ export async function generateRound(id: string): Promise<ActionState> {
 }
 
 /**
+ * Rehace la ronda suiza en curso si aún no tiene resultados (RF-18): la ronda 1 se
+ * sortea de nuevo y las siguientes se emparejan otra vez por puntos con los jugadores
+ * activos (útil tras retirar a alguien o si alguien llega tarde).
+ */
+export async function repairRound(id: string): Promise<ActionState> {
+  try {
+    const { supabase } = await admin();
+    const view = await loadTournament(supabase, id);
+    if (!view?.current) return { error: "No hay una ronda en curso." };
+    if (!view.canRepair) return { error: "La ronda ya tiene resultados: solo se puede rehacer sin resultados." };
+    const { tournament: t, confirmed } = view;
+    const playerIds = confirmed.map((r) => r.player.id);
+    let pairings: Pairing[];
+    if (t.current_round === 1) {
+      pairings = pairFirstRound(playerIds);
+    } else {
+      // Solo las rondas anteriores: la en curso se va a borrar.
+      const results = view.rounds
+        .filter((r) => r.phase === "swiss" && r.number < t.current_round)
+        .flatMap((r) => r.matches.filter((m) => m.status === "confirmed").map((m) => ({
+          round: r.number, player1Id: m.p1.id, player2Id: m.p2?.id ?? null, player1Games: m.p1Games ?? 0, player2Games: m.p2Games ?? 0,
+        })));
+      pairings = pairSwissRound(computeStandings(playerIds, results));
+    }
+    const { error } = await supabase.rpc("repair_round", {
+      p_tournament: id,
+      p_pairings: pairings.map((p) => ({ table: p.table, p1: p.player1Id, p2: p.player2Id })),
+    });
+    return error ? fail(error, "No se pudo rehacer la ronda.") : done(id, `Ronda ${t.current_round} emparejada de nuevo.`);
+  } catch (e) {
+    return fail(e as Error, "No se pudo rehacer la ronda.");
+  }
+}
+
+/**
  * El admin pone y confirma el resultado de una partida no cerrada: pendiente,
  * por confirmar (valida lo reportado u otro marcador) o en disputa. Aplica el Elo.
  */
