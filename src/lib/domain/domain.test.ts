@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eloChange, expectedScore } from "./elo";
+import { eloChange, expectedScore, replayElo } from "./elo";
 import { recommendFormat } from "./format";
 import { computeStandings } from "./standings";
 import { pairFirstRound, pairSwissRound } from "./swiss";
@@ -22,6 +22,23 @@ describe("elo", () => {
   it("empate entre iguales no mueve el Elo", () => {
     expect(eloChange(veteran(1500), veteran(1500), 0.5)).toEqual({ deltaA: 0, deltaB: 0 });
     expect(expectedScore(1500, 1500)).toBe(0.5);
+  });
+});
+
+describe("replayElo (temporadas)", () => {
+  it("encadena las partidas igual que eloChange y lleva el máximo y las partidas", () => {
+    const { state, deltas } = replayElo([
+      { player1Id: "a", player2Id: "b", score1: 1 },
+      { player1Id: "a", player2Id: "c", score1: 0 },
+    ]);
+    // a: 1500 vs 1500 gana con K=40 (provisional) → +20; luego 1520 vs 1500 pierde
+    const second = eloChange({ rating: 1520, matchesPlayed: 1 }, { rating: 1500, matchesPlayed: 0 }, 0);
+    expect(deltas[0]).toEqual({ a: 20, b: -20 });
+    expect(state.get("a")).toEqual({ rating: 1520 + second.deltaA, peak: 1520, matchesPlayed: 2 });
+    expect(state.get("c")?.rating).toBe(1500 + second.deltaB);
+  });
+  it("sin partidas no hay nadie", () => {
+    expect(replayElo([]).state.size).toBe(0);
   });
 });
 

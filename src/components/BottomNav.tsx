@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 
 /** Cada pestaña está activa en su ruta y en las de `also` (salvo las de `not`). */
 const TABS: { href: string; label: string; icon: LucideIcon; also?: string[]; not?: string[] }[] = [
-  { href: "/torneos", label: "Torneos", icon: Trophy, also: ["/admin"], not: ["/admin/usuarios"] },
-  { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },
+  { href: "/torneos", label: "Torneos", icon: Trophy, also: ["/admin"], not: ["/admin/usuarios", "/admin/temporadas"] },
+  { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores", "/admin/temporadas"] },
   { href: "/mi-partida", label: "Mi partida", icon: Swords },
 ];
 

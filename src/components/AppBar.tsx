@@ -12,6 +12,7 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/torneos\/[^/]+\/editar$/, title: "Editar torneo", parent: (p) => p.replace(/\/editar$/, "") },
   { match: /^\/torneos\/[^/]+$/, title: "Torneo", parent: () => "/torneos" },
   { match: /^\/admin\/usuarios$/, title: "Usuarios", parent: () => "/perfil/editar" },
+  { match: /^\/admin\/temporadas$/, title: "Temporadas", parent: () => "/ranking" },
   { match: /^\/admin$/, title: "Nuevo torneo", parent: () => "/torneos" },
   { match: /^\/ranking$/, title: "Ranking" },
   { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },

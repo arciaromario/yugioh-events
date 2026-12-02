@@ -43,3 +43,41 @@ export function eloChange(
   const deltaB = Math.round(kFactor(b.matchesPlayed, cfg) * (1 - scoreA - (1 - expA)));
   return { deltaA, deltaB };
 }
+
+export interface EloMatch {
+  player1Id: string;
+  player2Id: string;
+  /** 1 gana el jugador 1, 0.5 empate, 0 gana el jugador 2. */
+  score1: 1 | 0.5 | 0;
+}
+
+export interface EloState {
+  rating: number;
+  peak: number;
+  matchesPlayed: number;
+}
+
+/**
+ * Reproduce el Elo de una lista de partidas en orden, empezando todos en el valor
+ * inicial (RF-38: Elo de una temporada). Devuelve el estado final de cada jugador y,
+ * por partida, el cambio de cada uno.
+ */
+export function replayElo(matches: EloMatch[], cfg: EloConfig = DEFAULT_ELO_CONFIG) {
+  const state = new Map<string, EloState>();
+  const get = (id: string) => {
+    let s = state.get(id);
+    if (!s) { s = { rating: cfg.initial, peak: cfg.initial, matchesPlayed: 0 }; state.set(id, s); }
+    return s;
+  };
+  const deltas = matches.map((m) => {
+    const a = get(m.player1Id), b = get(m.player2Id);
+    const { deltaA, deltaB } = eloChange(a, b, m.score1, cfg);
+    for (const [s, d] of [[a, deltaA], [b, deltaB]] as const) {
+      s.rating += d;
+      s.peak = Math.max(s.peak, s.rating);
+      s.matchesPlayed += 1;
+    }
+    return { [m.player1Id]: deltaA, [m.player2Id]: deltaB } as Record<string, number>;
+  });
+  return { state, deltas };
+}
