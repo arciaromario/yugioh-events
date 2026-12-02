@@ -6,5 +6,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|manifest.webmanifest|.*\\.(?:svg|png|jpg|webp)$).*)"],
+  // `_vercel` (script y eventos de Analytics) se sirve sin sesión: si el middleware lo
+  // interceptara, redirigiría a /login y la analítica no contaría nada.
+  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico|icons|manifest.webmanifest|.*\\.(?:svg|png|jpg|webp)$).*)"],
 };
