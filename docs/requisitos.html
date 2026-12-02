@@ -152,7 +152,7 @@ footer{font-size:14px;color:var(--mute)}
     </div>
     <div>
       <h2>Cómo se mueve el Elo</h2>
-      <p class="lead">Elo inicial 1500. K = 40 en las primeras 10 partidas de cada jugador y K = 32 después. Ganar a alguien con más Elo da más puntos que ganar a alguien con menos. Un empate vale medio punto, y los byes no cuentan.</p>
+      <p class="lead">Elo inicial 1500. K = 40 en las primeras 10 partidas de cada jugador y K = 32 después. Ganar a alguien con más Elo da más puntos que ganar a alguien con menos. No hay empates: cada partida tiene un ganador. Los byes no cuentan.</p>
       <div class="elo" id="elo"></div>
       <p class="lead" style="margin-top:10px;font-size:14px">Puntos que gana el vencedor con K = 32 (el perdedor pierde lo mismo). Fórmula: esperado = 1 / (1 + 10^((Elo rival − Elo propio) / 400)); cambio = K × (resultado − esperado).</p>
     </div>
@@ -270,11 +270,11 @@ const S={
  'RF-25':['done','Torneo por pestañas: Ronda 1…N, Top cut (semifinales, final…), Clasificación (posiciones finales y suizo) e Info (datos, gestión e inscritos). Cada pestaña tiene su URL.'],
  'RF-26':['done'],
  'RF-27':['done','Pantalla "Mi partida" con rival, Elo del rival, mesa y ronda.'],
- 'RF-28':['done','Botones grandes para cada resultado, con el texto desde tu lado ("ganaste 2-1"). El servidor valida Bo1/Bo3 y que no haya empates en el top.'],
+ 'RF-28':['done','Botones grandes para cada resultado, con el texto desde tu lado ("ganaste 2-1"): 2-0, 2-1, 1-2 o 0-2 en Bo3 y 1-0 o 0-1 en Bo1. El servidor rechaza los empates en el suizo y en el top (al reportar, al fijarlo el admin y al corregir) y exige que el ganador llegue a las victorias del formato. Los empates reportados y sin confirmar al aplicar el cambio volvieron a pendiente; los ya confirmados se mantienen en el historial. Probado en Supabase local.'],
  'RF-29':['done','El rival confirma o disputa. El admin puede confirmar cualquier partida no cerrada desde la ronda: validar lo reportado con un toque, poner el marcador de una pendiente o decidir una disputa. Al confirmar se aplica el Elo.'],
  'RF-30':['done','El Elo se calcula en la base de datos al confirmar.'],
  'RF-31':['done','La base de datos impide generar una ronda con partidas sin confirmar, generar la misma ronda dos veces o pasar del número de rondas.'],
- 'RF-32':['done','Victoria 3, empate 1, derrota 0; el bye cuenta como victoria.'],
+ 'RF-32':['done','Victoria 3, derrota 0; el bye cuenta como victoria. La clasificación muestra V-D (V-E-D solo en torneos antiguos con empates).'],
  'RF-33':['done','Clasificación por puntos, OMW%, GW% y enfrentamiento directo, con la línea de corte del top. Probado con empates a 6 puntos resueltos por OMW.'],
  'RF-34':['done','La clasificación se recalcula con cada resultado confirmado al recargar el detalle (en tiempo real, cuando se haga RNF-05).'],
  'RF-35':['done','K = 40 en las primeras 10 partidas, K = 32 después. Los byes no cuentan.'],
@@ -324,16 +324,16 @@ const M=[
   ['RF-26','Al reservar su puesto, el jugador indica el deck que va a usar, como texto o arquetipo.',0,1]]],
  ['Partidas y resultados',[
   ['RF-27','Cada jugador ve su emparejamiento actual: rival, mesa y ronda.'],
-  ['RF-28','Cualquiera de los dos jugadores reporta el resultado (2-0, 2-1, 1-2, 0-2, 1-1 o empate). En el top no se admiten empates.'],
+  ['RF-28','Cualquiera de los dos jugadores reporta el resultado (2-0, 2-1, 1-2 o 0-2 en Bo3; 1-0 o 0-1 en Bo1). No hay empates en ninguna fase del torneo.'],
   ['RF-29','El resultado queda pendiente hasta que el rival lo confirme. El rival puede confirmarlo o disputarlo, y una disputa la resuelve el admin.'],
   ['RF-30','Al confirmarse un resultado, el Elo de ambos jugadores se actualiza al momento.'],
   ['RF-31','La siguiente ronda solo se genera cuando todas las partidas de la ronda actual están confirmadas.']]],
  ['Clasificación del torneo',[
-  ['RF-32','Puntos por partida en el suizo: victoria = 3, empate = 1, derrota = 0.'],
+  ['RF-32','Puntos por partida en el suizo: victoria = 3, derrota = 0. No hay empates.'],
   ['RF-33','Desempates del suizo, en este orden: puntos, OMW% (victorias de los rivales), GW% (juegos ganados) y enfrentamiento directo. Este orden define quién entra al top y su posición.'],
   ['RF-34','La tabla de clasificación se actualiza al confirmar cada resultado.']]],
  ['Ranking Elo',[
-  ['RF-35','Cada jugador empieza con 1500 de Elo. Cada partida confirmada, sea del suizo o del top, ajusta el Elo de los dos jugadores. Un empate cuenta como medio punto y los byes no cuentan.'],
+  ['RF-35','Cada jugador empieza con 1500 de Elo. Cada partida confirmada, sea del suizo o del top, ajusta el Elo de los dos jugadores. No hay empates y los byes no cuentan.'],
   ['RF-36','Se guarda el historial de Elo de cada partida (antes, después y cambio) para poder mostrar la evolución y recalcular si se corrige un resultado.'],
   ['RF-37','El ranking ordena a los jugadores por Elo y muestra posición, avatar, alias, Elo, la variación en el último torneo (▲/▼), partidas jugadas, % de victorias y torneos ganados.'],
   ['RF-38','Filtros del ranking: histórico y por temporada (el admin define las temporadas, por ejemplo trimestrales).']]],

@@ -66,7 +66,6 @@ export default async function MiPartidaPage() {
           matchId={m.id}
           status={m.status}
           bestOf={m.tournaments.best_of}
-          allowDraw={m.rounds.phase === "swiss"}
           reportedByMe={m.reported_by === user!.id}
           reported={m.status === "reported" ? { mine: mine ?? 0, theirs: theirs ?? 0 } : null}
         />

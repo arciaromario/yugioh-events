@@ -63,7 +63,6 @@ export function RoundMatches({ tournamentId, round: r, me, isAdmin, correctable,
                 status={m.status}
                 reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null}
                 bestOf={bestOf}
-                allowDraw={r.phase === "swiss"}
               />
             )}
           </li>

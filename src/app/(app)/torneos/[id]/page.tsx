@@ -363,7 +363,7 @@ export default async function TorneoPage({ params, searchParams }: {
           icon="next" label={`Generar ronda ${current.number + 1}`} action={generateRound.bind(null, id)}
           confirm={{
             title: `¿Generar la ronda ${current.number + 1}?`,
-            text: "Se empareja por puntos, sin repetir rivales; si hay número impar, el bye va al peor clasificado que aún no lo haya tenido.",
+            text: "Se empareja por puntos, sin repetir rivales; si hay número impar, el bye va al peor clasificado que aún no lo haya tenido. No hay empates: cada partida tiene un ganador.",
             cta: "Generar ronda",
           }}
         />

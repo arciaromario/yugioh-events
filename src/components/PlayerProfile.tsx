@@ -46,7 +46,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
           <span className="min-w-0 flex-1 text-sm">
             <span className="block font-semibold">Tu cara a cara con {p.alias}</span>
             <span className="text-mute tabular-nums">
-              {h2h.wins} {h2h.wins === 1 ? "victoria" : "victorias"} · {h2h.draws} {h2h.draws === 1 ? "empate" : "empates"} · {h2h.losses} {h2h.losses === 1 ? "derrota" : "derrotas"}
+              {h2h.wins} {h2h.wins === 1 ? "victoria" : "victorias"}{h2h.draws > 0 && ` · ${h2h.draws} ${h2h.draws === 1 ? "empate" : "empates"}`} · {h2h.losses} {h2h.losses === 1 ? "derrota" : "derrotas"}
             </span>
           </span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
@@ -79,9 +79,10 @@ export function PlayerProfile({ data, isOwn, h2h }: {
 
       {/* Partidas */}
       <Section id="partidas" title="Partidas">
-        <dl className="grid grid-cols-4 gap-2">
+        {/* Ya no hay empates; solo se muestran si los tuvo en torneos antiguos. */}
+        <dl className={`grid gap-2 ${s.draws > 0 ? "grid-cols-4" : "grid-cols-3"}`}>
           <Figure label="Ganadas" value={s.wins} dot="bg-brand" />
-          <Figure label="Empates" value={s.draws} dot="bg-gold" />
+          {s.draws > 0 && <Figure label="Empates" value={s.draws} dot="bg-gold" />}
           <Figure label="Perdidas" value={s.losses} dot="bg-line" />
           <Figure label="Victorias" value={rate === null ? "—" : `${rate}%`} />
         </dl>

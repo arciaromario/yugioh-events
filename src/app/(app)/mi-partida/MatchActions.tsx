@@ -5,15 +5,14 @@ import { useState, useTransition } from "react";
 import { confirmResult, disputeResult, reportResult, type ActionState } from "@/app/actions";
 import { Notice, buttonClass } from "@/components/ui";
 
-/** Resultado desde el lado de quien mira: «ganaste 2-1», «perdiste 1-2», «empate 1-1». */
+/** Resultado desde el lado de quien mira: «ganaste 2-1», «perdiste 1-2». No hay empates. */
 function outcome(mine: number, theirs: number) {
   if (mine > theirs) return `ganaste ${mine}-${theirs}`;
-  if (mine < theirs) return `perdiste ${mine}-${theirs}`;
-  return `empate ${mine}-${theirs}`;
+  return `perdiste ${mine}-${theirs}`;
 }
 
-export function MatchActions({ matchId, status, bestOf, allowDraw, reportedByMe, reported }: {
-  matchId: string; status: string; bestOf: 1 | 3; allowDraw: boolean; reportedByMe: boolean;
+export function MatchActions({ matchId, status, bestOf, reportedByMe, reported }: {
+  matchId: string; status: string; bestOf: 1 | 3; reportedByMe: boolean;
   reported: { mine: number; theirs: number } | null;
 }) {
   const [pending, start] = useTransition();
@@ -21,8 +20,8 @@ export function MatchActions({ matchId, status, bestOf, allowDraw, reportedByMe,
   const run = (fn: () => Promise<ActionState>) => start(async () => setState(await fn()));
 
   const options: [number, number][] = bestOf === 3
-    ? [[2, 0], [2, 1], [1, 2], [0, 2], ...(allowDraw ? [[1, 1] as [number, number]] : [])]
-    : [[1, 0], [0, 1], ...(allowDraw ? [[0, 0] as [number, number]] : [])];
+    ? [[2, 0], [2, 1], [1, 2], [0, 2]]
+    : [[1, 0], [0, 1]];
 
   return (
     <div className="mt-4 flex flex-col gap-3">

@@ -47,10 +47,14 @@ export default async function CaraACaraPage({ params, searchParams }: {
         <>
           <section aria-label="Balance" className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-center">
             <Side p={a} wins={h2h.wins} />
-            <div>
-              <p className="font-display text-2xl font-bold tabular-nums text-mute">{h2h.draws}</p>
-              <p className="text-xs text-mute">{h2h.draws === 1 ? "empate" : "empates"}</p>
-            </div>
+            {h2h.draws > 0 ? (
+              <div>
+                <p className="font-display text-2xl font-bold tabular-nums text-mute">{h2h.draws}</p>
+                <p className="text-xs text-mute">{h2h.draws === 1 ? "empate" : "empates"}</p>
+              </div>
+            ) : (
+              <p aria-hidden className="font-display text-2xl font-bold text-mute">–</p>
+            )}
             <Side p={b} wins={h2h.losses} />
           </section>
 

@@ -8,6 +8,8 @@ const pct = (v: number) => `${Math.round(v * 100)}`;
 export function Standings({ rows, topCut, me, statusOf = {} }: {
   rows: StandingRow[]; topCut: number; me?: string; statusOf?: Record<string, RegistrationStatus>;
 }) {
+  // Ya no hay empates; la columna E solo aparece en torneos antiguos que los tuvieron.
+  const hasDraws = rows.some((r) => r.draws > 0);
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm tabular-nums">
@@ -17,7 +19,9 @@ export function Standings({ rows, topCut, me, statusOf = {} }: {
             <th scope="col" className="w-8 py-2 pr-2 font-semibold">#</th>
             <th scope="col" className="py-2 pr-2 font-semibold">Jugador</th>
             <th scope="col" className="py-2 pr-2 text-right font-semibold">Pts</th>
-            <th scope="col" className="py-2 pr-2 text-right font-semibold"><abbr title="Victorias-Empates-Derrotas" className="no-underline">V-E-D</abbr></th>
+            <th scope="col" className="py-2 pr-2 text-right font-semibold">{hasDraws
+              ? <abbr title="Victorias-Empates-Derrotas" className="no-underline">V-E-D</abbr>
+              : <abbr title="Victorias-Derrotas" className="no-underline">V-D</abbr>}</th>
             <th scope="col" className="py-2 pr-2 text-right font-semibold"><abbr title="% de victorias de los rivales" className="no-underline">OMW</abbr></th>
             <th scope="col" className="py-2 text-right font-semibold"><abbr title="% de juegos ganados" className="no-underline">GW</abbr></th>
           </tr>
@@ -38,7 +42,7 @@ export function Standings({ rows, topCut, me, statusOf = {} }: {
                 </Link>
               </td>
               <td className="py-2 pr-2 text-right font-display text-base font-bold">{r.points}</td>
-              <td className="py-2 pr-2 text-right whitespace-nowrap">{r.wins}-{r.draws}-{r.losses}</td>
+              <td className="py-2 pr-2 text-right whitespace-nowrap">{hasDraws ? `${r.wins}-${r.draws}-${r.losses}` : `${r.wins}-${r.losses}`}</td>
               <td className="py-2 pr-2 text-right text-mute">{pct(r.omw)}</td>
               <td className="py-2 text-right text-mute">{pct(r.gwp)}</td>
             </tr>
