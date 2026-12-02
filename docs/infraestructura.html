@@ -57,7 +57,7 @@ footer{font-size:14px;color:var(--mute)}
       <div class="stat"><b>11/11</b><span>migraciones aplicadas</span></div>
       <div class="stat"><b>3</b><span>variables en Vercel</span></div>
       <div class="stat"><b>1</b><span>deploy en producción</span></div>
-      <div class="stat"><b>6</b><span>tareas pendientes</span></div>
+      <div class="stat"><b>5</b><span>tareas pendientes</span></div>
     </div>
   </div>
 </section>
@@ -86,7 +86,7 @@ footer{font-size:14px;color:var(--mute)}
     <p class="lead">Ordenado por prioridad. Los elementos marcados como opcional pueden esperar.</p>
     <div class="mod">
       <h3>Bloqueante para el registro <small>INF-01 a INF-02</small></h3>
-      <div class="rf"><code>INF-01</code><div>Redirect URLs de Auth: Site URL <code>https://yugioh-events.vercel.app</code> y callback <code>/auth/callback</code>, más el patrón de previews. Sin esto fallan la confirmación de email y la recuperación.<span class="why">Dashboard → Authentication → URL Configuration.</span></div><span class="state todo">Pendiente</span></div>
+      <div class="rf"><code>INF-01</code><div>Redirect URLs de Auth: Site URL <code>https://yugioh-events.vercel.app</code> y callback <code>/auth/callback</code>, más el patrón de previews. Sin esto fallan la confirmación de email y la recuperación.<span class="why">Aplicado al cloud con <code>supabase config push</code> usando una config mínima: solo cambiaron <code>site_url</code> y <code>additional_redirect_urls</code>.</span></div><span class="state done">Hecho</span></div>
       <div class="rf"><code>INF-02</code><div>Correo: el cloud tiene la confirmación activada, las plantillas en inglés y el SMTP por defecto con límite. Decidir entre SMTP propio con plantillas en español o desactivar la confirmación al ser una app entre amigos.<span class="why">Las plantillas en español ya están en <code>supabase/config.jsonc</code>, pero no se subió esa config al cloud.</span></div><span class="state todo">Pendiente</span></div>
     </div>
     <div class="mod">
@@ -125,9 +125,10 @@ footer{font-size:14px;color:var(--mute)}
       <div class="fine">
         <h3>2. Supabase</h3>
         <ol>
-          <li>Authentication → Providers → Google → activar y pegar Client ID y Client Secret.</li>
-          <li>Comprobar que la callback que muestra Supabase coincide con la del paso anterior.</li>
-          <li>Añadir los Redirect URLs de <code>INF-01</code>: el flujo OAuth vuelve por <code>/auth/callback</code>, igual que los correos.</li>
+          <li><b>Preparado:</b> <code>supabase/config.jsonc</code> ya declara el proveedor <code>google</code> con <code>client_id</code> y <code>secret</code> desde variables de entorno (<code>.env.example</code> / <code>supabase/.env</code>). Falta el Client ID y Client Secret reales.</li>
+          <li><b>Preparado:</b> los Redirect URLs de <code>INF-01</code> ya están en el cloud; el flujo OAuth vuelve por <code>/auth/callback</code>, igual que los correos.</li>
+          <li><b>Pendiente:</b> Authentication → Providers → Google → activar y pegar Client ID y Client Secret en el dashboard del cloud.</li>
+          <li>Comprobar que la callback que muestra Supabase (<code>https://kplidrkknxcfpenhtisi.supabase.co/auth/v1/callback</code>) coincide con la del paso 1 de Google Cloud.</li>
           <li>El Client Secret se pone en el dashboard; no se guarda en el repositorio ni en Vercel.</li>
         </ol>
         <p class="note">Si se usa el flujo OAuth estándar, no hace falta <code>NEXT_PUBLIC_GOOGLE_CLIENT_ID</code>; solo sería necesario para One Tap / Google Identity Services.</p>
@@ -145,4 +146,4 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Documento complementario de <code>docs/requisitos.html</code>. Estado a 2 de diciembre de 2026: despliegue funcionando con top cut, historial, temporadas y avisos; las 11 migraciones están aplicadas al cloud. Queda la configuración de Auth, la protección contra contraseñas filtradas y retirar los usuarios seed antes de abrir el registro.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Documento complementario de <code>docs/requisitos.html</code>. Estado a 2 de diciembre de 2026: despliegue funcionando con top cut, historial, temporadas y avisos; las 11 migraciones y los Redirect URLs de Auth están aplicados al cloud, y la config local del proveedor Google está preparada. Quedan las credenciales de Google, la protección contra contraseñas filtradas y retirar los usuarios seed antes de abrir el registro.</div></footer>
