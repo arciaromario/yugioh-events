@@ -1,10 +1,12 @@
-import { Plus } from "lucide-react";
+import { Plus, Trophy } from "lucide-react";
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { Fab } from "@/components/Fab";
-import { formatDateTime } from "@/lib/datetime";
+import { StatusPill } from "@/components/StatusPill";
+import { formatDate, formatDateTime } from "@/lib/datetime";
 import { Card, Empty, PageHeader } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { STATUS_LABEL, type Tournament } from "@/lib/types";
+import type { Tournament } from "@/lib/types";
 
 const TABS = {
   proximos: { label: "Próximos", statuses: ["draft", "published", "registration_closed"] },
@@ -26,6 +28,25 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
     .order("starts_at", { ascending: tab === "proximos" });
   const tournaments = (data ?? []) as (Tournament & { registrations: { count: number }[] })[];
 
+  // Historial (RF-39): de los finalizados, participantes y posiciones del top.
+  type Placed = { tournament_id: string; final_position: number | null; player: { alias: string; avatar_url: string | null } };
+  const results = new Map<string, { players: number; podium: Placed[] }>();
+  const finishedIds = tournaments.filter((t) => t.status === "finished").map((t) => t.id);
+  if (finishedIds.length) {
+    const { data: regs } = await supabase
+      .from("registrations")
+      .select("tournament_id, final_position, player:profiles(alias, avatar_url)")
+      .in("tournament_id", finishedIds)
+      .not("final_position", "is", null)
+      .order("final_position");
+    for (const r of (regs ?? []) as unknown as Placed[]) {
+      const e = results.get(r.tournament_id) ?? { players: 0, podium: [] };
+      e.players += 1;
+      e.podium.push(r);
+      results.set(r.tournament_id, e);
+    }
+  }
+
   return (
     <>
       <PageHeader title="Torneos" />
@@ -41,7 +62,9 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
         <Empty>No hay torneos aquí todavía.</Empty>
       ) : (
         <ul className="flex flex-col gap-3">
-          {tournaments.map((t) => (
+          {tournaments.map((t) => t.status === "finished" ? (
+            <li key={t.id}><FinishedCard t={t} result={results.get(t.id)} /></li>
+          ) : (
             <li key={t.id}>
               <Link href={`/torneos/${t.id}`}>
                 <Card>
@@ -55,7 +78,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
                     {formatDateTime(t.starts_at)}
                     {t.location ? ` · ${t.location}` : ""}
                   </p>
-                  <p className="mt-2 text-sm">{t.game_format} · Bo{t.best_of} · {STATUS_LABEL[t.status]}</p>
+                  <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">{t.game_format} · Bo{t.best_of} <StatusPill status={t.status} /></p>
                 </Card>
               </Link>
             </li>
@@ -64,5 +87,38 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
       )}
       {profile?.role === "admin" && <Fab href="/admin" label="Nuevo torneo" icon={Plus} />}
     </>
+  );
+}
+
+type Result = { players: number; podium: { final_position: number | null; player: { alias: string; avatar_url: string | null } }[] };
+
+/** Torneo finalizado en el historial: campeón, top y número de participantes (RF-39). */
+function FinishedCard({ t, result }: { t: Tournament; result?: Result }) {
+  const champion = result?.podium.find((r) => r.final_position === 1);
+  const top = (result?.podium ?? []).filter((r) => (r.final_position ?? 99) <= Math.max(t.top_cut ?? 0, 1));
+  return (
+    <Link href={`/torneos/${t.id}`}>
+      <Card>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-display text-lg font-bold leading-tight">{t.name}</h2>
+          <span className="shrink-0 text-sm text-mute">{formatDate(t.starts_at)}</span>
+        </div>
+        {champion && (
+          <p className="mt-3 flex items-center gap-2">
+            <Trophy aria-hidden className="size-5 shrink-0 text-gold" />
+            <Avatar alias={champion.player.alias} url={champion.player.avatar_url} size={28} />
+            <span className="min-w-0 truncate font-semibold"><span className="sr-only">Campeón: </span>{champion.player.alias}</span>
+          </p>
+        )}
+        {top.length > 1 && (
+          <p className="mt-2 text-sm text-mute">
+            Top {top.length}: {top.map((r) => r.player.alias).join(", ")}
+          </p>
+        )}
+        <p className="mt-1 text-sm text-mute">
+          {result?.players ?? 0} {result?.players === 1 ? "jugador" : "jugadores"} · {t.game_format} · Bo{t.best_of}
+        </p>
+      </Card>
+    </Link>
   );
 }

@@ -15,6 +15,8 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/admin$/, title: "Nuevo torneo", parent: () => "/torneos" },
   { match: /^\/ranking$/, title: "Ranking" },
   { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },
+  { match: /^\/jugadores\/[^/]+\/partidas$/, title: "Partidas", parent: (p) => p.replace(/\/partidas$/, "") },
+  { match: /^\/jugadores\/[^/]+\/cara-a-cara$/, title: "Cara a cara", parent: (p) => p.replace(/\/cara-a-cara$/, "") },
   { match: /^\/jugadores\/[^/]+$/, title: "Jugador", parent: () => "/jugadores" },
   { match: /^\/mi-partida$/, title: "Mi partida" },
   { match: /^\/perfil\/editar$/, title: "Editar perfil", parent: () => "/perfil" },

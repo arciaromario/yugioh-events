@@ -1,9 +1,9 @@
-import { Pencil, Trophy } from "lucide-react";
+import { ChevronRight, Pencil, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EloChart } from "@/components/EloChart";
 import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, linkClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
 import type { Profile, RecentMatch } from "@/lib/types";
@@ -13,7 +13,12 @@ import type { Profile, RecentMatch } from "@/lib/types";
  * Perfil del jugador, solo lectura (RF-08). Lo comparten /perfil y /jugadores/[alias].
  * La edición está en su propia pantalla (/perfil/editar).
  */
-export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn: boolean }) {
+export function PlayerProfile({ data, isOwn, h2h }: {
+  data: PlayerProfileData;
+  isOwn: boolean;
+  /** Tu balance contra este jugador (solo en perfiles ajenos). */
+  h2h?: { wins: number; draws: number; losses: number } | null;
+}) {
   const { profile: p, stats: s, elo, tournaments, matches } = data;
   const played = s.wins + s.draws + s.losses;
   const rate = winRate(s);
@@ -31,6 +36,20 @@ export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn:
             </Link>
           )}
         </div>
+      )}
+
+      {h2h && (h2h.wins + h2h.draws + h2h.losses > 0) && (
+        <Link href={`/jugadores/${encodeURIComponent(p.alias)}/cara-a-cara`}
+          className="-mt-4 flex min-h-14 items-center gap-3 rounded-xl border border-line bg-card px-4 py-2 hover:border-brand">
+          <Swords aria-hidden className="size-5 shrink-0 text-brand" />
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block font-semibold">Tu cara a cara con {p.alias}</span>
+            <span className="text-mute tabular-nums">
+              {h2h.wins} {h2h.wins === 1 ? "victoria" : "victorias"} · {h2h.draws} {h2h.draws === 1 ? "empate" : "empates"} · {h2h.losses} {h2h.losses === 1 ? "derrota" : "derrotas"}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
+        </Link>
       )}
 
       {/* Elo */}
@@ -80,6 +99,16 @@ export function PlayerProfile({ data, isOwn }: { data: PlayerProfileData; isOwn:
           <ol className="divide-y divide-line border-y border-line">
             {matches.map((m) => <MatchRow key={m.id} m={m} />)}
           </ol>
+        )}
+        {matches.length > 0 && (
+          <div className="-mt-1 flex flex-wrap justify-between gap-x-4">
+            <Link href={`/jugadores/${encodeURIComponent(p.alias)}/partidas`} className={linkClass}>
+              Ver todas las partidas <ChevronRight aria-hidden className="size-4" />
+            </Link>
+            <Link href={`/jugadores/${encodeURIComponent(p.alias)}/cara-a-cara`} className={linkClass}>
+              <Swords aria-hidden className="size-4" /> Cara a cara
+            </Link>
+          </div>
         )}
       </Section>
 

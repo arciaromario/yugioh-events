@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { PlayerProfile } from "@/components/PlayerProfile";
+import { loadHeadToHead } from "@/lib/history";
 import { loadPlayerProfile } from "@/lib/profile";
 import { getSessionProfile } from "@/lib/supabase/server";
 
@@ -9,8 +10,8 @@ export default async function JugadorPage({ params }: { params: Promise<{ alias:
   const { supabase, user } = await getSessionProfile();
   const data = await loadPlayerProfile(supabase, { alias: decodeURIComponent(alias) });
   if (!data) notFound();
+  const isOwn = data.profile.id === user?.id;
+  const h2h = !isOwn && user ? await loadHeadToHead(supabase, user.id, data.profile.id) : null;
 
-  return (
-    <PlayerProfile data={data} isOwn={data.profile.id === user?.id} />
-  );
+  return <PlayerProfile data={data} isOwn={isOwn} h2h={h2h} />;
 }
