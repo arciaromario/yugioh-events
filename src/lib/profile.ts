@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadDeckSummaries, type DeckSummary } from "./decks";
 import type { EloPoint, PlayerStats, Profile, RecentMatch, RecentTournament } from "./types";
 
 export interface PlayerProfileData {
@@ -7,6 +8,7 @@ export interface PlayerProfileData {
   elo: EloPoint[];
   tournaments: RecentTournament[];
   matches: RecentMatch[];
+  decks: DeckSummary[];
 }
 
 const EMPTY_STATS = (id: string): PlayerStats => ({
@@ -23,7 +25,7 @@ export async function loadPlayerProfile(
     .maybeSingle<Profile>();
   if (!profile) return null;
 
-  const [stats, elo, regs, recent] = await Promise.all([
+  const [stats, elo, regs, recent, decks] = await Promise.all([
     supabase.from("player_stats").select("*").eq("player_id", profile.id).maybeSingle<PlayerStats>(),
     supabase
       .from("elo_history")
@@ -47,6 +49,7 @@ export async function loadPlayerProfile(
       .eq("player_id", profile.id)
       .order("created_at", { ascending: false })
       .limit(10),
+    loadDeckSummaries(supabase, profile.id),
   ]);
 
   const rows = (regs.data ?? []) as unknown as {
@@ -107,6 +110,7 @@ export async function loadPlayerProfile(
     stats: stats.data ?? EMPTY_STATS(profile.id),
     elo: ((elo.data ?? []) as EloPoint[]).reverse(),
     tournaments,
+    decks,
   };
 }
 

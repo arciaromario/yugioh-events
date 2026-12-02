@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Símbolo de Yugioh Events para fondos oscuros: dos cartas cruzadas con una estrella. -->
+  <g transform="rotate(-16 100 100)">
+    <rect x="62" y="36" width="76" height="108" rx="9" fill="#6D4AFF" stroke="#F5B83D" stroke-width="4"/>
+    <rect x="80" y="28" width="7" height="16" rx="3.5" fill="#F5B83D"/>
+    <rect x="113" y="28" width="7" height="16" rx="3.5" fill="#F5B83D"/>
+  </g>
+  <g transform="rotate(16 100 100)">
+    <rect x="62" y="44" width="76" height="116" rx="9" fill="#1B1740" stroke="#F5B83D" stroke-width="4"/>
+    <rect x="70" y="52" width="60" height="100" rx="5" fill="none" stroke="#F5B83D" stroke-width="1.5" opacity="0.55"/>
+    <path d="M100 72 L107.5 93.5 L129 101 L107.5 108.5 L100 130 L92.5 108.5 L71 101 L92.5 93.5 Z" fill="#F5B83D"/>
+    <circle cx="100" cy="101" r="4" fill="#1B1740"/>
+  </g>
+</svg>

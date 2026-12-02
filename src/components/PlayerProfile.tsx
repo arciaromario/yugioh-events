@@ -1,6 +1,7 @@
 import { ChevronRight, Pencil, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { EloChart } from "@/components/EloChart";
 import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
 import { buttonClass, linkClass } from "@/components/ui";
@@ -19,7 +20,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
   /** Tu balance contra este jugador (solo en perfiles ajenos). */
   h2h?: { wins: number; draws: number; losses: number } | null;
 }) {
-  const { profile: p, stats: s, elo, tournaments, matches } = data;
+  const { profile: p, stats: s, elo, tournaments, matches, decks } = data;
   const played = s.wins + s.draws + s.losses;
   const rate = winRate(s);
   const last = elo.at(-1);
@@ -112,6 +113,19 @@ export function PlayerProfile({ data, isOwn, h2h }: {
         )}
       </Section>
 
+      {/* Decks (RF-55): solo lectura para los demás */}
+      <Section id="decks" title="Decks">
+        {decks.length === 0 ? (
+          <p className="text-sm text-mute">
+            {isOwn ? "Aún no tienes decks." : "Aún no ha creado ningún deck."}
+            {isOwn && <> <Link href="/decks/nuevo" className="font-semibold text-brand">Crea el primero</Link>.</>}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {decks.map((d) => <li key={d.id}><DeckSummaryCard deck={d} /></li>)}
+          </ul>
+        )}
+      </Section>
       {/* Torneos */}
       <Section id="torneos" title="Torneos">
         <dl className="grid grid-cols-3 gap-2">

@@ -86,8 +86,8 @@ footer{font-size:14px;color:var(--mute)}
 
 <section class="band hero">
   <div class="wrap">
-    <h1>Extensión: buscador de cartas y un deck por jugador</h1>
-    <p>Siguiente fase de YGO Events. Cada jugador podrá buscar cualquier carta del juego, ver su ficha y armar su deck (uno por usuario por ahora) con Main, Extra y Side, validado contra la banlist TCG. Las cartas salen de la API pública de YGOPRODeck, y el nombre y el texto oficiales en español, de YAML Yugi (gratuito). La app no consulta ninguna API al buscar: guarda una copia local en Supabase y re-hospeda las imágenes, como exige YGOPRODeck.</p>
+    <h1>Extensión: buscador de cartas y hasta 3 decks por jugador</h1>
+    <p>Siguiente fase de YGO Events. Cada jugador podrá buscar cualquier carta del juego, ver su ficha y armar hasta 3 decks con Main, Extra y Side, validado contra la banlist TCG. Las cartas salen de la API pública de YGOPRODeck, y el nombre y el texto oficiales en español, de YAML Yugi (gratuito). La app no consulta ninguna API al buscar: guarda una copia local en Supabase y re-hospeda las imágenes, como exige YGOPRODeck.</p>
     <div class="stats" id="stats"></div>
     <div class="flow" id="flow" aria-label="Recorrido de una carta"></div>
     <div class="note">Recorrido de una carta desde YGOPRODeck hasta el deck de un jugador. Desliza en el móvil para verlo entero.</div>
@@ -101,7 +101,7 @@ footer{font-size:14px;color:var(--mute)}
     <div class="decs">
       <div class="dc"><small>Datos</small><b>Copia local del catálogo</b><p>Se descarga todo el catálogo a una tabla <code>cards</code> y se busca en Postgres. Solo se vuelve a descargar cuando <code>checkDBVer.php</code> indica una versión nueva.</p></div>
       <div class="dc"><small>Imágenes</small><b>Re-hospedadas en Storage</b><p>Cada imagen se baja una sola vez, la primera vez que alguien la necesita, a un bucket público de Supabase. La app nunca enlaza a images.ygoprodeck.com.</p></div>
-      <div class="dc"><small>Decks</small><b>Uno por jugador</b><p>Restricción única por usuario en la base de datos. El modelo admite varios más adelante quitando esa restricción.</p></div>
+      <div class="dc"><small>Decks</small><b>Hasta 3 por jugador</b><p>Un trigger en la base de datos rechaza el cuarto (la función <code>max_decks()</code> devuelve el límite; cambiarlo es una migración de una línea). El texto libre «Deck favorito» del perfil se mantiene para las inscripciones.</p></div>
       <div class="dc"><small>Formato</small><b>TCG y su banlist</b><p>El buscador muestra cartas TCG (sin Speed Duel ni Rush Duel) y la legalidad se mide con <code>ban_tcg</code>.</p></div>
       <div class="dc"><small>Idioma</small><b>Cartas en español</b><p>YGOPRODeck no tiene español (solo inglés, francés, alemán, italiano y portugués), así que el nombre y el texto oficiales en español salen de YAML Yugi, un catálogo abierto y gratuito que se cruza por passcode. El 99,8 % de las cartas TCG lo tiene; las demás se ven en inglés. Se busca en los dos idiomas.</p></div>
     </div>
@@ -201,13 +201,19 @@ document.getElementById('zones').innerHTML=Z.map(([t,r,a,b,d])=>`<div class="zon
 
 // Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
 const S={
- 'RF-45':['part','Hecho el script bun run cards:sync (scripts/sync-cards.ts): una llamada a cardinfo.php?misc=yes más el catálogo en español de YAML Yugi; inserta o actualiza por passcode, deja fuera Skills, fichas, el comodín «???» y cartas no TCG, y no repite si checkDBVer.php da la misma versión. Probado en local (14.057 cartas, 14.023 con español, en 7 s) y ejecutado en la nube el 2 de diciembre de 2026 con la clave service_role (la clave nueva sb_secret la rechaza). Falta la tarea diaria.'],
- 'RF-46':['done','Ruta /api/carta-imagen/[id] (?size=big para la grande): la primera vez copia la imagen de YGOPRODeck al bucket card-images (como mucho 5 por segundo), después redirige a Storage con una redirección permanente. El bucket solo acepta small|big/<passcode>.jpg y nadie puede reemplazar ni borrar. Probado con un navegador sin errores.'],
+ 'RF-45':['part','Script bun run cards:sync (scripts/sync-cards.ts): una llamada a cardinfo.php?misc=yes más el catálogo en español de YAML Yugi; inserta o actualiza por passcode, deja fuera Skills, fichas, el comodín «???» y cartas no TCG, y no repite si checkDBVer.php da la misma versión. Probado en local (14.057 cartas, 14.023 con español, en 7 s) y ejecutado en la nube el 2 de diciembre de 2026. Tarea diaria lista en GitHub Actions (.github/workflows/sync-cards.yml, a las 9:17 UTC, y a mano con «Run workflow»). Falta guardar en GitHub los secretos SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY (la clave service_role; la nueva sb_secret no la acepta).'],
+ 'RF-46':['done','Ruta /api/carta-imagen/[id] (?size=big para la grande): la primera vez copia la imagen de YGOPRODeck al bucket card-images (como mucho 5 por segundo), la convierte a WebP y después redirige a Storage con una redirección permanente. El bucket solo acepta small|big/<passcode>.webp (y .jpg de antes) y nadie puede reemplazar ni borrar. Probado con un navegador sin errores.'],
  'RF-47':['done','Función search_cards en Postgres con pg_trgm: busca en el nombre en español y en inglés, sin acentos ni mayúsculas, ordena por exacto, empieza por, contiene y parecido (tolera erratas). Cuadrícula de imágenes de 30 en 30 con scroll infinito y botón Ver más. Probado: «dark magi» y «mago oscuro» dan Mago Oscuro primero; responde en 60–150 ms.'],
  'RF-48':['done','Buscador y tipo de carta fijos bajo la barra superior; el resto en un panel (dialog nativo): clase, Main/Extra, atributo, tipo, subtipo de mágica/trampa, nivel o rango, Link, ATK, DEF, arquetipo (selector con autocompletado: se filtra al escribir y se aplica al elegir) y banlist TCG. Orden por relevancia, nombre, ATK, DEF, nivel o más nuevas. Los filtros viven en la URL, así se puede volver atrás o compartir la búsqueda.'],
- 'RF-49':['part','Imagen grande, nombre y texto en español con el original en inglés, atributo y tipo, estadísticas, escala, flechas Link, Extra Deck, banlist, enlace al arquetipo y a YGOPRODeck. Los passcodes de ilustraciones alternativas redirigen a la ficha. Falta el botón para añadirla al deck (llega con RF-52).'],
- 'RF-50':['part','La tabla card_sync guarda versión, fecha, número de cartas y cuántas tienen español. Falta mostrarlo en Configuración y el botón (una sincronización completa no cabe en una función de Vercel; habría que lanzarla con un cron de GitHub Actions).'],
- 'RF-51':['todo'],'RF-52':['todo'],'RF-53':['todo'],'RF-54':['todo'],'RF-55':['todo'],'RF-56':['todo'],'RF-57':['todo']};
+ 'RF-49':['done','Imagen grande, nombre y texto en español con el original en inglés, atributo y tipo, estadísticas, escala, flechas Link, Extra Deck, banlist, enlace al arquetipo y a YGOPRODeck. Los passcodes de ilustraciones alternativas redirigen a la ficha. Botón «Añadir a «deck»» (con selector si tienes varios) que la pone en el Main o el Extra; sin decks, invita a crear uno. Probado: la cuarta copia se rechaza con un mensaje claro.'],
+ 'RF-50':['done','Sección «Catálogo de cartas» en Configuración del admin: número de cartas, cuántas tienen español, versión y fecha de la última sincronización. El botón abre la tarea de GitHub Actions para lanzarla a mano (una sincronización completa no cabe en una función de Vercel). Funciona cuando estén los secretos de RF-45.'],
+ 'RF-51':['done','Pantalla Mis decks (pestaña Decks de la barra inferior) con hasta 3 decks, cada uno con portada, tamaños y legalidad; botón Nuevo deck que desaparece al llegar a 3. Crear, renombrar, describir y borrar (con confirmación). Postgres rechaza el cuarto con un trigger. Probado en el navegador.'],
+ 'RF-52':['done','Editor en /decks/[id]: pestañas Main, Extra y Side con su recuento, botones de ±1 copia de 44 px, «Pasar 1 al Side» y vuelta, y un panel «Añadir cartas» con el buscador dentro. Las cartas de Extra van solas al Extra. Cada cambio se guarda al momento con funciones de Postgres (set_deck_card, move_deck_card); la pantalla se adelanta y lo deshace si el servidor lo rechaza.'],
+ 'RF-53':['done','deck_legality() en Postgres: tamaños de cada zona, 3 copias entre las tres zonas y banlist TCG (prohibida, limitada, semilimitada). El deck muestra «Legal» o la lista de motivos, y se recalcula en cada cambio. Probado en SQL y en el navegador.'],
+ 'RF-54':['done','Cada zona se agrupa en monstruos, mágicas y trampas, ordenados por nombre, con el recuento de cada grupo; las pestañas de zona muestran el total.'],
+ 'RF-55':['done','Sección Decks en el perfil de cada jugador con sus decks; los demás los abren en solo lectura (sin botones de edición, comprobado con otro usuario). El texto libre «Deck favorito» se mantiene porque lo usan las inscripciones a torneos.'],
+ 'RF-56':['done','Copiar o descargar el deck en .ydk, e importar pegando un .ydk (sustituye el contenido). Las ilustraciones alternativas se cuentan como su carta y los passcodes que no están en el catálogo se omiten y se avisa. Probado en el navegador.'],
+ 'RF-57':['part','Cualquier carta del deck se puede elegir como portada; se ve en Mis decks y en el perfil. Falta mostrarla en la lista de jugadores.']};
 const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 
 // [id, texto, detalles, opcional]
@@ -220,11 +226,11 @@ const M=[
   ['RF-49','Ficha de carta: imagen grande, texto, estadísticas, arquetipo, estado en la banlist, enlace a YGOPRODeck y botón para añadirla a tu deck en la zona que corresponda.'],
   ['RF-50','Estado de la sincronización en Configuración del admin: versión de la base de datos, fecha, número de cartas y botón «Sincronizar ahora».']]],
  ['Deck del jugador',[
-  ['RF-51','Cada jugador tiene un deck: nombre y descripción; se crea vacío la primera vez que entra en Mi deck.',['La base de datos impide un segundo deck por usuario.']],
+  ['RF-51','Cada jugador puede tener hasta 3 decks, con nombre y descripción; se crean vacíos desde Mis decks.',['La base de datos impide un cuarto deck por usuario.']],
   ['RF-52','Editor del deck: añadir y quitar copias con botones grandes, mover cartas entre Main y Side, y buscar sin salir del editor.',['Las cartas de Extra van solas al Extra Deck.','Se guarda en el servidor en cada cambio.']],
   ['RF-53','Validación en el servidor: tamaño de cada zona, máximo de 3 copias y límites de la banlist TCG. El deck muestra «Legal» o la lista de motivos (por ejemplo, «Main: 38 de 40 mínimo»).',['La legalidad se recalcula al leer el deck, así un cambio de banlist se refleja tras la siguiente sincronización.']],
   ['RF-54','Vista del deck agrupada en monstruos, mágicas y trampas por zona, con el recuento de cada grupo y de cada zona.'],
-  ['RF-55','El deck se ve en el perfil de cada jugador, solo de lectura para los demás. Sustituye al texto libre de «Deck favorito», que pasa a mostrar el nombre del deck.'],
+  ['RF-55','Los decks se ven en el perfil de cada jugador, solo de lectura para los demás. El texto libre «Deck favorito» se mantiene para las inscripciones.'],
   ['RF-56','Exportar el deck en formato .ydk (botón Copiar) e importarlo pegando un .ydk.',[],1],
   ['RF-57','Carta destacada del deck como portada en el perfil y en la lista de jugadores.',[],1]]]];
 
@@ -249,26 +255,26 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-45 para seguir a los del MVP. El catálogo, las imágenes, el buscador y la ficha están probados contra Supabase local con un navegador, en modo claro y oscuro a 390 px. El deck aún no se ha empezado. Los marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
-document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[1,'deck por jugador'],['40–60','cartas en el Main'],['20/s','límite de la API'],['TCG','banlist de referencia']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-45 para seguir a los del MVP. Todo está probado contra Supabase local con un navegador, en modo claro y oscuro a 390 px: catálogo, imágenes, buscador, ficha y decks (crear, añadir, mover, portada, importar, borrar y verlo con otro usuario). La sincronización diaria espera a los secretos de GitHub. Los marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[3,'decks por jugador'],['40–60','cartas en el Main'],['20/s','límite de la API'],['TCG','banlist de referencia']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const R=[
  ['RNF-09','La API de YGOPRODeck solo se llama desde el servidor, con un máximo de 5 peticiones por segundo, nunca desde el navegador.','done'],
  ['RNF-10','Ninguna imagen se carga desde images.ygoprodeck.com: todas salen de Supabase Storage.','done'],
  ['RNF-11','El buscador responde en menos de 300 ms con el catálogo completo y muestra los primeros resultados mientras se escribe.','done'],
- ['RNF-12','Las reglas del deck (una por usuario, tamaños, copias, banlist) se validan en Postgres, no solo en la interfaz. Solo el dueño puede editar su deck.','todo'],
- ['RNF-13','Imágenes en WebP y bajo demanda, para no salir del plan gratuito de Storage.','part'],
- ['RNF-14','Las pantallas nuevas siguen el sistema de diseño (Impeccable) y pasan la auditoría de accesibilidad en modo claro y oscuro a 390 px.','part']];
+ ['RNF-12','Las reglas del deck (hasta 3 por usuario, tamaños, copias, banlist) se validan en Postgres, no solo en la interfaz. Solo el dueño puede editar su deck.','done'],
+ ['RNF-13','Imágenes en WebP y bajo demanda, para no salir del plan gratuito de Storage (un 30 % menos en las pequeñas y un 45 % en las grandes).','done'],
+ ['RNF-14','Las pantallas nuevas siguen el sistema de diseño (Impeccable) y pasan la auditoría de accesibilidad en modo claro y oscuro a 390 px.','done']];
 document.getElementById('rnf').innerHTML=R.map(([a,b,s])=>`<tr><td><b>${a}</b></td><td>${b}</td><td><span class="state ${s}">${LABEL[s]}</span></td></tr>`).join('');
 
 const D=[
  ['cards','Una fila por carta: passcode (id), nombre y nombre en español, search_text (los dos nombres normalizados), kind, frame_type, type_line, is_extra, texto y texto en español, atk, def, level (o rango), race, attribute, archetype, scale, link_rating, link_markers, ban_tcg, tcg_date, ids de sus ilustraciones y enlace a YGOPRODeck. Índice trigram sobre search_text.','Solo la sincronización'],
  ['card_sync','Fila única con la versión de la base de datos de YGOPRODeck, la fecha de la última sincronización, el número de cartas y cuántas tienen español.','Solo la sincronización'],
  ['search_cards()','Búsqueda con filtros, orden y paginación; devuelve el total y la página.','Lectura'],
- ['card-images (bucket)','Las imágenes copiadas, en small/<passcode>.jpg y big/<passcode>.jpg. No hace falta tabla: la ruta comprueba si el archivo existe.','Cualquier usuario con sesión, solo rutas válidas y sin reemplazar'],
- ['decks','id, owner_id (único), nombre, descripción, carta de portada y fecha de cambio. Lectura para cualquier usuario con sesión.','El dueño'],
+ ['card-images (bucket)','Las imágenes copiadas, en small/<passcode>.webp y big/<passcode>.webp. No hace falta tabla: la ruta comprueba si el archivo existe.','Cualquier usuario con sesión, solo rutas válidas y sin reemplazar'],
+ ['decks','id, owner_id (hasta 3 por usuario, con un trigger), nombre, descripción, carta de portada y fecha de cambio. Lectura para cualquier usuario con sesión.','El dueño'],
  ['deck_cards','deck_id, card_id, zona (main, extra o side) y cantidad de 1 a 3.','El dueño, mediante RPC'],
- ['set_deck_card()','RPC que pone la cantidad de una carta en una zona y rechaza más de 3 copias o una carta de Extra en el Main.','Server Action'],
+ ['set_deck_card()','RPC que pone la cantidad de una carta en una zona y rechaza más de 3 copias o una carta de Extra en el Main. También move_deck_card() e import_deck() para el .ydk.','Server Action'],
  ['deck_legality()','RPC que devuelve si el deck es legal y la lista de motivos si no lo es.','Lectura']];
 document.getElementById('model').innerHTML=D.map(([a,b,c])=>`<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join('');
 

@@ -20,6 +20,12 @@
   --ok: #11743f;
   --danger: #b3261e;
   --danger-solid: #b3261e;
+  /* Colores del logo (public/brand): violeta y tinta fijos; el borde de las cartas es
+     tinta sobre claro y oro sobre oscuro, como en las versiones del diseño. */
+  --logo-violet: #6d4aff;
+  --logo-night: #1b1740;
+  --logo-gold: #f5b83d;
+  --logo-edge: #1b1740;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +40,7 @@
     --gold: #e8b923;
     --ok: #5fd38d;
     --danger: #ff8a80;
+    --logo-edge: #f5b83d;
   }
 }
 
@@ -52,6 +59,11 @@
   --color-danger-solid: var(--danger-solid);
   --font-sans: var(--font-inter);
   --font-display: var(--font-grotesk);
+  --font-logo: var(--font-chakra);
+  --color-logo-violet: var(--logo-violet);
+  --color-logo-night: var(--logo-night);
+  --color-logo-gold: var(--logo-gold);
+  --color-logo-edge: var(--logo-edge);
 }
 
 body {

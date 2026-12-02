@@ -1,0 +1,35 @@
+# Sincronización diaria del catálogo de cartas (RF-45). Llama a checkDBVer.php y solo
+# descarga de nuevo si YGOPRODeck tiene una versión nueva. También se puede lanzar a mano
+# desde Actions → «Sincronizar cartas» → Run workflow (es el botón de Configuración, RF-50).
+name: Sincronizar cartas
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todos los días a las 09:17 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Descargar aunque la versión no haya cambiado"
+        type: boolean
+        default: false
+
+concurrency:
+  group: sync-cards
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Sincronizar
+        run: bun scripts/sync-cards.ts ${{ inputs.force && '--force' || '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

@@ -5,13 +5,14 @@ import { notFound, redirect } from "next/navigation";
 import { BanBadge } from "@/components/BanBadge";
 import { Card as Panel, linkClass } from "@/components/ui";
 import { ATTRIBUTE_LABEL, cardImage, displayName, statValue, typeLine, type Card } from "@/lib/cards";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionProfile } from "@/lib/supabase/server";
+import { AddToDeck } from "./AddToDeck";
 
 /** Ficha de carta (RF-49): imagen, texto en español, estadísticas y banlist TCG. */
 export default async function CartaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^\d{1,10}$/.test(id)) notFound();
-  const supabase = await createClient();
+  const { supabase, user } = await getSessionProfile();
   const { data } = await supabase.from("cards").select("*").eq("id", Number(id)).maybeSingle();
   if (!data) {
     // Passcode de una ilustración alternativa: lleva a la ficha principal.
@@ -20,6 +21,7 @@ export default async function CartaPage({ params }: { params: Promise<{ id: stri
     notFound();
   }
   const card = data as Card;
+  const { data: myDecks } = await supabase.from("decks").select("id, name").eq("owner_id", user?.id ?? "").order("updated_at", { ascending: false });
 
   const isXyz = card.frame_type.startsWith("xyz");
   const stats: [string, string][] = [];
@@ -92,6 +94,8 @@ export default async function CartaPage({ params }: { params: Promise<{ id: stri
             </details>
           )}
         </Panel>
+
+        <AddToDeck cardId={card.id} isExtra={card.is_extra} decks={myDecks ?? []} />
 
         <div className="flex flex-wrap gap-x-5">
           {card.archetype && (

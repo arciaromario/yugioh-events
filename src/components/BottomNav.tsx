@@ -1,6 +1,6 @@
 "use client";
 
-import { Swords, TrendingUp, Trophy, Search, type LucideIcon } from "lucide-react";
+import { Layers, Swords, TrendingUp, Trophy, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +9,7 @@ const TABS: { href: string; label: string; icon: LucideIcon; also?: string[]; no
   { href: "/torneos", label: "Torneos", icon: Trophy, also: ["/admin/nuevo"] },
   { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores", "/admin/temporadas"] },
   { href: "/cartas", label: "Cartas", icon: Search },
+  { href: "/decks", label: "Decks", icon: Layers },
   { href: "/mi-partida", label: "Mi partida", icon: Swords },
 ];
 
@@ -20,7 +21,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg/95 backdrop-blur"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map(({ href, label, icon: Icon, also, not }) => {
           const active =
             [href, ...(also ?? [])].some((h) => pathname.startsWith(h)) && !(not ?? []).some((h) => pathname.startsWith(h));

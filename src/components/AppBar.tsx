@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Bell } from "lucide-react";
+import { LogoMark } from "./Logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -23,6 +24,10 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/jugadores\/[^/]+$/, title: "Jugador", parent: () => "/jugadores" },
   { match: /^\/cartas$/, title: "Cartas" },
   { match: /^\/cartas\/[^/]+$/, title: "Carta", parent: () => "/cartas" },
+  { match: /^\/decks$/, title: "Mis decks" },
+  { match: /^\/decks\/nuevo$/, title: "Nuevo deck", parent: () => "/decks" },
+  { match: /^\/decks\/[^/]+\/editar$/, title: "Editar deck", parent: (p) => p.replace(/\/editar$/, "") },
+  { match: /^\/decks\/[^/]+$/, title: "Deck", parent: () => "/decks" },
   { match: /^\/mi-partida$/, title: "Mi partida" },
   { match: /^\/perfil\/editar$/, title: "Editar perfil", parent: () => "/perfil" },
   { match: /^\/perfil$/, title: "Mi perfil" },
@@ -70,8 +75,7 @@ export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatar
           </button>
         ) : (
           <Link href="/torneos" aria-label="YGO Events, inicio" className="flex size-11 shrink-0 items-center justify-center rounded-lg">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-md" />
+            <LogoMark size={32} />
           </Link>
         )}
 
