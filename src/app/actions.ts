@@ -308,15 +308,16 @@ function normalizeQuery(q: string): string {
 
 async function fetchFromYGOProDeck(query: string, limit: number): Promise<{ cards: CardSearchResult[]; error?: string }> {
   try {
-    const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(query)}&num=${limit}&offset=0`;
+    const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(query)}&num=${limit}`;
     const res = await fetch(url, {
       headers: {
-        "User-Agent": "YGO-Events/1.0 (https://yugioh-events.vercel.app)",
+        "User-Agent": "YGO-Events/1.0",
+        "Accept": "application/json",
       },
-      // Sin next.revalidate: Server Actions no admiten caché de fetch de Next.js
     });
     if (!res.ok) {
-      return { cards: [], error: `YGOPRODeck respondió ${res.status}` };
+      const body = await res.text().catch(() => "");
+      return { cards: [], error: `YGOPRODeck respondió ${res.status}${body ? `: ${body.slice(0, 200)}` : ""}` };
     }
     const data = (await res.json()) as YGOProDeckResponse;
     const cards = data.data ?? [];
