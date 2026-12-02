@@ -1,0 +1,148 @@
+<title>Infraestructura y Google Auth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Mismo lenguaje visual que requisitos.html: cartas-ficha, azul reverso de carta y oro de acento. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f16);--ink:light-dark(#14121a,#eceaf4);--mute:light-dark(#5a5868,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--blue:light-dark(#1d3fbf,#7d97ff);--blueBg:light-dark(#1d3fbf,#1a2766);--gold:light-dark(#8a6800,#e8b923);--goldBg:light-dark(#fff6d6,#2b2410);--card:light-dark(#f5f6fb,#161827);--green:light-dark(#11743f,#5fd38d);--greenBg:light-dark(#e3f6ea,#10291b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-family:"Space Grotesk",sans-serif;font-size:19px;margin:0 0 8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--blueBg);color:#fff}
+.hero p{max-width:68ch;color:#dfe5ff;font-size:17px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid #e8b923;padding-top:8px}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px;color:#c9d2ff}
+.lead{color:var(--mute);max-width:74ch;margin:0 0 10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:28px}
+.fine{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fine li{margin:7px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:600 13px "Space Grotesk",monospace;color:var(--blue)}
+.mod{border-top:1px solid var(--line);padding-top:6px;margin-top:20px}
+.mod h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod h3 small{font:600 13px Inter,sans-serif;color:var(--mute)}
+.rf{display:grid;grid-template-columns:5em minmax(0,1fr) 6.6em;grid-template-areas:"id text state";gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rf>code{grid-area:id;font:600 13px/1.9 "Space Grotesk",monospace;color:var(--blue);white-space:nowrap}
+.rf>div{grid-area:text;font-size:15.5px}
+.rf .state{grid-area:state}
+.rf ul{margin:4px 0 0;padding-left:18px}
+.rf .why{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.state{justify-self:end;align-self:start;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap;margin-top:3px}
+.state.done{background:var(--greenBg);color:var(--green)}
+.state.part{background:var(--goldBg);color:var(--gold)}
+.state.todo{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.opt{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.rf{grid-template-columns:auto 1fr;grid-template-areas:"id state" "text text";gap:2px 10px}.rf .state{justify-self:start}}
+</style>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>Infraestructura y acceso con Google</h1>
+    <p>Estado del despliegue en Vercel y Supabase Cloud, tareas pendientes de infraestructura y el plan para añadir «Continuar con Google» usando el proyecto que ya existe en Google Cloud Console.</p>
+    <div class="stats">
+      <div class="stat"><b>5/5</b><span>migraciones aplicadas</span></div>
+      <div class="stat"><b>3</b><span>variables en Vercel</span></div>
+      <div class="stat"><b>1</b><span>deploy en producción</span></div>
+      <div class="stat"><b>6</b><span>tareas pendientes</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Estado del despliegue</h2>
+    <p class="lead">Lo que ya está funcionando y verificado contra el proyecto cloud.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Pieza</th><th>Estado</th><th>Comprobación</th></tr></thead>
+      <tbody>
+        <tr><td><b>Supabase Cloud</b></td><td><span class="state done">Hecho</span></td><td>Proyecto <code>reserva-pro</code> (<code>kplidrkknxcfpenhtisi</code>). Se limpiaron los datos de la app anterior y se aplicaron las 5 migraciones + <code>seed.sql</code>.</td></tr>
+        <tr><td><b>Datos de prueba</b></td><td><span class="state done">Hecho</span></td><td>8 usuarios y perfiles, 3 torneos, 23 inscripciones, 30 partidas y 60 filas de Elo. Los usuarios del seed siguen activos; ver INF-04.</td></tr>
+        <tr><td><b>Seguridad y API</b></td><td><span class="state done">Hecho</span></td><td>RLS activo, bucket <code>avatars</code>, Realtime con <code>matches</code>, <code>registrations</code> y <code>tournaments</code>. Login y RPC <code>is_admin()</code> responden 200.</td></tr>
+        <tr><td><b>Vercel</b></td><td><span class="state done">Hecho</span></td><td>Variables <code>NEXT_PUBLIC_*</code> en Production y Preview; las dos variables mal nombradas se borraron.</td></tr>
+        <tr><td><b>Deploy</b></td><td><span class="state done">Hecho</span></td><td><code>https://yugioh-events.vercel.app</code> → redirige a <code>/login</code> y ya no muestra el aviso de configuración.</td></tr>
+        <tr><td><b>Iconos PWA</b></td><td><span class="state done">Hecho</span></td><td><code>public/icons/</code> contiene 192, 512, apple-touch y SVG.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Pendiente de infraestructura</h2>
+    <p class="lead">Ordenado por prioridad. Los elementos marcados como opcional pueden esperar.</p>
+    <div class="mod">
+      <h3>Bloqueante para el registro <small>INF-01 a INF-02</small></h3>
+      <div class="rf"><code>INF-01</code><div>Redirect URLs de Auth: Site URL <code>https://yugioh-events.vercel.app</code> y callback <code>/auth/callback</code>, más el patrón de previews. Sin esto fallan la confirmación de email y la recuperación.<span class="why">Dashboard → Authentication → URL Configuration.</span></div><span class="state todo">Pendiente</span></div>
+      <div class="rf"><code>INF-02</code><div>Correo: el cloud tiene la confirmación activada, las plantillas en inglés y el SMTP por defecto con límite. Decidir entre SMTP propio con plantillas en español o desactivar la confirmación al ser una app entre amigos.<span class="why">Las plantillas en español ya están en <code>supabase/config.jsonc</code>, pero no se subió esa config al cloud.</span></div><span class="state todo">Pendiente</span></div>
+    </div>
+    <div class="mod">
+      <h3>Seguridad y datos <small>INF-03 a INF-04</small></h3>
+      <div class="rf"><code>INF-03</code><div>Avisos del advisor: unas 30 funciones <code>SECURITY DEFINER</code> ejecutables por <code>anon</code>, dos sin <code>set search_path</code> (<code>protect_profile_fields</code>, <code>guard_tournament_status</code>) y <code>auth.uid()</code> sin <code>(select …)</code> en la policy de perfil.<span class="why">Código listo en la migración <code>20261206000001_harden_security.sql</code>: revoca EXECUTE a <code>public, anon</code>, concede a <code>authenticated</code> solo la lista explícita de RPC, fija <code>search_path</code> en los triggers y usa <code>(select auth.uid())</code> en la policy. <b>Pendiente de aplicar al cloud</b> y de activar la protección contra contraseñas filtradas en el dashboard.</span></div><span class="state part">Parcial</span></div>
+      <div class="rf"><code>INF-04</code><div>Los 8 usuarios del seed siguen activos en producción con la contraseña conocida del seed. Borrarlos o rotar sus credenciales.<span class="why">Se conservan mientras se desarrolla el top cut; retirarlos o cambiar la contraseña antes de invitar a nadie.</span></div><span class="state todo">Pendiente</span></div>
+    </div>
+    <div class="mod">
+      <h3>Mejoras posteriores <small>INF-05 a INF-06</small></h3>
+      <div class="rf"><code>INF-05</code><div>Consolidar políticas permisivas múltiples en <code>matches</code>, <code>registrations</code>, <code>rounds</code>, <code>seasons</code> y <code>tournaments</code>: es solo rendimiento, no bloquea.<span class="tag opt">opcional</span></div><span class="state todo">Pendiente</span></div>
+      <div class="rf"><code>INF-06</code><div>Dominio propio y monitorización/backups. El alias de Vercel funciona, pero Google recomienda un dominio propio para la pantalla de consentimiento.<span class="tag opt">opcional</span></div><span class="state todo">Pendiente</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Google Auth · checklist</h2>
+    <p class="lead">El proyecto de Google Cloud ya existe. Estos son los pasos hasta tener el botón funcionando.</p>
+    <div class="two">
+      <div class="fine">
+        <h3>1. Google Cloud Console</h3>
+        <ol>
+          <li><b>Audience:</b> definir quién puede entrar (usuarios de prueba o publicar la app).</li>
+          <li><b>Data Access (Scopes):</b> añadir <code>openid</code>; <code>userinfo.email</code> y <code>userinfo.profile</code> ya vienen por defecto.</li>
+          <li><b>Branding:</b> nombre y logo; la verificación de marca tarda unos días.</li>
+          <li><b>Clients → Create OAuth client ID</b> → <i>Web application</i>.
+            <ul>
+              <li>Authorized JavaScript origins: <code>https://yugioh-events.vercel.app</code> y <code>http://localhost:3000</code>.</li>
+              <li>Authorized redirect URIs: <code>https://kplidrkknxcfpenhtisi.supabase.co/auth/v1/callback</code> (y <code>http://127.0.0.1:54321/auth/v1/callback</code> para desarrollo local).</li>
+            </ul>
+          </li>
+          <li>Guardar Client ID y Client Secret.</li>
+        </ol>
+      </div>
+      <div class="fine">
+        <h3>2. Supabase</h3>
+        <ol>
+          <li>Authentication → Providers → Google → activar y pegar Client ID y Client Secret.</li>
+          <li>Comprobar que la callback que muestra Supabase coincide con la del paso anterior.</li>
+          <li>Añadir los Redirect URLs de <code>INF-01</code>: el flujo OAuth vuelve por <code>/auth/callback</code>, igual que los correos.</li>
+          <li>El Client Secret se pone en el dashboard; no se guarda en el repositorio ni en Vercel.</li>
+        </ol>
+        <p class="note">Si se usa el flujo OAuth estándar, no hace falta <code>NEXT_PUBLIC_GOOGLE_CLIENT_ID</code>; solo sería necesario para One Tap / Google Identity Services.</p>
+      </div>
+    </div>
+    <div class="fine" style="margin-top:28px">
+      <h3>3. Código (cuando se implemente)</h3>
+      <ul>
+        <li>Server Action <code>signInWithGoogle</code> con <code>signInWithOAuth({ provider: 'google', options: { redirectTo: '&lt;origin&gt;/auth/callback?next=/torneos' } })</code>, usando el cliente SSR para que la cookie PKCE llegue al navegador.</li>
+        <li>El callback actual ya hace <code>exchangeCodeForSession</code>, así que no hay que cambiarlo.</li>
+        <li>Botón «Continuar con Google» en <code>AuthForm.tsx</code> con icono de lucide; al ser un cambio de interfaz, pasa por la skill Impeccable (context, playbook, <code>craft-floor</code> y revisión claro/oscuro a 390 px).</li>
+        <li>El trigger <code>handle_new_user</code> ya deriva el alias del email y resuelve colisiones, así que un usuario de Google obtiene perfil sin cambios. Opcional: guardar <code>display_name</code> y <code>avatar_url</code> del metadata de Google.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Documento complementario de <code>docs/requisitos.html</code>. Estado a 1 de diciembre de 2026: despliegue funcionando y endurecimiento de permisos preparado en un PR; queda la configuración de Auth y retirar los usuarios seed antes de abrir el registro.</div></footer>
