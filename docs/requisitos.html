@@ -243,7 +243,7 @@ document.getElementById('flow').innerHTML=flow.map(([t,i,c,d,w,x],k)=>`<div clas
 
 // Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
 const S={
- 'RF-01':['done','Registro con email, contraseña y alias, y botón «Continuar con Google» que inicia el flujo OAuth desde una Server Action y vuelve por /auth/callback. Los enlaces de los correos (confirmar cuenta) vuelven por la misma ruta y llegan en español. Quien entra con Google usa su foto de Google (a 512 px) como avatar mientras no suba una propia; también quien ya tenía cuenta con email y la vincula después. Nunca sustituye una foto propia. Probado en Supabase local; falta aplicar la migración en la nube.'],
+ 'RF-01':['done','Registro con email, contraseña y alias, y botón «Continuar con Google» que inicia el flujo OAuth desde una Server Action y vuelve por /auth/callback. Los enlaces de los correos (confirmar cuenta) vuelven por la misma ruta y llegan en español. Quien entra con Google usa su foto de Google (a 512 px) como avatar mientras no suba una propia; también quien ya tenía cuenta con email y la vincula después. Nunca sustituye una foto propia. Probado en Supabase local y aplicado en la nube.'],
  'RF-02':['done','Sesión en cookies, refrescada por el middleware.'],
  'RF-03':['done','¿Olvidaste tu contraseña? en el login → enlace por email (en español, caduca en 1 hora) → elegir contraseña nueva. Responde igual exista o no la cuenta, y un enlace usado o caducado se rechaza con aviso.'],
  'RF-04':['done','El admin desactiva desde Usuarios, con confirmación. Una cuenta desactivada solo ve un aviso y la base de datos le rechaza reservar, reportar, confirmar y disputar. Su historial y su Elo se conservan.'],
