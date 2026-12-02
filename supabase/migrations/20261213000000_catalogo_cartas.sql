@@ -164,7 +164,7 @@ revoke execute on function public.card_facets from public, anon;
 grant execute on function public.card_facets to authenticated;
 
 -- ───────────────────────── Imágenes re-hospedadas (RF-46) ─────────────────────────
--- La guía de YGOPRODeck prohíbe enlazar sus imágenes: la ruta /cartas/imagen/<id> copia
+-- La guía de YGOPRODeck prohíbe enlazar sus imágenes: la ruta /api/carta-imagen/<id> copia
 -- cada una al bucket la primera vez que alguien la pide. Solo se aceptan rutas
 -- small/<passcode>.jpg o big/<passcode>.jpg, y no se pueden reemplazar ni borrar.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
