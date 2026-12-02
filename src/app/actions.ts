@@ -28,6 +28,21 @@ export async function signIn(_: ActionState, form: FormData): Promise<ActionStat
   redirect("/torneos");
 }
 
+/** Inicia el flujo OAuth con Google (RF-01). La cookie PKCE se guarda desde el cliente SSR. */
+export async function signInWithGoogle(_: ActionState, form: FormData): Promise<ActionState> {
+  void form; // El botón no envía campos; se mantiene la firma de useActionState.
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await origin()}/auth/callback?next=/torneos` },
+  });
+  if (error || !data.url) {
+    console.error("signInWithGoogle falló", { message: error?.message, hasUrl: Boolean(data.url) });
+    return { error: "No se pudo conectar con Google. Inténtalo de nuevo." };
+  }
+  redirect(data.url);
+}
+
 export async function signUp(_: ActionState, form: FormData): Promise<ActionState> {
   const supabase = await createClient();
   const alias = text(form, "alias");

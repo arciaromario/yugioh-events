@@ -127,7 +127,7 @@ footer{font-size:14px;color:var(--mute)}
         <ol>
           <li><b>Preparado:</b> <code>supabase/config.jsonc</code> ya declara el proveedor <code>google</code> con <code>client_id</code> y <code>secret</code> desde variables de entorno (<code>.env.example</code> / <code>supabase/.env</code>). Falta el Client ID y Client Secret reales.</li>
           <li><b>Preparado:</b> los Redirect URLs de <code>INF-01</code> ya están en el cloud; el flujo OAuth vuelve por <code>/auth/callback</code>, igual que los correos.</li>
-          <li><b>Pendiente:</b> Authentication → Providers → Google → activar y pegar Client ID y Client Secret en el dashboard del cloud.</li>
+          <li><b>Hecho:</b> Authentication → Providers → Google → activado con Client ID y Client Secret en el dashboard del cloud. Comprobado: /auth/v1/authorize?provider=google devuelve 302 hacia accounts.google.com.</li>
           <li>Comprobar que la callback que muestra Supabase (<code>https://kplidrkknxcfpenhtisi.supabase.co/auth/v1/callback</code>) coincide con la del paso 1 de Google Cloud.</li>
           <li>El Client Secret se pone en el dashboard; no se guarda en el repositorio ni en Vercel.</li>
         </ol>
@@ -135,7 +135,7 @@ footer{font-size:14px;color:var(--mute)}
       </div>
     </div>
     <div class="fine" style="margin-top:28px">
-      <h3>3. Código (cuando se implemente)</h3>
+      <h3>3. Código (implementado)</h3>
       <ul>
         <li>Server Action <code>signInWithGoogle</code> con <code>signInWithOAuth({ provider: 'google', options: { redirectTo: '&lt;origin&gt;/auth/callback?next=/torneos' } })</code>, usando el cliente SSR para que la cookie PKCE llegue al navegador.</li>
         <li>El callback actual ya hace <code>exchangeCodeForSession</code>, así que no hay que cambiarlo.</li>
@@ -146,4 +146,4 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Documento complementario de <code>docs/requisitos.html</code>. Estado a 2 de diciembre de 2026: despliegue funcionando con top cut, historial, temporadas y avisos; las 11 migraciones y los Redirect URLs de Auth están aplicados al cloud, y la config local del proveedor Google está preparada. Quedan las credenciales de Google, la protección contra contraseñas filtradas y retirar los usuarios seed antes de abrir el registro.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Documento complementario de <code>docs/requisitos.html</code>. Estado a 2 de diciembre de 2026: despliegue funcionando con top cut, historial, temporadas y avisos; las 11 migraciones y los Redirect URLs de Auth están aplicados al cloud, el proveedor Google está configurado y el botón de acceso implementado. Quedan la protección contra contraseñas filtradas y retirar los usuarios seed antes de abrir el registro.</div></footer>
