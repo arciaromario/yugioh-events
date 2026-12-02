@@ -5,10 +5,16 @@ import { useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Notice } from "@/components/ui";
 
 const MB = 1024 * 1024;
-const FORMAT: Record<string, string> = { "image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP", "image/gif": "GIF" };
+const FORMAT: Record<string, string> = { "image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP", "image/gif": "GIF", "image/heic": "HEIC", "image/heif": "HEIF" };
+const EXTENSIONS: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", heic: "image/heic", heif: "image/heif" };
+
+/** Algunos Android entregan la foto sin tipo: se deduce de la extensión. */
+function typeOf(file: File) {
+  return file.type || EXTENSIONS[file.name.split(".").pop()?.toLowerCase() ?? ""] || "";
+}
 
 function formats(types: string[]) {
-  const names = types.map((t) => FORMAT[t] ?? t.split("/")[1].toUpperCase());
+  const names = [...new Set(types.map((t) => FORMAT[t] ?? t.split("/")[1].toUpperCase()))].filter((n) => n !== "HEIF");
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} o ${names.at(-1)}` : names[0];
 }
 
@@ -59,7 +65,7 @@ export function ImageDropzone({
   async function handle(file: File | undefined) {
     if (!file || inactive) return;
     setError(null);
-    if (!accept.includes(file.type)) {
+    if (!accept.includes(typeOf(file))) {
       setError(`Formato no admitido. Usa ${formats(accept)}.`);
       return;
     }
