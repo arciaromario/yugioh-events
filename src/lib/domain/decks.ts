@@ -26,7 +26,7 @@ export function parseYdk(text: string): YdkDeck {
 }
 
 /** Escribe un .ydk a partir de las cartas del deck. */
-export function toYdk(entries: { card_id: number; zone: Zone; quantity: number }[], title = "YGO Events"): string {
+export function toYdk(entries: { card_id: number; zone: Zone; quantity: number }[], title = "Yugioh Events"): string {
   const lines = [`#created by ${title}`];
   for (const zone of ZONES) {
     lines.push(zone === "side" ? "!side" : `#${zone}`);

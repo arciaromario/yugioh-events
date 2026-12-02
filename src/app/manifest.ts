@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Yu-Gi-Oh Events",
-    short_name: "YGO Events",
+    name: "Yugioh Events",
+    short_name: "Yugioh Events",
     description: "Torneos, ranking Elo e historial entre amigos",
     start_url: "/torneos",
     display: "standalone",

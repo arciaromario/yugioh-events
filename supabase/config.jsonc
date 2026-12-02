@@ -286,11 +286,11 @@
       // Authentication → Email Templates).
       "template": {
         "recovery": {
-          "subject": "Restablece tu contraseña de YGO Events",
+          "subject": "Restablece tu contraseña de Yugioh Events",
           "content_path": "./supabase/templates/recovery.html"
         },
         "confirmation": {
-          "subject": "Confirma tu cuenta de YGO Events",
+          "subject": "Confirma tu cuenta de Yugioh Events",
           "content_path": "./supabase/templates/confirmation.html"
         }
       },

@@ -1,4 +1,4 @@
-# Yu-Gi-Oh Events
+# Yugioh Events
 
 Web mobile first (PWA) para organizar torneos de Yu-Gi-Oh! entre amigos: reserva de puestos, rondas suizas con top cut, resultados que confirman los propios jugadores, ranking Elo e historial.
 

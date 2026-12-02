@@ -18,7 +18,7 @@ describe("decks", () => {
       { card_id: 5043010, zone: "extra", quantity: 1 },
       { card_id: 55144522, zone: "side", quantity: 2 },
     ]);
-    expect(ydk.startsWith("#created by YGO Events\n#main\n46986420\n46986420\n46986420\n#extra\n5043010\n!side\n")).toBe(true);
+    expect(ydk.startsWith("#created by Yugioh Events\n#main\n46986420\n46986420\n46986420\n#extra\n5043010\n!side\n")).toBe(true);
     expect(parseYdk(ydk)).toEqual({ main: [46986420, 46986420, 46986420], extra: [5043010], side: [55144522, 55144522] });
   });
 

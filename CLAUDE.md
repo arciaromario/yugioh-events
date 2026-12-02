@@ -1,4 +1,4 @@
-# Yu-Gi-Oh Events
+# Yugioh Events
 
 PWA mobile first para torneos de Yu-Gi-Oh! entre amigos. Next.js 15 + Supabase.
 

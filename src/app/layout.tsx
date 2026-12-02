@@ -8,9 +8,9 @@ const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], 
 const chakra = Chakra_Petch({ variable: "--font-chakra", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
-  title: "Yu-Gi-Oh Events",
+  title: "Yugioh Events",
   description: "Torneos, ranking Elo e historial entre amigos",
-  appleWebApp: { capable: true, title: "YGO Events", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Yugioh Events", statusBarStyle: "black-translucent" },
   icons: {
     icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }],
     apple: "/icons/apple-touch-icon.png",

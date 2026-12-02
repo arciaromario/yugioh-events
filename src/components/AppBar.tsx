@@ -74,14 +74,14 @@ export function AppBar({ alias, avatarUrl, unread = 0 }: { alias: string; avatar
             <ArrowLeft aria-hidden className="size-6" />
           </button>
         ) : (
-          <Link href="/torneos" aria-label="YGO Events, inicio" className="flex size-11 shrink-0 items-center justify-center rounded-lg">
+          <Link href="/torneos" aria-label="Yugioh Events, inicio" className="flex size-11 shrink-0 items-center justify-center rounded-lg">
             <LogoMark size={32} />
           </Link>
         )}
 
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-xs font-medium text-mute">YGO Events</p>
-          <p className="truncate font-display text-lg font-bold">{route?.title ?? "YGO Events"}</p>
+          <p className="text-xs font-medium text-mute">Yugioh Events</p>
+          <p className="truncate font-display text-lg font-bold">{route?.title ?? "Yugioh Events"}</p>
         </div>
 
         <Link
