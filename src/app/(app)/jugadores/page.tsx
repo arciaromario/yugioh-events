@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { Empty, PageHeader, inputClass } from "@/components/ui";
+import { cardImage } from "@/lib/cards";
 import { createClient } from "@/lib/supabase/server";
 
 interface Row { id: string; alias: string; display_name: string | null; avatar_url: string | null; elo: number; favorite_deck: string | null }
+interface DeckRow { owner_id: string; name: string; cover: { image_ids: number[] } | null }
 
 /** Lista de jugadores con buscador por alias (RF-09). */
 export default async function JugadoresPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -19,6 +21,18 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
   if (term) query = query.ilike("alias", `%${term.replace(/[%_\\]/g, "\\$&")}%`);
   const { data } = await query.limit(100);
   const players = (data ?? []) as Row[];
+
+  // Portadas de los decks de cada jugador (RF-57), de la más reciente a la más antigua.
+  const { data: deckData } = players.length
+    ? await supabase.from("decks").select("owner_id, name, cover:cards!decks_cover_card_id_fkey(image_ids)")
+        .in("owner_id", players.map((p) => p.id)).order("updated_at", { ascending: false })
+    : { data: [] };
+  const decksBy = new Map<string, { name: string; image: number }[]>();
+  for (const d of (deckData ?? []) as unknown as DeckRow[]) {
+    const image = d.cover?.image_ids[0];
+    if (!image) continue;
+    decksBy.set(d.owner_id, [...(decksBy.get(d.owner_id) ?? []), { name: d.name, image }]);
+  }
 
   return (
     <>
@@ -44,6 +58,7 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
                     </span>
                   )}
                 </span>
+                <DeckCovers decks={decksBy.get(p.id) ?? []} />
                 <span className="font-display text-lg font-bold tabular-nums">{p.elo}</span>
               </Link>
             </li>
@@ -51,5 +66,25 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
         </ul>
       )}
     </>
+  );
+}
+
+/** Las portadas de sus decks, en abanico, como cartas en la mano. */
+function DeckCovers({ decks }: { decks: { name: string; image: number }[] }) {
+  if (decks.length === 0) return null;
+  const tilt = ["-rotate-6", "rotate-0", "rotate-6"];
+  return (
+    <span className="flex shrink-0 items-center" title={decks.map((d) => d.name).join(" · ")}>
+      <span className="sr-only">Decks: {decks.map((d) => d.name).join(", ")}.</span>
+      {decks.map((d, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={d.name + i}
+          src={cardImage(d.image)}
+          alt=""
+          className={`h-10 w-7 rounded-[3px] border border-line bg-card object-cover shadow-sm ${i > 0 ? "-ml-3" : ""} ${decks.length > 1 ? tilt[i] : ""}`}
+        />
+      ))}
+    </span>
   );
 }
