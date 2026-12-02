@@ -35,7 +35,10 @@ export async function signInWithGoogle(): Promise<ActionState> {
     provider: "google",
     options: { redirectTo: `${await origin()}/auth/callback?next=/torneos` },
   });
-  if (error || !data.url) return { error: "No se pudo conectar con Google. Inténtalo de nuevo." };
+  if (error || !data.url) {
+    console.error("signInWithGoogle falló", { message: error?.message, hasUrl: Boolean(data.url) });
+    return { error: "No se pudo conectar con Google. Inténtalo de nuevo." };
+  }
   redirect(data.url);
 }
 
