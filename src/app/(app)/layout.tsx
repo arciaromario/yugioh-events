@@ -2,6 +2,7 @@ import { LogOut, UserX } from "lucide-react";
 import { signOut } from "@/app/actions";
 import { AppBar } from "@/components/AppBar";
 import { BottomNav } from "@/components/BottomNav";
+import { LiveRefresh } from "@/components/LiveRefresh";
 import { SetupNotice } from "@/components/SetupNotice";
 import { buttonClass } from "@/components/ui";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
@@ -39,6 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       {profile && <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} unread={unread} />}
+      {profile && <LiveRefresh userId={profile.id} />}
       {/* pb deja sitio para la barra inferior más un FAB (56 px + margen) */}
       <main
         className="mx-auto max-w-xl px-4 pb-44"
