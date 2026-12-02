@@ -306,9 +306,9 @@ function normalizeQuery(q: string): string {
   return q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-async function fetchFromYGOProDeck(query: string, limit: number): Promise<{ cards: CardSearchResult[]; error?: string }> {
+async function fetchFromYGOProDeck(query: string): Promise<{ cards: CardSearchResult[]; error?: string }> {
   try {
-    const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(query)}&num=${limit}`;
+    const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(query)}`;
     const res = await fetch(url, {
       headers: {
         "User-Agent": "YGO-Events/1.0",
@@ -340,7 +340,7 @@ async function fetchFromYGOProDeck(query: string, limit: number): Promise<{ card
         pendulum_scale: c.scale ?? null,
         atk: c.atk ?? null,
         def: c.def ?? null,
-        race: c.race ?? null,
+        race: c.race?.toLowerCase() ?? null,
         archetype: c.archetype ?? null,
         description: c.desc ?? null,
         set_code: c.card_sets?.[0]?.set_code ?? null,
@@ -405,7 +405,7 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
     atk_max,
     def_min,
     def_max,
-    limit = 50,
+    limit = 20,
     offset = 0,
   } = filters;
 
@@ -446,7 +446,7 @@ export async function searchCards(filters: CardSearchFilters): Promise<{ cards: 
   let apiResults: CardSearchResult[] = [];
   let apiError: string | undefined;
   if (query) {
-    const result = await fetchFromYGOProDeck(query, limit);
+    const result = await fetchFromYGOProDeck(query);
     apiResults = result.cards;
     apiError = result.error;
     // Guardar en caché las que vengan de la API

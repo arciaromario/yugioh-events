@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, FormEvent } from "react";
+import { useState, useEffect, useCallback, FormEvent, useRef } from "react";
 import { Search, Filter, X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -64,27 +64,49 @@ export default function CartasPage() {
     def_max: undefined,
   });
   const [results, setResults] = useState<CardSearchResult[]>([]);
-  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [fromCache, setFromCache] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
   const [archetypes, setArchetypes] = useState<string[]>([]);
   const [races, setRaces] = useState<string[]>([]);
+  const [hasMore, setHasMore] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  const hasActiveFilters = Object.values(filters).some(v => v !== undefined && v !== "");
+  const hasActiveSearch = Boolean(query) || hasActiveFilters;
 
   useEffect(() => {
     getArchetypes().then(setArchetypes);
     getRaces().then(setRaces);
   }, []);
 
+  const resetPagination = useCallback(() => {
+    setResults([]);
+    setHasMore(true);
+  }, []);
+
+  // Reiniciar paginación al cambiar query o filtros
+  useEffect(() => {
+    resetPagination();
+  }, [query, filters.card_type, filters.monster_type, filters.attribute, filters.race, filters.archetype,
+    filters.level_min, filters.level_max, filters.rank_min, filters.rank_max,
+    filters.link_min, filters.link_max, filters.atk_min, filters.atk_max,
+    filters.def_min, filters.def_max, resetPagination]);
+
   const doSearch = useCallback(async (isLoadMore = false) => {
-    setLoading(true);
+    if (isLoadMore) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
+    setApiError(null);
     const searchFilters: CardSearchFilters = {
       ...filters,
       query: query || undefined,
-      limit: 50,
+      limit: 20,
       offset: isLoadMore ? results.length : 0,
     };
     try {
@@ -94,20 +116,37 @@ export default function CartasPage() {
       } else {
         setResults(data.cards);
       }
-      setTotal(data.total);
-      setFromCache(data.fromCache);
+      setHasMore(data.cards.length === 20);
       setApiError(data.apiError ?? null);
     } catch {
       setError("Error al buscar cartas. Inténtalo de nuevo.");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   }, [query, filters, results.length]);
 
+  // Búsqueda al cambiar query o filtros (con debounce)
   useEffect(() => {
     const t = setTimeout(() => doSearch(false), 300);
     return () => clearTimeout(t);
   }, [doSearch]);
+
+  // Infinite scroll cuando no hay búsqueda activa
+  useEffect(() => {
+    if (hasActiveSearch) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loadingMore && !loading) {
+          doSearch(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    const el = sentinelRef.current;
+    if (el) observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loading, hasActiveSearch, doSearch]);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -133,8 +172,6 @@ export default function CartasPage() {
       def_max: undefined,
     });
   };
-
-  const hasActiveFilters = Object.values(filters).some(v => v !== undefined && v !== "");
 
   const renderCard = (card: CardSearchResult) => (
     <Link
@@ -196,6 +233,7 @@ export default function CartasPage() {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Buscador principal */}
       <form onSubmit={handleSubmit} className="flex gap-2">
         <label htmlFor="search" className="sr-only">Buscar cartas</label>
         <div className="relative flex-1">
@@ -232,6 +270,7 @@ export default function CartasPage() {
         </button>
       </form>
 
+      {/* Modal / popover de filtros */}
       {showFilters && (
         <>
           <div
@@ -498,39 +537,46 @@ export default function CartasPage() {
         </>
       )}
 
+      {/* Resultados */}
       <div className="flex items-center justify-between text-sm text-mute">
         <span>
-          {total > 0 ? `${total} carta${total !== 1 ? "s" : ""} encontrada${total !== 1 ? "s" : ""}` : "No se encontraron cartas"}
-          {!fromCache && <span className="ml-2 text-xs text-gold">(incluye resultados de YGOPRODeck)</span>}
+          {!hasActiveSearch && results.length === 0
+            ? "Cartas"
+            : results.length > 0
+              ? `${results.length} carta${results.length !== 1 ? "s" : ""}`
+              : "No se encontraron cartas"}
+          {apiError && <span className="ml-2 text-xs text-gold">(incluye resultados de YGOPRODeck)</span>}
         </span>
         {loading && <span className="flex items-center gap-1">Buscando…</span>}
+        {loadingMore && <span className="flex items-center gap-1">Cargando…</span>}
       </div>
 
       {error && <Notice state={{ error }} />}
       {apiError && <Notice state={{ error: apiError }} />}
 
-      {results.length === 0 && !loading && !error && !apiError ? (
+      {results.length === 0 && !loading && !loadingMore && !error && !apiError ? (
         <Empty>
-          {query || hasActiveFilters
-            ? "No hay cartas que coincidan con tu búsqueda. Prueba a quitar filtros o busca otro nombre."
-            : "Escribe un nombre o abre los filtros para encontrar cartas."}
+          {!hasActiveSearch
+            ? "No hay cartas todavía. Busca por nombre o abre los filtros para explorar."
+            : "No hay cartas que coincidan con tu búsqueda. Prueba a quitar filtros o busca otro nombre."}
         </Empty>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {results.map(renderCard)}
-        </div>
-      )}
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {results.map(renderCard)}
+          </div>
 
-      {results.length > 0 && results.length < total && !loading && (
-        <div className="text-center pt-2">
-          <button
-            onClick={() => doSearch(true)}
-            disabled={loading}
-            className={buttonClass("secondary")}
-          >
-            Cargar más ({results.length}/{total})
-          </button>
-        </div>
+          {/* Sentinel para infinite scroll */}
+          {!hasActiveSearch && hasMore && !loadingMore && (
+            <div ref={sentinelRef} className="h-12 w-full" />
+          )}
+
+          {loadingMore && (
+            <div className="text-center py-4">
+              <span className="flex items-center gap-1 text-sm text-mute">Cargando…</span>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
