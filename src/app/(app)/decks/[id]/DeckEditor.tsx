@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Check, Copy, Download, ImagePlus, Minus, MoreHorizontal, Pencil, Plus, Upload } from "lucide-react";
+import { ArrowLeftRight, Check, Copy, Download, ImagePlus, Minus, MoreHorizontal, Plus, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
@@ -22,7 +22,7 @@ const KIND_TITLE = { monster: "Monstruos", spell: "Mágicas", trap: "Trampas" } 
  * Deck con sus tres zonas (RF-52, RF-54). Cada cambio se guarda en el servidor al
  * momento; la pantalla se adelanta y lo deshace si Postgres lo rechaza.
  */
-export function DeckEditor({ deck, editable }: { deck: Deck; editable: boolean }) {
+export function DeckEditor({ deck, editable, archetypes }: { deck: Deck; editable: boolean; archetypes: string[] }) {
   const [entries, setEntries] = useState(deck.entries);
   const [legality, setLegality] = useState<Legality>(deck.legality);
   const [cover, setCover] = useState(deck.cover_card_id);
@@ -71,20 +71,7 @@ export function DeckEditor({ deck, editable }: { deck: Deck; editable: boolean }
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-balance">{deck.name}</h2>
-        {!editable && (
-          <p className="text-sm text-mute">
-            Deck de <Link href={`/jugadores/${encodeURIComponent(deck.owner.alias)}`} className="font-semibold text-brand">{deck.owner.alias}</Link>
-          </p>
-        )}
-        {deck.description && <p className="max-w-prose whitespace-pre-line">{deck.description}</p>}
-        {editable && (
-          <Link href={`/decks/${deck.id}/editar`} className={`${linkClass} self-start`}>
-            <Pencil aria-hidden className="size-4" /> Editar nombre o borrar
-          </Link>
-        )}
-      </header>
+      {deck.description && <p className="-mt-1 max-w-prose whitespace-pre-line">{deck.description}</p>}
 
       <Legal legality={legality} />
 
@@ -144,7 +131,7 @@ export function DeckEditor({ deck, editable }: { deck: Deck; editable: boolean }
       {editable && (
         <>
           <FabButton label="Añadir cartas" icon={Plus} onClick={() => setSheet(true)} haspopup="dialog" />
-          <AddCardsSheet open={sheet} onClose={() => setSheet(false)} onAdd={add} copiesOf={copiesOf} legality={legality} saveError={error} />
+          <AddCardsSheet open={sheet} onClose={() => setSheet(false)} onAdd={add} copiesOf={copiesOf} legality={legality} saveError={error} archetypes={archetypes} />
         </>
       )}
     </div>

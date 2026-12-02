@@ -63,3 +63,16 @@ export function countPanelFilters(f: CardFilters): number {
   const pairs: [keyof CardFilters, keyof CardFilters][] = [["level_min", "level_max"], ["link_min", "link_max"], ["atk_min", "atk_max"], ["def_min", "def_max"]];
   return keys.filter((k) => f[k] !== undefined).length + pairs.filter(([a, b]) => f[a] !== undefined || f[b] !== undefined).length;
 }
+
+/** Cambia el tipo de carta y quita los filtros que solo valían para el anterior. */
+export function withKind(f: CardFilters, kind: CardKind | undefined): CardFilters {
+  return {
+    query: f.query, archetype: f.archetype, ban: f.ban, sort: f.sort, kind,
+    ...(kind === "monster" ? { frame: f.frame, extra: f.extra, attribute: f.attribute, race: f.race,
+      level_min: f.level_min, level_max: f.level_max, link_min: f.link_min, link_max: f.link_max,
+      atk_min: f.atk_min, atk_max: f.atk_max, def_min: f.def_min, def_max: f.def_max } : {}),
+  };
+}
+
+/** Quita los filtros del panel y deja el texto, el tipo y el orden. */
+export const clearPanelFilters = (f: CardFilters): CardFilters => ({ query: f.query, kind: f.kind, sort: f.sort });

@@ -9,7 +9,7 @@ import { Empty, Notice, buttonClass, inputClass } from "@/components/ui";
 import { CARD_PAGE_SIZE, SORTS, cardImage, displayName, statValue, typeLine, type Card, type CardKind } from "@/lib/cards";
 import { searchCards, type CardFilters, type CardPage } from "./actions";
 import { FilterSheet } from "./FilterSheet";
-import { countPanelFilters, filtersToSearch } from "./filters";
+import { clearPanelFilters, countPanelFilters, filtersToSearch, withKind } from "./filters";
 
 const KINDS: [CardKind | undefined, string][] = [[undefined, "Todas"], ["monster", "Monstruos"], ["spell", "Mágicas"], ["trap", "Trampas"]];
 const numberFormat = new Intl.NumberFormat("es");
@@ -78,16 +78,8 @@ export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSi
   const searching = Boolean(filters.query?.trim()) || panelCount > 0 || Boolean(filters.kind);
   const sort = filters.sort ?? (filters.query?.trim() ? "relevance" : "name");
 
-  const changeKind = (kind: CardKind | undefined) =>
-    // Al cambiar de tipo se quitan los filtros que solo valen para el anterior.
-    setFilters((f) => ({
-      query: f.query, archetype: f.archetype, ban: f.ban, sort: f.sort, kind,
-      ...(kind === "monster" ? { frame: f.frame, extra: f.extra, attribute: f.attribute, race: f.race,
-        level_min: f.level_min, level_max: f.level_max, link_min: f.link_min, link_max: f.link_max,
-        atk_min: f.atk_min, atk_max: f.atk_max, def_min: f.def_min, def_max: f.def_max } : {}),
-    }));
-
-  const clearPanel = () => setFilters((f) => ({ query: f.query, kind: f.kind, sort: f.sort }));
+  const changeKind = (kind: CardKind | undefined) => setFilters((f) => withKind(f, kind));
+  const clearPanel = () => setFilters(clearPanelFilters);
 
   return (
     <div className="flex flex-col gap-3">

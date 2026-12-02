@@ -50,3 +50,16 @@ export async function loadDeck(supabase: SupabaseClient, id: string): Promise<De
 
 /** Texto corto con los tamaños: «Main 40 · Extra 15 · Side 15». */
 export const sizesLabel = (l: Legality) => `Main ${l.main} · Extra ${l.extra} · Side ${l.side}`;
+
+/** Arquetipos del catálogo, para el filtro del buscador dentro de los decks. */
+export async function loadArchetypes(supabase: SupabaseClient): Promise<string[]> {
+  const { data } = await supabase.rpc("card_facets");
+  return ((data ?? { archetypes: [] }) as { archetypes: string[] }).archetypes;
+}
+
+/** La carta de portada con lo que necesita el selector (RF-57). */
+export async function loadCoverCard(supabase: SupabaseClient, cardId: number | null) {
+  if (!cardId) return null;
+  const { data } = await supabase.from("cards").select("id, name, name_es, image_ids").eq("id", cardId).maybeSingle();
+  return data ? { id: data.id as number, name: data.name as string, name_es: data.name_es as string | null, image_id: (data.image_ids as number[])[0] ?? data.id } : null;
+}

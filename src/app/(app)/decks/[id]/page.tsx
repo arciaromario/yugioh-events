@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/ui";
-import { loadDeck } from "@/lib/decks";
+import { DeckCover } from "@/components/DeckCover";
+import { loadArchetypes, loadDeck } from "@/lib/decks";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { DeckEditor } from "./DeckEditor";
 
@@ -10,10 +10,12 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
   const { supabase, user } = await getSessionProfile();
   const deck = await loadDeck(supabase, id);
   if (!deck) notFound();
+  const editable = deck.owner_id === user?.id;
+  const archetypes = editable ? await loadArchetypes(supabase) : [];
   return (
-    <>
-      <PageHeader title={deck.name} />
-      <DeckEditor deck={deck} editable={deck.owner_id === user?.id} />
-    </>
+    <div className="flex flex-col gap-5">
+      <DeckCover deck={deck} owner={deck.owner.alias} editable={editable} />
+      <DeckEditor deck={deck} editable={editable} archetypes={archetypes} />
+    </div>
   );
 }

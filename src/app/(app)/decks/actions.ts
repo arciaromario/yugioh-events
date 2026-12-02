@@ -18,10 +18,12 @@ function deckFields(form: FormData) {
   if (!name) return { error: "Ponle un nombre al deck." } as const;
   if (name.length > 40) return { error: "El nombre admite como máximo 40 caracteres." } as const;
   if (description && description.length > 500) return { error: "La descripción admite como máximo 500 caracteres." } as const;
-  return { name, description } as const;
+  const cover = text(form, "cover_card_id");
+  if (!/^\d{1,10}$/.test(cover)) return { error: "Elige una carta para la portada del deck." } as const;
+  return { name, description, cover_card_id: Number(cover) } as const;
 }
 
-/** Crea un deck vacío (RF-51). Postgres rechaza el cuarto. */
+/** Crea un deck vacío con su portada (RF-51, RF-57). Postgres rechaza el cuarto. */
 export async function createDeck(_: ActionState, form: FormData): Promise<ActionState> {
   const fields = deckFields(form);
   if ("error" in fields) return { error: fields.error };
@@ -42,6 +44,7 @@ export async function updateDeck(deckId: string, _: ActionState, form: FormData)
   if (error) return { error: error.message };
   if (!data?.length) return { error: "Ese deck no es tuyo." };
   revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/decks");
   redirect(`/decks/${deckId}`);
 }
 
