@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { timingSafeEqual } from "node:crypto";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { VAPID_PUBLIC_KEY } from "@/lib/push";
 
@@ -77,9 +77,13 @@ export async function POST(request: Request) {
     return code === 404 || code === 410 ? [subscriptions[i].endpoint] : [];
   });
   if (gone.length > 0) {
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-    const { error } = await supabase.rpc("prune_push_subscriptions", { p_secret: secret, p_endpoints: gone });
-    if (error) console.error("No se pudieron borrar las suscripciones caducadas:", error.message);
+    try {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+      const { error } = await supabase.rpc("prune_push_subscriptions", { p_secret: secret, p_endpoints: gone });
+      if (error) throw new Error(error.message);
+    } catch (e) {
+      console.error("No se pudieron borrar las suscripciones caducadas:", e instanceof Error ? e.message : e);
+    }
   }
 
   const failed = results.filter((r) => r.status === "rejected");

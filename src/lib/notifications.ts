@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, CheckCheck, ClipboardCheck, Swords, Ticket, Bell, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Bell, CheckCheck, ClipboardCheck, Sparkles, Swords, Ticket, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -23,6 +23,7 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   duel_disputed: { icon: AlertTriangle, tone: "danger" },
   duel_resolved: { icon: CheckCheck, tone: "ok" },
   duel_cancelled: { icon: Ban, tone: "danger" },
+  app_released: { icon: Sparkles, tone: "brand" },
 };
 
 const TONE_CLASS: Record<Tone, string> = {
