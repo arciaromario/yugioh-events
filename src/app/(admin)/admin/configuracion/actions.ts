@@ -7,10 +7,10 @@ import { getSessionProfile } from "@/lib/supabase/server";
 
 const int = (f: FormData, k: string) => Number.parseInt(String(f.get(k) ?? ""), 10);
 
-/** Guarda la configuración de la app (RF-44). Opcionalmente recalcula todo el Elo. */
+/** Guarda la configuración de la app (RF-44, RF-75). Opcionalmente recalcula todo el Elo. */
 export async function updateSettings(_: ActionState, form: FormData): Promise<ActionState> {
-  const { supabase, profile } = await getSessionProfile();
-  if (profile?.role !== "admin") return { error: "Solo el admin puede cambiar la configuración." };
+  const { supabase, user } = await getSessionProfile();
+  if (!user) return { error: "Sesión caducada. Vuelve a entrar." };
 
   const formats = [...new Set(form.getAll("format").map((v) => String(v).trim()).filter(Boolean))];
   if (formats.length === 0) return { error: "Deja al menos un formato de juego." };
@@ -23,12 +23,16 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
     provisional_games: int(form, "provisional_games"),
     ranking_min_matches: int(form, "ranking_min_matches"),
     confirm_timeout_minutes: int(form, "confirm_timeout_minutes"),
+    organizer_max_open: int(form, "organizer_max_open"),
+    organizer_max_capacity: int(form, "organizer_max_capacity"),
   };
   if (!(elo.elo_initial >= 100 && elo.elo_initial <= 3000)) return { error: "El Elo inicial va de 100 a 3000." };
   if (!(elo.k_base >= 1 && elo.k_base <= 100) || !(elo.k_provisional >= 1 && elo.k_provisional <= 100)) return { error: "Los factores K van de 1 a 100." };
   if (!(elo.provisional_games >= 0 && elo.provisional_games <= 50)) return { error: "Las partidas provisionales van de 0 a 50." };
   if (!(elo.ranking_min_matches >= 0 && elo.ranking_min_matches <= 50)) return { error: "El mínimo para el ranking va de 0 a 50 partidas." };
   if (!(elo.confirm_timeout_minutes >= 1 && elo.confirm_timeout_minutes <= 1440)) return { error: "El aviso de resultados sin confirmar va de 1 a 1440 minutos." };
+  if (!(elo.organizer_max_open >= 1 && elo.organizer_max_open <= 50)) return { error: "Los torneos sin terminar por organizador van de 1 a 50." };
+  if (!(elo.organizer_max_capacity >= 4 && elo.organizer_max_capacity <= 64)) return { error: "El cupo máximo de los organizadores va de 4 a 64." };
 
   const maxes = form.getAll("row_max"), rounds = form.getAll("row_rounds"), tops = form.getAll("row_top");
   const table: FormatRow[] = maxes.map((m, i) => ({
@@ -37,9 +41,9 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   const tableError = validateFormatTable(table);
   if (tableError) return { error: tableError };
 
-  const { error } = await supabase.from("app_settings")
-    .update({ ...elo, game_formats: formats, format_table: table }).eq("id", 1);
-  if (error) return { error: "No se pudo guardar la configuración." };
+  // La RPC comprueba que es admin y deja en la bitácora qué cambió (RF-78).
+  const { error } = await supabase.rpc("admin_update_settings", { p_settings: { ...elo, game_formats: formats, format_table: table } });
+  if (error) return { error: error.message || "No se pudo guardar la configuración." };
 
   let extra = "";
   if (form.get("recalc") === "on") {

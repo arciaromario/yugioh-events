@@ -13,15 +13,17 @@ function toLocalInput(iso: string) {
 }
 
 /**
- * Formulario de torneo, para crear (RF-10) y editar (RF-11).
- * Las fechas se convierten a ISO en el navegador, así la hora es la que ve el admin
+ * Formulario de torneo, para crear (RF-10, RF-66) y editar (RF-11).
+ * Las fechas se convierten a ISO en el navegador, así la hora es la que ve el organizador
  * y no la del servidor (Vercel usa UTC). No vacía los campos al fallar.
  */
-export function TournamentForm({ formats, tournament, action: serverAction, submitLabel }: {
+export function TournamentForm({ formats, tournament, action: serverAction, submitLabel, maxCapacity = 64 }: {
   formats: string[];
   tournament?: Tournament;
   action: (prev: ActionState, form: FormData) => Promise<ActionState>;
   submitLabel: string;
+  /** Cupo máximo: 64, o el límite de los organizadores (RF-70). */
+  maxCapacity?: number;
 }) {
   const [state, action, pending] = useActionState(serverAction, undefined);
   const starts = useRef<HTMLInputElement>(null);
@@ -76,7 +78,7 @@ export function TournamentForm({ formats, tournament, action: serverAction, subm
           </select>
         </label>
         <label className="text-sm font-semibold">Cupo
-          <input name="capacity" type="number" min={4} max={64} defaultValue={tournament?.capacity ?? 12} required className={inputClass} />
+          <input name="capacity" type="number" min={4} max={Math.max(maxCapacity, tournament?.capacity ?? 4)} defaultValue={tournament?.capacity ?? Math.min(12, maxCapacity)} required className={inputClass} />
         </label>
       </div>
       <label className="text-sm font-semibold">Descripción o reglas

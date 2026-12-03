@@ -78,7 +78,18 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
       <section aria-labelledby="sec-resultados" className="flex flex-col gap-3 border-t border-line pt-6">
         <h2 id="sec-resultados" className="font-display text-xl font-bold">Resultados</h2>
         <Num name="confirm_timeout_minutes" label="Marcar sin confirmar tras (minutos)" value={settings.confirm_timeout_minutes} min={1} max={1440}
-          hint="Pasado ese tiempo, el panel destaca el resultado para que lo valides." />
+          hint="Pasado ese tiempo, los paneles destacan el resultado para que lo validen sus organizadores." />
+      </section>
+
+      <section aria-labelledby="sec-organizadores" className="flex flex-col gap-3 border-t border-line pt-6">
+        <div>
+          <h2 id="sec-organizadores" className="font-display text-xl font-bold">Límites de organizadores</h2>
+          <p className="text-sm text-mute">Se aplican a quienes tienen el rol Organizador, no a los admins.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Num name="organizer_max_open" label="Torneos sin terminar" value={settings.organizer_max_open} min={1} max={50} hint="A la vez, como dueño" />
+          <Num name="organizer_max_capacity" label="Cupo máximo" value={settings.organizer_max_capacity} min={4} max={64} hint="Jugadores por torneo" />
+        </div>
       </section>
 
       <section aria-labelledby="sec-estructura" className="flex flex-col gap-3 border-t border-line pt-6">
@@ -113,7 +124,7 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
         </button>
       </section>
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.5rem)] flex flex-col gap-2 rounded-xl border border-line bg-bg/95 p-3 backdrop-blur">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] flex flex-col gap-2 rounded-xl border border-line bg-bg/95 p-3 backdrop-blur">
         <Notice state={state} />
         <button className={buttonClass()} disabled={pending}>{pending ? "Guardando…" : "Guardar configuración"}</button>
       </div>

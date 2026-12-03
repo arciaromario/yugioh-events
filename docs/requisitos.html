@@ -134,9 +134,10 @@ footer{font-size:14px;color:var(--mute)}
     <div class="roles">
       <div class="role"><b>Visitante</b><p>No ha iniciado sesión. Puede ver el login y el registro.</p></div>
       <div class="role"><b>Jugador</b><p>Tiene perfil, reserva su puesto en torneos, reporta y confirma resultados, y ve el ranking y el historial.</p></div>
-      <div class="role"><b>Admin</b><p>Además de lo anterior, crea y publica torneos, resuelve disputas y gestiona usuarios.</p></div>
+      <div class="role"><b>Organizador</b><p>Además de jugar, crea torneos y gestiona los suyos (y los que co-organiza) desde Organizar torneos.</p></div>
+      <div class="role"><b>Admin</b><p>Gestiona la plataforma desde Administración (usuarios, configuración, temporadas, Elo y bitácora) y puede gestionar cualquier torneo.</p></div>
     </div>
-    <p class="lead" style="margin-top:14px;font-size:14px">Siguiente fase propuesta: separar la administración de la plataforma de la gestión de torneos, con un rol nuevo, Organizador, y tres áreas en la app (jugadores, organizar torneos y administración). Requisitos RF-58 a RF-78 en <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la extensión de administración</a> (<code>docs/extension-administracion.html</code>). Aún no hay nada programado.</p>
+    <p class="lead" style="margin-top:14px;font-size:14px">Fase implementada: separar la administración de la plataforma de la gestión de torneos, con un rol nuevo, Organizador, y tres áreas en la app (jugadores, organizar torneos y administración). Requisitos RF-58 a RF-78 en <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la extensión de administración</a> (<code>docs/extension-administracion.html</code>). Aún no hay nada programado.</p>
   </div>
 </section>
 
@@ -222,14 +223,14 @@ footer{font-size:14px;color:var(--mute)}
         <li><b>Torneo lleno:</b> lista de espera; si alguien libera su puesto, entra el primero. <i>Implementado.</i></li>
         <li><b>Factor K:</b> K = 40 en las primeras 10 partidas y K = 32 después. <i>Implementado.</i></li>
         <li><b>Mínimo para el ranking:</b> 5 partidas. <i>Implementado.</i></li>
-        <li><b>Resultado sin confirmar:</b> el admin lo puede validar a los 15 minutos. <i>La base de datos ya lo permite; falta la pantalla.</i></li>
+        <li><b>Resultado sin confirmar:</b> los organizadores del torneo lo pueden validar; pasados 15 minutos (configurable) se destaca en sus paneles. <i>Implementado en la pestaña Rondas de la gestión del torneo.</i></li>
         <li><b>Elo por temporada:</b> un Elo histórico permanente y uno por temporada que arranca en 1500. <i>Implementado: se calcula reproduciendo las partidas de la temporada.</i></li>
       </ul>
     </div>
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">El código está en GitHub, en arciaromario/yugioh-events. Siguiente paso: mostrar la portada del deck en la lista de jugadores.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">El código está en GitHub, en arciaromario/yugioh-events. La fase de organizadores y administración (RF-58 a RF-78) está en la extensión de administración.</div></footer>
 
 <script>
 {
@@ -282,12 +283,12 @@ const S={
  'RF-35':['done','K = 40 en las primeras 10 partidas, K = 32 después. Los byes no cuentan.'],
  'RF-36':['done','Se guarda el Elo antes y después de cada partida, y al corregir un resultado se recalcula todo el historial; con los mismos resultados queda idéntico.'],
  'RF-37':['done','El ranking ordena por Elo y muestra posición, avatar, alias, Elo, la variación en su último torneo (flecha ▲/▼ con el número), partidas, % de victorias y títulos, con enlace al perfil.'],
- 'RF-38':['done','Pestañas Histórico y una por temporada. En cada temporada todos empiezan en 1500 y se reproducen, con la misma fórmula, solo las partidas confirmadas entre sus fechas. El admin crea y borra temporadas en su pantalla (FAB «Temporadas» en Ranking).'],
+ 'RF-38':['done','Pestañas Histórico y una por temporada. En cada temporada todos empiezan en 1500 y se reproducen, con la misma fórmula, solo las partidas confirmadas entre sus fechas. El admin crea, edita y borra temporadas en Administración › Temporadas.'],
  'RF-39':['done','La pestaña Finalizados de Torneos es el historial: cada torneo terminado muestra su campeón (avatar y trofeo), el top completo («Top 4: …») y el número de jugadores; los cancelados aparecen como tales.'],
  'RF-40':['done','Pantalla Partidas de cada jugador («Ver todas las partidas» en el perfil): todas sus partidas confirmadas, agrupadas por torneo y paginadas de 20 en 20, con resultado, rival, marcador, ronda, fecha y cambio de Elo; incluye byes y abandonos.'],
  'RF-41':['done','Pantalla Cara a cara: balance de victorias, empates y derrotas, juegos ganados y todas las partidas entre dos jugadores, con selector de rival. En el perfil de otro jugador se ve tu balance contra él.'],
- 'RF-42':['done','Panel de administración (Editar perfil → Panel de administración): partidas en disputa, resultados sin confirmar (destacados pasado el tiempo configurado), torneos cerrados con pocos inscritos y torneos activos con su progreso, cada uno con enlace directo; accesos a Nuevo torneo, Usuarios, Temporadas y Configuración.'],
- 'RF-43':['done','Pantalla Usuarios (desde el Panel de administración): activos y desactivados, desactivar, reactivar y hacer o quitar admin. Un admin no puede quitarse el rol ni desactivarse a sí mismo, tampoco por la API.'],
+ 'RF-42':['done','Ahora es el panel de Organizar torneos (/organizar, RF-65) y el inicio de Administración (/admin, RF-72): disputas, resultados sin confirmar (destacados pasado el tiempo configurado), torneos cerrados con pocos inscritos y torneos activos, cada uno con enlace a su gestión.'],
+ 'RF-43':['done','Administración › Usuarios (RF-73): buscador, filtros y ficha; desactivar, reactivar y cambiar el rol entre Jugador, Organizador y Admin. Nadie se cambia a sí mismo y siempre queda un Admin activo, también por la API.'],
  'RF-44':['done','Pantalla Configuración: formatos de juego (añadir y quitar), Elo inicial, factor K normal y provisional, partidas provisionales, mínimo para el ranking (con opción de recalcular todo el Elo), minutos para marcar resultados sin confirmar, tabla de rondas y top por número de jugadores (la usan la propuesta y el cierre automático) y acceso a Temporadas. Validada en el servidor.']};
 const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 const COLOR={done:'#5fd38d',part:'#e8b923',todo:'rgba(255,255,255,.28)'};
@@ -373,7 +374,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, el torneo completo (crear, inscribir, cierre automático de inscripciones, iniciar, volver a emparejar, 3 rondas suizas, corregir resultados de rondas anteriores, retirar a un jugador, top 4 con semifinales y final, y cierre automático con posiciones), los avisos al cancelar un torneo, el historial (torneos, partidas y cara a cara), el ranking con variación y temporadas, el panel y la configuración del admin, el tiempo real, la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos. El esquema, el seed, el módulo de perfil, el torneo completo (crear, inscribir, cierre automático de inscripciones, iniciar, volver a emparejar, 3 rondas suizas, corregir resultados de rondas anteriores, retirar a un jugador, top 4 con semifinales y final, y cierre automático con posiciones), los avisos al cancelar un torneo, el historial (torneos, partidas y cara a cara), el ranking con variación y temporadas, el panel y la configuración del admin, las áreas Organizar torneos y Administración (roles, permisos por torneo, co-organizadores, límites, «nadie decide su partida» y bitácora), el tiempo real, la autenticación (recuperar contraseña con el correo real, cuentas desactivadas, roles) y el flujo reportar → disputar resultado ya están probados contra Supabase local, con un navegador y con pruebas de permisos. Todas las pantallas pasan una auditoría de accesibilidad (contraste, etiquetas, foco y objetivos táctiles) en modo claro y oscuro. El resto del flujo del torneo aún no se ha probado de punta a punta. Los marcados como <span class="tag opt">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],[8,'tests del dominio en verde'],[5,'funciones de servidor (RPC)'],[1500,'Elo inicial'],['Suizo + top','emparejamiento']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const C=[['4–7',3,'Top 2 (final directa)'],['8–12',4,'Top 4'],['13–24',5,'Top 8'],['25–40',6,'Top 8'],['41–64',6,'Top 16']];
