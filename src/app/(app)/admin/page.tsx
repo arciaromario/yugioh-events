@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarRange, ChevronRight, Clock, Plus, Settings, Swords, UsersRound, type LucideIcon } from "lucide-react";
+import { AlertTriangle, CalendarRange, ChevronRight, Clock, Plus, Settings, Smartphone, Swords, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StatusPill } from "@/components/StatusPill";
@@ -42,16 +42,21 @@ export default async function PanelPage() {
       .in("status", ["draft", "published", "registration_closed", "swiss", "top_cut"])
       .eq("registrations.status", "confirmed")
       .order("starts_at"),
-    // Duelos amistosos en disputa: los decide un admin que no juegue (RF-82).
+    // Duelos amistosos en disputa, o reportados con un solo móvil: los cierra un admin que no
+    // juegue si el rival no los confirma (RF-82 y RF-112).
     supabase.from("matches")
-      .select("id, challenge_id, player1_games, player2_games, p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias)")
-      .eq("status", "disputed").not("challenge_id", "is", null)
+      .select("id, challenge_id, status, single_device, player1_games, player2_games, p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias)")
+      .not("challenge_id", "is", null)
+      .or("status.eq.disputed,and(status.eq.reported,single_device.is.true)")
       .order("reported_at"),
   ]);
-  if (duelError) throw new Error(`No se pudieron cargar los duelos en disputa: ${duelError.message}`);
-  const duelDisputes = (duelData ?? []) as unknown as {
-    id: string; challenge_id: string; player1_games: number; player2_games: number; p1: { alias: string }; p2: { alias: string };
+  if (duelError) throw new Error(`No se pudieron cargar los duelos pendientes: ${duelError.message}`);
+  const duelItems = (duelData ?? []) as unknown as {
+    id: string; challenge_id: string; status: "reported" | "disputed"; single_device: boolean;
+    player1_games: number; player2_games: number; p1: { alias: string }; p2: { alias: string };
   }[];
+  const duelDisputes = duelItems.filter((m) => m.status === "disputed");
+  const oneDevice = duelItems.filter((m) => m.status === "reported");
   const open = (openData ?? []) as unknown as OpenMatch[];
   const tournaments = (tData ?? []) as (Tournament & { registrations: { count: number }[] })[];
   const disputes = open.filter((m) => m.status === "disputed");
@@ -75,7 +80,7 @@ export default async function PanelPage() {
       progress.set(t.id, p);
     }
   }
-  const attention = disputes.length + overdue.length + fewPlayers.length + duelDisputes.length;
+  const attention = disputes.length + overdue.length + fewPlayers.length + duelDisputes.length + oneDevice.length;
 
   return (
     <div className="flex flex-col gap-8">
@@ -110,6 +115,19 @@ export default async function PanelPage() {
                     <span className="block truncate font-semibold">{m.p1.alias} {m.player1_games}-{m.player2_games} {m.p2.alias}</span>
                     <span className="block truncate text-mute">Duelo amistoso</span>
                     <span className="block text-xs font-semibold text-danger">En disputa</span>
+                  </span>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
+                </Link>
+              </li>
+            ))}
+            {oneDevice.map((m) => (
+              <li key={m.id}>
+                <Link href={`/duelos/${m.challenge_id}`} className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-card px-4 py-2">
+                  <Smartphone aria-hidden className="size-5 shrink-0 text-gold" />
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="block truncate font-semibold">{m.p1.alias} {m.player1_games}-{m.player2_games} {m.p2.alias}</span>
+                    <span className="block truncate text-mute">Duelo amistoso · gestor con un solo móvil</span>
+                    <span className="block text-xs font-semibold text-gold">Falta que lo confirme el rival o un admin</span>
                   </span>
                   <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
                 </Link>

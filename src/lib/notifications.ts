@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, CheckCheck, ClipboardCheck, Swords, Ticket, Bell, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, CheckCheck, ClipboardCheck, Megaphone, Swords, Ticket, Bell, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -15,6 +15,7 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   // Duelos amistosos (docs/extension-jugador.html)
   challenge_received: { icon: Swords, tone: "brand" },
   challenge_accepted: { icon: Swords, tone: "ok" },
+  open_challenge: { icon: Megaphone, tone: "brand" },
   challenge_declined: { icon: X, tone: "gold" },
   challenge_cancelled: { icon: Ban, tone: "danger" },
   challenge_expired: { icon: X, tone: "gold" },
