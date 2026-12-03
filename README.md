@@ -77,6 +77,7 @@ En iPhone se usa la PWA. En Android también hay un APK que se instala como una 
 - **Compilación:** el workflow `.github/workflows/android.yml` (Actions → «App Android» → Run workflow, y solo cuando cambia `android/`). Firma el APK, comprueba que la firma coincide con `public/.well-known/assetlinks.json` y lo sube al bucket público `apps` de Supabase (`yugioh-events.apk` y `version.json`). El número de versión es el de la ejecución, así cada APK se instala encima del anterior.
 - **Secretos de GitHub:** `ANDROID_KEYSTORE_BASE64` (la clave de firma en base64), `ANDROID_KEYSTORE_PASSWORD`, y los `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` que ya usa la sincronización de cartas.
 - **La clave de firma no está en el repo.** Guárdala en un lugar seguro: si se pierde, no se puede publicar una actualización y cada jugador tendría que desinstalar y volver a instalar. Si se cambia, hay que actualizar la huella SHA-256 de `assetlinks.json`.
+- **Actualizaciones:** la web llega sola; el APK solo cambia cuando se toca `android/`. El APK abre la web con `?apk=<versionCode>` y, si `version.json` del bucket tiene una versión más nueva, la app muestra «Nueva versión · Actualizar» (`src/components/AndroidUpdateBanner.tsx`), que descarga el APK para instalarlo encima.
 - **Iconos:** se generaron desde `public/icons/icon.svg` y `public/brand/mark.svg` (icono adaptable con el símbolo en la zona segura y pantalla de arranque con el color del icono).
 
 ## Notificaciones push

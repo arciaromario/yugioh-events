@@ -1,7 +1,6 @@
-import { CalendarRange, TrendingDown, TrendingUp, Trophy, UsersRound } from "lucide-react";
+import { TrendingDown, TrendingUp, Trophy, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { Fab } from "@/components/Fab";
 import { TabBar } from "@/components/TabBar";
 import { Empty, PageHeader, linkClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
@@ -11,7 +10,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 /** Ranking Elo: histórico o por temporada (RF-37, RF-38). */
 export default async function RankingPage({ searchParams }: { searchParams: Promise<{ temporada?: string }> }) {
   const { temporada } = await searchParams;
-  const { supabase, profile } = await getSessionProfile();
+  const { supabase } = await getSessionProfile();
   const { data: seasonData } = await supabase.from("seasons").select("id, name, starts_on, ends_on").order("starts_on", { ascending: false });
   const seasons = (seasonData ?? []) as Season[];
   const season = seasons.find((s) => s.id === temporada);
@@ -42,8 +41,6 @@ export default async function RankingPage({ searchParams }: { searchParams: Prom
           {rows.map((r) => <Row key={r.player.id} r={r} />)}
         </ol>
       )}
-
-      {profile?.role === "admin" && <Fab href="/admin/temporadas" label="Temporadas" icon={CalendarRange} />}
     </div>
   );
 }

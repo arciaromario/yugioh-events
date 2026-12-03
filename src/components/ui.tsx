@@ -87,3 +87,19 @@ export function Notice({ state }: { state?: { error?: string; ok?: string } }) {
   }
   return <p role="status" className="sr-only" />;
 }
+
+/**
+ * Título visible de las áreas de gestión, donde la barra superior solo dice el área.
+ * Con `children`, una línea de explicación debajo.
+ */
+export function AreaHeader({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="font-logo text-3xl font-bold tracking-tight text-balance">{title}</h1>
+        {children && <p className="mt-1 max-w-prose text-sm text-mute">{children}</p>}
+      </div>
+      {action}
+    </header>
+  );
+}

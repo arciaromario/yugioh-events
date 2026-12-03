@@ -1,5 +1,5 @@
-import type { RegistrationStatus, TournamentRound } from "@/lib/tournament";
-import { AdminResult } from "./AdminResult";
+import type { ReactNode } from "react";
+import type { RegistrationStatus, TournamentMatch, TournamentRound } from "@/lib/tournament";
 
 const STATUS: Record<string, { label: string; tone: string }> = {
   pending: { label: "Pendiente", tone: "text-mute" },
@@ -21,17 +21,15 @@ function Name({ alias, status, align }: { alias: string; status?: RegistrationSt
 }
 
 /**
- * Emparejamientos y resultados de una ronda (RF-25). El admin confirma las partidas
- * abiertas y, si `correctable`, corrige las confirmadas (ronda en curso).
+ * Emparejamientos y resultados de una ronda (RF-25). En la gestión del torneo,
+ * `control` añade bajo cada partida los botones para fijar, validar o corregir su
+ * resultado; la app de jugadores no lo pasa y así no carga ese código.
  */
-export function RoundMatches({ tournamentId, round: r, me, isAdmin, correctable, bestOf, statusOf }: {
-  tournamentId: string;
+export function RoundMatches({ round: r, me, statusOf, control }: {
   round: TournamentRound;
   me?: string;
-  isAdmin: boolean;
-  correctable: boolean;
-  bestOf: 1 | 3;
   statusOf: Record<string, RegistrationStatus>;
+  control?: (m: TournamentMatch) => ReactNode;
 }) {
   return (
     <ol className="divide-y divide-line rounded-xl border border-line">
@@ -54,17 +52,7 @@ export function RoundMatches({ tournamentId, round: r, me, isAdmin, correctable,
               )}
               <span className={`text-xs font-semibold ${m.walkover ? "text-mute" : s.tone}`}>{m.p2 ? (m.walkover ? "Por abandono" : s.label) : ""}</span>
             </div>
-            {isAdmin && m.p2 && !m.walkover && (m.status !== "confirmed" || correctable) && (
-              <AdminResult
-                tournamentId={tournamentId}
-                matchId={m.id}
-                p1={m.p1.alias}
-                p2={m.p2.alias}
-                status={m.status}
-                reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null}
-                bestOf={bestOf}
-              />
-            )}
+            {control?.(m)}
           </li>
         );
       })}

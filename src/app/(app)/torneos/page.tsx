@@ -1,7 +1,6 @@
-import { Plus, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { Fab } from "@/components/Fab";
 import { StatusPill } from "@/components/StatusPill";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import { Card, Empty, PageHeader } from "@/components/ui";
@@ -18,7 +17,7 @@ type Tab = keyof typeof TABS;
 export default async function TorneosPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: raw } = await searchParams;
   const tab: Tab = raw && raw in TABS ? (raw as Tab) : "proximos";
-  const { supabase, profile } = await getSessionProfile();
+  const { supabase } = await getSessionProfile();
   // Cierra las inscripciones vencidas al momento (pg_cron lo hace también cada 5 minutos).
   await supabase.rpc("close_expired_registrations");
 
@@ -91,7 +90,6 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
-      {profile?.role === "admin" && <Fab href="/admin/nuevo" label="Nuevo torneo" icon={Plus} />}
     </>
   );
 }

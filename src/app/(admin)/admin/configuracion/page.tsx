@@ -1,7 +1,5 @@
-import { CalendarRange, ChevronRight, ExternalLink } from "lucide-react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { PageHeader, buttonClass } from "@/components/ui";
+import { ExternalLink } from "lucide-react";
+import { AreaHeader, buttonClass } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { loadSettings } from "@/lib/settings";
 import { getSessionProfile } from "@/lib/supabase/server";
@@ -10,10 +8,9 @@ import { SettingsForm } from "./SettingsForm";
 /** Acción de GitHub que sincroniza el catálogo de cartas (RF-45, RF-50). */
 const SYNC_WORKFLOW = "https://github.com/arciaromario/yugioh-events/actions/workflows/sync-cards.yml";
 
-/** Configuración de la app (RF-44): formatos, Elo, resultados, estructura y temporadas. */
+/** Configuración de la app (RF-44, RF-75): formatos, Elo, resultados, límites de organizadores, estructura y catálogo de cartas. */
 export default async function ConfiguracionPage() {
-  const { supabase, profile } = await getSessionProfile();
-  if (profile?.role !== "admin") redirect("/torneos");
+  const { supabase } = await getSessionProfile();
   const [settings, { data: sync }] = await Promise.all([
     loadSettings(supabase),
     supabase.from("card_sync").select("*").eq("id", 1).maybeSingle(),
@@ -21,8 +18,9 @@ export default async function ConfiguracionPage() {
   const numbers = new Intl.NumberFormat("es");
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Configuración" />
+    <>
+      <AreaHeader title="Configuración">Cada cambio queda en la bitácora con el valor anterior y el nuevo.</AreaHeader>
+      <div className="flex max-w-2xl flex-col gap-6">
       <SettingsForm settings={settings} />
       <section aria-labelledby="sec-cartas" className="flex flex-col gap-3">
         <div>
@@ -55,14 +53,7 @@ export default async function ConfiguracionPage() {
         </a>
         <p className="text-xs text-mute">Se abre la acción «Sincronizar cartas»: pulsa «Run workflow». Tarda un par de minutos.</p>
       </section>
-      <Link href="/admin/temporadas" className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-card px-4 py-2 hover:border-brand">
-        <CalendarRange aria-hidden className="size-5 shrink-0 text-brand" />
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Temporadas del ranking</span>
-          <span className="block text-sm text-mute">Crear o borrar periodos con su propio ranking</span>
-        </span>
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
-      </Link>
     </div>
+    </>
   );
 }

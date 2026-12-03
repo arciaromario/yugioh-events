@@ -26,5 +26,20 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
+
+  // Áreas de gestión (RF-71): /admin solo para admins y /organizar para organizadores y
+  // admins. Al resto se les devuelve a la app; Postgres rechaza igualmente sus acciones.
+  const path = request.nextUrl.pathname;
+  const area = /^\/admin(\/|$)/.test(path) ? "admin" : /^\/organizar(\/|$)/.test(path) ? "organizar" : null;
+  if (user && area) {
+    const { data: profile } = await supabase.from("profiles").select("role, is_active").eq("id", user.id).maybeSingle();
+    const allowed = profile?.is_active && (profile.role === "admin" || (area === "organizar" && profile.role === "organizer"));
+    if (!allowed) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/torneos";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
   return response;
 }

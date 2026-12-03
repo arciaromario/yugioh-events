@@ -117,6 +117,11 @@ from (values
   (5, 'top', 1, 'Bakura', 'Yugi', 1, 2)
 ) as v(r, ph, tb, a, b, ga, gb);
 
+-- Dueño de cada torneo (RF-60): quien lo creó. Duke es organizador para probar ese rol.
+insert into public.tournament_staff (tournament_id, user_id, kind, added_by)
+select id, created_by, 'owner', created_by from public.tournaments where created_by is not null;
+update public.profiles set role = 'organizer' where alias = 'Duke';
+
 -- ───────────────────────── Cartas de prueba ─────────────────────────
 -- Unas pocas para probar la interfaz sin red. El catálogo completo se carga con
 -- `bun run cards:sync` (ver scripts/sync-cards.ts).
