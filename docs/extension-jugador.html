@@ -131,7 +131,7 @@ footer{font-size:14px;color:var(--mute)}
       <h2>Reglas para que el Elo siga siendo justo</h2>
       <p class="lead">Los duelos amistosos son fáciles de repetir, así que necesitan límites que no hacen falta en un torneo.</p>
       <ul class="rules">
-        <li><b>Los dos firman:</b> uno reporta y el otro confirma, como en los torneos. Sin confirmación no hay Elo. Con el gestor de duelo, la firma es aceptar el guardado automático al empezar y confirmar la victoria al terminar.</li>
+        <li><b>Los dos firman:</b> uno reporta y el otro confirma, como en los torneos. Sin confirmación no hay Elo. Con el gestor de duelo, la firma es aceptar el guardado automático al empezar y confirmar la victoria al terminar, cada uno en su móvil. Con un solo móvil, firma el rival después o un Admin.</li>
         <li><b>Tope por pareja:</b> como mucho 3 duelos con Elo por semana entre los mismos dos jugadores. Los siguientes se juegan y quedan en el historial, pero sin Elo (configurable por el Admin).</li>
         <li><b>Retos pendientes:</b> como mucho 5 enviados a la vez, y caducan a las 48 horas.</li>
         <li><b>Sin abusos:</b> no se puede retar a una cuenta desactivada, ni a quien te ha bloqueado.</li>
@@ -155,10 +155,10 @@ footer{font-size:14px;color:var(--mute)}
         <h3 style="margin-top:0">Cómo funciona</h3>
         <ol class="how">
           <li><b>Pulsar «Jugar».</b> Desde el duelo aceptado. Se elige cómo jugar: <b>un solo móvil</b> en el centro de la mesa (la mitad del rival girada) o <b>cada uno en el suyo</b>, sincronizados al momento.</li>
-          <li><b>Acordar el guardado.</b> Cada jugador marca «Guardar el resultado automáticamente al terminar». Solo se activa si lo marcan los dos.</li>
+          <li><b>Acordar el guardado.</b> Cada jugador marca en su móvil «Guardar el resultado automáticamente al terminar». Solo se activa si lo marcan los dos; con un solo móvil no hay guardado automático.</li>
           <li><b>Llevar la partida.</b> 8000 LP cada uno, restar o sumar con atajos o el teclado, deshacer, moneda, dado, turnos y tiempo de ronda.</li>
           <li><b>Confirmar la victoria.</b> Al llegar a 0 o rendirse, la app propone el ganador y ambos lo confirman. En Bo3 pasa a la siguiente partida hasta que alguien gana 2.</li>
-          <li><b>Guardar.</b> Con guardado automático, el duelo queda confirmado y se aplica el Elo al instante. Sin él, el marcador queda listo para reportarlo con un toque y el rival lo confirma.</li>
+          <li><b>Guardar.</b> Con cada uno en su móvil y guardado automático, el duelo queda confirmado y se aplica el Elo al instante. Sin él, el marcador queda listo para reportarlo con un toque. Con un solo móvil, el resultado queda pendiente hasta que lo confirme el rival desde su móvil o un Admin.</li>
         </ol>
       </div>
     </div>
@@ -216,7 +216,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44), a la extensión de cartas y decks (RF-45 a RF-57) y a <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la de administración</a> (RF-58 a RF-78). Los IDs van de RF-79 a RF-111 y los no funcionales de RNF-20 a RNF-25. Todavía no hay nada programado de esta fase.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44), a la extensión de cartas y decks (RF-45 a RF-57) y a <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la de administración</a> (RF-58 a RF-78). Los IDs van de RF-79 a RF-112 y los no funcionales de RNF-20 a RNF-25. Todavía no hay nada programado de esta fase.</div></footer>
 
 <script>
 {
@@ -232,7 +232,7 @@ document.getElementById('flow').innerHTML=flow.map(([t,i,c,d,w])=>`<div class="s
 const DEC=[
  ['Elo','Los duelos cuentan como un torneo','Mueven el Elo global, el pico y las partidas jugadas con la misma fórmula y el mismo K. En el perfil se distingue si cada partida fue de torneo o amistosa.'],
  ['Datos','Un duelo es una partida sin torneo','La tabla matches admite partidas sin torneo ni ronda, enlazadas a un reto. Así el reporte, la confirmación, el Elo y el recálculo son los mismos.'],
- ['Gestor de duelo','Opcional y por acuerdo','Nadie está obligado a usarlo: se abre solo al pulsar «Jugar». El resultado se guarda solo al terminar únicamente si los dos jugadores lo aceptaron al empezar; si no, se pone a mano como siempre.'],
+ ['Gestor de duelo','Opcional y por acuerdo','Nadie está obligado a usarlo: se abre solo al pulsar «Jugar». El resultado se guarda solo al terminar únicamente si cada jugador lo aceptó en su móvil al empezar. Con un solo móvil, queda pendiente hasta que lo confirme el rival o un Admin.'],
  ['Recetas','Una copia congelada del deck','Publicar guarda una foto del deck en ese momento. Si sigues cambiando tu deck, la receta no cambia hasta que publiques una versión nueva.'],
  ['Copiar','Respeta el límite de 3 decks','Copiar una receta crea un deck tuyo nuevo que recuerda de dónde salió. Si ya tienes 3, puedes sustituir uno o llevarte el .ydk.'],
  ['Visibilidad','Todo entre amigos','Las recetas, estadísticas y logros se ven con sesión iniciada, como los perfiles y los decks hoy. No hay nada público en internet.']];
@@ -264,7 +264,7 @@ const M=[
  ['Gestor de duelo (calculadora)',[
   ['RF-101','Botón «Jugar» en un duelo aceptado que abre el gestor, junto a «Poner resultado» para quien no quiera usarlo. Usarlo es siempre opcional y se puede abandonar en cualquier momento.',['Si se abandona sin terminar, no se guarda nada y el duelo vuelve a «por reportar».']],
   ['RF-102','Al empezar se elige el modo: un solo móvil en la mesa (pantalla dividida con la mitad del rival girada 180°) o cada jugador en su móvil, sincronizados en tiempo real.'],
-  ['RF-103','Guardado automático por acuerdo: cada jugador marca si quiere que el resultado se guarde solo al terminar. Solo se activa si lo marcan los dos, y cualquiera puede desactivarlo antes de acabar.',['En modo un solo móvil, el rival da su acuerdo con su cuenta (iniciando sesión en ese momento o aceptando un aviso en su móvil); si no, el resultado queda reportado y lo confirma después desde su app.']],
+  ['RF-103','Guardado automático por acuerdo: cada jugador marca si quiere que el resultado se guarde solo al terminar. Solo se activa si lo marcan los dos, y cualquiera puede desactivarlo antes de acabar.',['El guardado automático solo existe con cada jugador en su móvil. Con un solo móvil, el resultado queda pendiente de confirmación (RF-112).']],
   ['RF-104','Calculadora de Life Points: 8000 por jugador (configurable), atajos de −100, −500 y −1000, teclado para cualquier cantidad, sumar o restar, mitad de LP, deshacer y rehacer, e historial de cambios de la partida.',['Los números son grandes y legibles desde el otro lado de la mesa; cada cambio vibra y se anima.']],
   ['RF-105','Herramientas de la mesa: lanzar moneda y dado (con resultado visible para los dos), quién empieza, contador de turnos y temporizador de ronda con aviso al acabar el tiempo.'],
   ['RF-106','Fin de cada partida: al llegar a 0 LP o pulsar «Rendirse», la app propone el ganador y los dos confirman «Victoria de X». En Bo3 suma la partida al marcador, reinicia los LP y sigue hasta que alguien gana 2.'],
@@ -272,7 +272,8 @@ const M=[
   ['RF-108','El duelo no se pierde: si se cierra la app, se apaga la pantalla o se corta la conexión, al volver sigue donde estaba. El modo un solo móvil funciona sin conexión y sincroniza al recuperarla.'],
   ['RF-109','Resumen del duelo: duración, LP de cada partida en una gráfica y momentos clave (mayor golpe, remontadas), visible en el detalle del duelo y en el cara a cara.',[],1],
   ['RF-110','Usar el gestor también en las partidas de torneo: «Jugar» en tu mesa de la ronda, con las mismas reglas de guardado por acuerdo.',[],1],
-  ['RF-111','Calculadora libre: abrir el gestor sin reto para una partida casual que no cuenta para el Elo ni se guarda.',[],1]]],
+  ['RF-111','Calculadora libre: abrir el gestor sin reto para una partida casual que no cuenta para el Elo ni se guarda.',[],1],
+  ['RF-112','Con un solo móvil, el resultado queda reportado por el dueño del móvil y pendiente de confirmación. Lo confirma el rival desde su móvil cuando lo tenga disponible (con un aviso), o un Admin. El Elo se aplica al confirmar.',['Mientras está pendiente, el rival puede disputarlo; la disputa la resuelve un Admin.','Los Admin ven estos duelos en su lista de resultados por confirmar, junto a las disputas.']]]],
  ['Recetas de decks',[
   ['RF-86','Publicar un deck como receta con título, guía de juego (texto con formato básico), arquetipo y etiquetas como «económico» o «competitivo». La receta guarda una copia congelada de las cartas.',['Volver a publicar crea la versión 2, 3…; se ve el historial de versiones y qué cartas entraron y salieron.','El autor puede despublicarla; las copias que ya hicieron otros no se borran.']],
   ['RF-87','Explorar recetas: lista con portada, autor, arquetipo, legalidad y número de copias. Filtros por arquetipo, autor, legal en la banlist actual y etiquetas; orden por más copiadas, más votadas o más nuevas.',['Buscar recetas que usan una carta concreta («recetas con Ash Blossom»), también desde la ficha de esa carta.']],
@@ -315,7 +316,7 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 render();
 
 const opt=all.filter(r=>r[3]).length;
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-79 para seguir a los de la extensión de administración; el gestor de duelo se añadió después y va de RF-101 a RF-111. Aún no hay nada programado ni probado. Los ${opt} marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-79 para seguir a los de la extensión de administración; el gestor de duelo se añadió después y va de RF-101 a RF-112. Aún no hay nada programado ni probado. Los ${opt} marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],['Bo1 · Bo3','formatos de duelo'],['3/sem','duelos con Elo por pareja'],['8000 LP','en el gestor de duelo'],['1 toque','para copiar una receta']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const R=[
@@ -346,7 +347,7 @@ document.getElementById('model').innerHTML=D.map(([a,b,c])=>`<tr><td><code>${a}<
 
 const PH=[
  ['Fase 1','Duelos con Elo','RF-79 a RF-85',['Retos, aceptación y caducidad','Reporte, confirmación y disputas','Tope por pareja y ajustes en Configuración','Cara a cara básico (RF-94)']],
- ['Fase 2','Gestor de duelo','RF-101 a RF-111',['Calculadora de LP en uno o dos móviles','Moneda, dado, turnos y temporizador','Guardado automático por acuerdo','Recuperar el duelo sin conexión']],
+ ['Fase 2','Gestor de duelo','RF-101 a RF-112',['Calculadora de LP en uno o dos móviles','Moneda, dado, turnos y temporizador','Guardado automático por acuerdo','Recuperar el duelo sin conexión']],
  ['Fase 3','Recetas','RF-86 a RF-92',['Publicar y versionar','Explorar, filtrar y buscar por carta','Copiar a mis decks','Votos y favoritos']],
  ['Fase 4','Perfil y social','RF-93 a RF-98',['Estadísticas y gráfica de Elo','Récord por deck','Logros, seguir y bloquear']],
  ['Fase 5','Colección','RF-99 y RF-100',['Carpeta de tengo y busco','Coincidencias con amigos y recetas']]];
