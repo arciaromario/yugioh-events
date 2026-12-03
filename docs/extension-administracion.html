@@ -145,7 +145,7 @@ footer{font-size:14px;color:var(--mute)}
 <section class="band" style="padding-top:0">
   <div class="wrap">
     <h2>Modelo de datos propuesto</h2>
-    <p class="lead">Migraciones nuevas en <code>supabase/migrations/</code>. Las 13 funciones de torneo que hoy llaman a <code>require_admin()</code> pasan a comprobar el permiso sobre ese torneo concreto.</p>
+    <p class="lead">Migraciones nuevas en <code>supabase/migrations/</code>. Las 12 funciones de torneo que hoy llaman a <code>require_admin()</code>, más <code>confirm_result</code> (que deja validar al admin con <code>is_admin()</code>), pasan a comprobar el permiso sobre ese torneo concreto. <code>admin_recalc_elo</code> sigue siendo solo de Admin. Crear, publicar y editar un torneo, cambiar roles, desactivar cuentas, la configuración y las temporadas se hacen hoy con escrituras directas a las tablas (protegidas por RLS y por el trigger <code>protect_profile_fields</code>), así que pasan a funciones RPC para poder comprobar el permiso, los límites y escribir en la bitácora.</p>
     <div class="scroll"><table class="stack">
       <thead><tr><th>Tabla o función</th><th>Contenido</th><th>Quién escribe</th></tr></thead>
       <tbody id="model"></tbody>
@@ -204,7 +204,7 @@ document.getElementById('decs').innerHTML=DEC.map(([s,b,p])=>`<div class="dc"><s
 const S={
  'RF-58':['todo','Hoy solo existen player y admin en el enum user_role.'],
  'RF-59':['part','Hoy el Admin ya da y quita el rol Admin desde Usuarios (RF-43) y no puede quitárselo a sí mismo. Falta el rol Organizador y la bitácora.'],
- 'RF-60':['todo','Hoy las 13 funciones de torneo exigen ser Admin (require_admin) y tournaments.created_by se guarda pero no da permisos.'],
+ 'RF-60':['todo','Hoy 12 funciones de torneo exigen ser Admin (require_admin), confirm_result deja validar a cualquier admin y crear, publicar y editar un torneo son escrituras directas permitidas por la política RLS «admin torneos». tournaments.created_by se guarda pero no da permisos.'],
  'RF-61':['todo'],
  'RF-62':['todo'],
  'RF-63':['todo','Hoy los FAB de gestión, inscribir, retirar, fijar resultados y la estructura están dentro de /torneos/[id].'],
@@ -217,7 +217,7 @@ const S={
  'RF-70':['todo'],
  'RF-71':['todo','Hoy /admin vive dentro del layout de jugadores, con su barra inferior.'],
  'RF-72':['todo'],
- 'RF-73':['part','La pantalla Usuarios (RF-43) ya desactiva, reactiva y hace o quita admin. Falta buscador, filtros, ficha del usuario y el rol Organizador.'],
+ 'RF-73':['part','La pantalla Usuarios (RF-43) ya desactiva, reactiva y hace o quita admin. Falta buscador, filtros, ficha del usuario y el rol Organizador. El email, el método de acceso y el último acceso viven en auth.users: hace falta una función SECURITY DEFINER solo para Admin que los devuelva.'],
  'RF-74':['todo'],
  'RF-75':['part','Configuración (RF-44) y el estado del catálogo de cartas (RF-50) ya existen. Falta moverlos y añadir los límites de organizadores.'],
  'RF-76':['part','Crear y borrar temporadas ya existe (RF-38). Falta moverlo a /admin.'],
@@ -275,7 +275,7 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 render();
 
 document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-58. Los marcados como «Parcial» ya existen en la app y solo hay que moverlos o ampliarlos; el resto es nuevo. Los marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
-document.getElementById('stats').innerHTML=[[3,'áreas con su propia navegación'],[3,'roles: Jugador, Organizador, Admin'],[total,'requisitos nuevos'],[n.part,'ya existen en parte'],[13,'funciones de torneo a migrar']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('stats').innerHTML=[[3,'áreas con su propia navegación'],[3,'roles: Jugador, Organizador, Admin'],[total,'requisitos nuevos'],[n.part,'ya existen en parte'],[13,'funciones de torneo a migrar a RPC con permiso por torneo']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const P=[
  ['Reservar, reportar y confirmar sus partidas','y','y','y'],
@@ -306,8 +306,8 @@ document.getElementById('map').innerHTML=MAP.map(([a,b,c])=>`<tr><td><code>${a}<
 const D=[
  ['user_role','Se añade el valor organizer al enum (player, organizer, admin).','Admin, con una RPC que comprueba RF-59'],
  ['tournament_staff','tournament_id, user_id, kind (owner o co), added_by y fecha. Se rellena con el dueño a partir de tournaments.created_by en los torneos que ya existen.','Organizadores del torneo y Admin, mediante RPC'],
- ['can_manage_tournament(id)','Devuelve si el usuario es dueño, co-organizador o Admin. require_tournament_manager(id) lanza el error y sustituye a require_admin() en las 13 funciones de torneo; las políticas RLS de escritura de tournaments, registrations, rounds y matches usan la misma comprobación.','Lectura'],
- ['audit_log','id, fecha, actor_id, ámbito (platform o tournament), tournament_id, acción y detalle en JSON (antes y después). Solo se inserta desde las funciones SECURITY DEFINER; sin políticas de UPDATE ni DELETE.','Solo las funciones del servidor'],
+ ['can_manage_tournament(id)','Devuelve si el usuario es dueño, co-organizador o Admin. require_tournament_manager(id) lanza el error y sustituye a require_admin() en las 12 funciones de torneo y a is_admin() en confirm_result; las políticas RLS de escritura de tournaments, registrations, rounds y matches usan la misma comprobación.','Lectura'],
+ ['audit_log','id, fecha, actor_id, ámbito (platform o tournament), tournament_id, acción y detalle en JSON (antes y después). Solo se inserta desde las funciones SECURITY DEFINER; sin políticas de INSERT, UPDATE ni DELETE para los usuarios. Por eso los cambios que hoy son escrituras directas (roles, desactivar, configuración, temporadas, crear y editar torneos) pasan a RPC.','Solo las funciones del servidor'],
  ['app_settings','Nuevas columnas: máximo de torneos sin terminar por organizador y cupo máximo para organizadores.','Admin']];
 document.getElementById('model').innerHTML=D.map(([a,b,c])=>`<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join('');
 
