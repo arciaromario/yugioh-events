@@ -69,7 +69,7 @@ export function NotificationPrompt() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 z-40" style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) + 1rem)" }}>
+    <div className="pointer-events-none fixed inset-x-0 z-40" style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) + 2.25rem)" }}>
       <div className="mx-auto max-w-xl px-4">
         <div
           role="dialog"

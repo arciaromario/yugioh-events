@@ -36,8 +36,8 @@ function FabSlot({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="pointer-events-none fixed inset-x-0 z-10"
-      // Las áreas de gestión, sin barra inferior, cambian la altura y el ancho con variables CSS.
-      style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 1rem))" }}
+      // 2.25rem: por encima del botón Jugar, que sobresale 1.5rem de la barra. Las áreas de gestión, sin barra inferior, cambian la altura y el ancho con variables CSS.
+      style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 2.25rem))" }}
     >
       <div className="mx-auto flex max-w-[var(--fab-max,36rem)] justify-end px-4">{children}</div>
     </div>

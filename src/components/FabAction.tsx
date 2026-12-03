@@ -37,7 +37,7 @@ export function FabAction({ label, icon, action, confirm }: {
   });
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 z-30" style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 1rem))" }}>
+    <div className="pointer-events-none fixed inset-x-0 z-30" style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 2.25rem))" }}>
       <div className="mx-auto flex max-w-[var(--fab-max,36rem)] flex-col items-end gap-2 px-4">
         {open && confirm && (
           <div role="dialog" aria-modal="false" aria-labelledby="fab-confirm-title"
