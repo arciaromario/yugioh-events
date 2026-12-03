@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { DuelSummaryCard } from "@/components/DuelSummaryCard";
 import { HistoryRow } from "@/components/HistoryRow";
 import { Empty, PageHeader, buttonClass, inputClass } from "@/components/ui";
+import { loadSummaries } from "@/lib/duelSummaries";
+import { formatDate } from "@/lib/datetime";
 import { loadHeadToHead } from "@/lib/history";
 import { getSessionProfile } from "@/lib/supabase/server";
 
@@ -27,6 +30,9 @@ export default async function CaraACaraPage({ params, searchParams }: {
     : me && me.id !== a.id ? all.find((p) => p.id === me.id) : undefined;
   const h2h = b && b.id !== a.id ? await loadHeadToHead(supabase, a.id, b.id) : null;
   const played = h2h ? h2h.wins + h2h.draws + h2h.losses : 0;
+  // Los tres últimos duelos jugados con el gestor (RF-109).
+  const summaries = h2h ? await loadSummaries(supabase, h2h.matches.map((m) => m.id)) : new Map();
+  const withSummary = h2h ? h2h.matches.filter((m) => summaries.has(m.id)).slice(0, 3) : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -75,6 +81,12 @@ export default async function CaraACaraPage({ params, searchParams }: {
                   {h2h.matches.map((m) => <HistoryRow key={m.id} m={m} showRival={false} />)}
                 </ol>
               </section>
+              {withSummary.map((m) => {
+                const st = summaries.get(m.id)!;
+                const names: [string, string] = st.player1Id === a.id ? [a.alias, b.alias] : [b.alias, a.alias];
+                return <DuelSummaryCard key={m.id} summary={st.summary} names={names}
+                  title={`${m.tournamentId ? m.tournament : "Duelo"} del ${formatDate(m.playedAt)}`} />;
+              })}
             </>
           ) : (
             <Empty>{a.alias} y {b.alias} todavía no se han enfrentado.</Empty>

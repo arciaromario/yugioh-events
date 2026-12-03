@@ -1,9 +1,9 @@
-import { ChevronRight, Swords, Trophy } from "lucide-react";
+import { Calculator, ChevronRight, Megaphone, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import { Fab } from "@/components/Fab";
 import { Empty, PageHeader } from "@/components/ui";
 import { NEEDS_ME } from "@/lib/domain/duels";
-import { loadMyDuels } from "@/lib/duels";
+import { loadMyDuels, loadOpenChallenges } from "@/lib/duels";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { DuelRow } from "./DuelRow";
 
@@ -12,10 +12,11 @@ import { DuelRow } from "./DuelRow";
  * (RF-81). Primero lo que te pide algo, luego lo que espera a otro y al final lo cerrado.
  */
 export default async function DuelosPage() {
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user, profile } = await getSessionProfile();
   const me = user!.id;
-  const [duels, { data: tm }] = await Promise.all([
+  const [duels, openOnes, { data: tm }] = await Promise.all([
     loadMyDuels(supabase, me),
+    loadOpenChallenges(supabase, me, profile?.elo ?? 0),
     supabase.from("matches")
       .select("id, tournaments!inner(name), rounds(number, phase), p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias), player1_id")
       .or(`player1_id.eq.${me},player2_id.eq.${me}`)
@@ -51,9 +52,21 @@ export default async function DuelosPage() {
         </Link>
       )}
 
+      {openOnes.length > 0 && (
+        <section aria-labelledby="sec-open" className="flex flex-col gap-1">
+          <h2 id="sec-open" className="flex items-center gap-2 font-display text-lg font-bold">
+            <Megaphone aria-hidden className="size-5 text-brand" /> Buscan duelo
+            <span className="font-sans text-sm font-semibold text-mute tabular-nums">{openOnes.length}</span>
+          </h2>
+          <ol className="divide-y divide-line border-y border-line">
+            {openOnes.map(({ duel, fits }) => <DuelRow key={duel.id} duel={duel} phase="open" me={me} fits={fits} />)}
+          </ol>
+        </section>
+      )}
+
       {duels.length === 0 ? (
         <Empty icon={Swords} title="Reta a un amigo">
-          Los duelos amistosos cuentan para el Elo como una partida de torneo. Elige rival, Bo1 o Bo3, y cuando terminéis ponéis el resultado.
+          Los duelos amistosos cuentan para el Elo como una partida de torneo. Elige rival o publica un reto abierto, Bo1 o Bo3, y cuando terminéis ponéis el resultado.
         </Empty>
       ) : (
         <>
@@ -62,6 +75,15 @@ export default async function DuelosPage() {
           {closed.length > 0 && <Section id="closed" title="Últimos duelos" duels={closed} me={me} />}
         </>
       )}
+
+      <Link href="/duelos/calculadora" className="flex min-h-14 items-center gap-3 rounded-xl border border-line px-4 py-3 hover:border-brand">
+        <Calculator aria-hidden className="size-5 shrink-0 text-brand" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Calculadora libre</span>
+          <span className="block text-sm text-mute">LP, moneda, dado y tiempo para una partida que no cuenta.</span>
+        </span>
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
+      </Link>
 
       <Fab href="/duelos/nuevo" label="Retar" icon={Swords} />
     </div>
