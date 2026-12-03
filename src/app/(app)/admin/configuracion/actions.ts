@@ -30,6 +30,15 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   if (!(elo.ranking_min_matches >= 0 && elo.ranking_min_matches <= 50)) return { error: "El mínimo para el ranking va de 0 a 50 partidas." };
   if (!(elo.confirm_timeout_minutes >= 1 && elo.confirm_timeout_minutes <= 1440)) return { error: "El aviso de resultados sin confirmar va de 1 a 1440 minutos." };
 
+  const duels = {
+    duel_weekly_cap: int(form, "duel_weekly_cap"),
+    challenge_ttl_hours: int(form, "challenge_ttl_hours"),
+    max_pending_challenges: int(form, "max_pending_challenges"),
+  };
+  if (!(duels.duel_weekly_cap >= 0 && duels.duel_weekly_cap <= 50)) return { error: "Los duelos con Elo por semana van de 0 a 50." };
+  if (!(duels.challenge_ttl_hours >= 1 && duels.challenge_ttl_hours <= 336)) return { error: "Las horas para responder un reto van de 1 a 336 (dos semanas)." };
+  if (!(duels.max_pending_challenges >= 1 && duels.max_pending_challenges <= 50)) return { error: "Los retos sin respuesta van de 1 a 50." };
+
   const maxes = form.getAll("row_max"), rounds = form.getAll("row_rounds"), tops = form.getAll("row_top");
   const table: FormatRow[] = maxes.map((m, i) => ({
     max: Number(m), rounds: Number(rounds[i]), top: Number(tops[i]) as (typeof TOP_SIZES)[number],
@@ -38,7 +47,7 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   if (tableError) return { error: tableError };
 
   const { error } = await supabase.from("app_settings")
-    .update({ ...elo, game_formats: formats, format_table: table }).eq("id", 1);
+    .update({ ...elo, ...duels, game_formats: formats, format_table: table }).eq("id", 1);
   if (error) return { error: "No se pudo guardar la configuración." };
 
   let extra = "";

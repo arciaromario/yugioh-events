@@ -34,9 +34,9 @@ async function settings(supabase: SupabaseClient) {
   return { cfg, minMatches: data?.ranking_min_matches ?? 5 };
 }
 
-/** Suma los cambios del último torneo de cada jugador: rows en orden cronológico inverso. */
-function lastTournamentDelta(rows: { player_id: string; delta: number; tournament_id: string }[]) {
-  const last = new Map<string, { tournament: string; delta: number }>();
+/** Suma los cambios del último torneo de cada jugador (o de su última racha de duelos amistosos, con torneo null): rows en orden cronológico inverso. */
+function lastTournamentDelta(rows: { player_id: string; delta: number; tournament_id: string | null }[]) {
+  const last = new Map<string, { tournament: string | null; delta: number }>();
   for (const r of rows) {
     const cur = last.get(r.player_id);
     if (!cur) last.set(r.player_id, { tournament: r.tournament_id, delta: r.delta });
@@ -63,7 +63,7 @@ export async function loadHistoricRanking(supabase: SupabaseClient): Promise<Ran
     supabase.from("elo_history").select("player_id, delta, created_at, match:matches(tournament_id)").order("created_at", { ascending: false }),
   ]);
   const byId = new Map((stats ?? []).map((s) => [s.player_id, s]));
-  const last = lastTournamentDelta(((history ?? []) as unknown as { player_id: string; delta: number; match: { tournament_id: string } }[])
+  const last = lastTournamentDelta(((history ?? []) as unknown as { player_id: string; delta: number; match: { tournament_id: string | null } }[])
     .map((h) => ({ player_id: h.player_id, delta: h.delta, tournament_id: h.match.tournament_id })));
 
   return rank(((profiles ?? []) as (Profile & { elo: number; matches_played: number })[]).map((p) => {
@@ -92,14 +92,14 @@ export async function loadSeasonRanking(supabase: SupabaseClient, season: Season
     supabase.from("matches")
       .select(`player1_id, player2_id, player1_games, player2_games, tournament_id,
         p1:profiles!matches_player1_id_fkey(id, alias, avatar_url, is_active), p2:profiles!matches_player2_id_fkey(id, alias, avatar_url, is_active)`)
-      .eq("status", "confirmed").eq("walkover", false).not("player2_id", "is", null)
+      .eq("status", "confirmed").eq("walkover", false).eq("counts_for_elo", true).not("player2_id", "is", null)
       .gte("confirmed_at", from).lt("confirmed_at", to)
       .order("confirmed_at").order("created_at").order("table_number"),
     supabase.from("registrations").select("player_id, tournaments!inner(status, starts_at)")
       .eq("final_position", 1).eq("tournaments.status", "finished")
       .gte("tournaments.starts_at", from).lt("tournaments.starts_at", to),
   ]);
-  type M = { player1_id: string; player2_id: string; player1_games: number; player2_games: number; tournament_id: string;
+  type M = { player1_id: string; player2_id: string; player1_games: number; player2_games: number; tournament_id: string | null;
     p1: Profile & { is_active: boolean }; p2: Profile & { is_active: boolean } };
   const matches = (rows ?? []) as unknown as M[];
 
@@ -110,7 +110,7 @@ export async function loadSeasonRanking(supabase: SupabaseClient, season: Season
 
   const people = new Map<string, Profile & { is_active: boolean }>();
   const record = new Map<string, { w: number; d: number; l: number }>();
-  const hist: { player_id: string; delta: number; tournament_id: string }[] = [];
+  const hist: { player_id: string; delta: number; tournament_id: string | null }[] = [];
   matches.forEach((m, i) => {
     people.set(m.p1.id, m.p1); people.set(m.p2.id, m.p2);
     for (const [me, mine, theirs] of [[m.player1_id, m.player1_games, m.player2_games], [m.player2_id, m.player2_games, m.player1_games]] as const) {

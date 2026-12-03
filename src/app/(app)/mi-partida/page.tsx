@@ -22,6 +22,7 @@ export default async function MiPartidaPage() {
       p1:profiles!matches_player1_id_fkey(alias, elo), p2:profiles!matches_player2_id_fkey(alias, elo)`)
     .or(`player1_id.eq.${user!.id},player2_id.eq.${user!.id}`)
     .in("status", ["pending", "reported", "disputed"])
+    .not("tournament_id", "is", null) // los duelos amistosos van en /duelos
     .order("created_at", { ascending: false })
     .limit(1);
   const m = (data?.[0] ?? null) as unknown as MatchRow | null;

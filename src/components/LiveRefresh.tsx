@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const TABLES = ["matches", "registrations", "tournaments"] as const;
+const TABLES = ["matches", "registrations", "tournaments", "challenges"] as const;
 const DEBOUNCE_MS = 500;
 
 /**

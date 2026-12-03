@@ -1,0 +1,97 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { ActionState } from "@/app/actions";
+import { createClient } from "@/lib/supabase/server";
+
+const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const UUID = /^[0-9a-f-]{36}$/i;
+
+function refresh(challengeId?: string) {
+  revalidatePath("/duelos");
+  if (challengeId) revalidatePath(`/duelos/${challengeId}`);
+}
+
+/** Lanza un reto (RF-79). Las reglas (límites, rival activo, deck propio) las valida Postgres. */
+export async function sendChallenge(_: ActionState, form: FormData): Promise<ActionState> {
+  const rival = text(form, "rival");
+  const bestOf = Number(text(form, "best_of"));
+  const deck = text(form, "deck");
+  const message = text(form, "message");
+  const rematchOf = text(form, "rematch_of");
+  if (!UUID.test(rival)) return { error: "Elige a quién quieres retar." };
+  if (bestOf !== 1 && bestOf !== 3) return { error: "Elige Bo1 o Bo3." };
+  if (message.length > 200) return { error: "El mensaje admite como máximo 200 caracteres." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("send_challenge", {
+    p_to: rival, p_best_of: bestOf, p_message: message || null,
+    p_deck: UUID.test(deck) ? deck : null, p_rematch_of: UUID.test(rematchOf) ? rematchOf : null,
+  });
+  if (error) return { error: error.message };
+  refresh();
+  redirect(`/duelos/${data}`);
+}
+
+/** Revancha con un toque (RF-84): el mismo formato, contra el mismo rival. */
+export async function rematch(challengeId: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Tu sesión ha caducado. Vuelve a entrar." };
+  const { data: c } = await supabase.from("challenges").select("from_id, to_id, best_of").eq("id", challengeId).maybeSingle();
+  if (!c) return { error: "Duelo no encontrado." };
+  const { data, error } = await supabase.rpc("send_challenge", {
+    p_to: c.from_id === user.id ? c.to_id : c.from_id, p_best_of: c.best_of, p_rematch_of: challengeId,
+  });
+  if (error) return { error: error.message };
+  refresh(challengeId);
+  redirect(`/duelos/${data}`);
+}
+
+/** Duelos con Elo que te quedan esta semana contra un rival (para avisar antes de retar). */
+export async function duelEloLeft(rival: string): Promise<number | null> {
+  if (!UUID.test(rival)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("duel_elo_left", { p_rival: rival });
+  return error ? null : (data as number);
+}
+
+async function call(fn: string, args: Record<string, unknown>, challengeId: string, ok: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc(fn, args);
+  if (error) return { error: error.message };
+  refresh(challengeId);
+  return { ok };
+}
+
+export async function respondChallenge(challengeId: string, accept: boolean): Promise<ActionState> {
+  return call("respond_challenge", { p_challenge: challengeId, p_accept: accept }, challengeId,
+    accept ? "Reto aceptado. ¡A jugar!" : "Reto rechazado.");
+}
+
+export async function cancelChallenge(challengeId: string): Promise<ActionState> {
+  return call("cancel_challenge", { p_challenge: challengeId }, challengeId, "Cancelado.");
+}
+
+export async function reportDuel(challengeId: string, matchId: string, mine: number, theirs: number): Promise<ActionState> {
+  return call("report_duel", { p_match: matchId, p_my_games: mine, p_their_games: theirs }, challengeId,
+    "Resultado enviado. Falta que tu rival lo confirme.");
+}
+
+export async function confirmDuel(challengeId: string, matchId: string): Promise<ActionState> {
+  return call("confirm_duel", { p_match: matchId }, challengeId, "Resultado confirmado.");
+}
+
+export async function disputeDuel(challengeId: string, matchId: string): Promise<ActionState> {
+  return call("dispute_duel", { p_match: matchId }, challengeId, "Disputa enviada. Un admin decidirá el resultado.");
+}
+
+export async function adminResolveDuel(challengeId: string, matchId: string, p1: number, p2: number): Promise<ActionState> {
+  return call("admin_resolve_duel", { p_match: matchId, p_player1_games: p1, p_player2_games: p2 }, challengeId,
+    "Duelo cerrado con ese resultado.");
+}
+
+export async function adminVoidDuel(challengeId: string, matchId: string): Promise<ActionState> {
+  return call("admin_void_duel", { p_match: matchId }, challengeId, "Duelo anulado.");
+}
