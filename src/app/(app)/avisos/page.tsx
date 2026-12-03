@@ -22,7 +22,7 @@ export default async function AvisosPage() {
       <PushToggle />
       {items.length === 0 ? (
         <Empty icon={BellOff} title="No tienes avisos">
-          Aquí verás tus emparejamientos, los resultados que reporte tu rival y los cambios en tus torneos.
+          Aquí verás los retos a duelo, tus emparejamientos, los resultados que reporte tu rival y los cambios en tus torneos.
         </Empty>
       ) : (
         <AvisosList items={items} />

@@ -1,4 +1,4 @@
-import { Ban, CheckCheck, ClipboardCheck, Swords, Ticket, Bell, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, CheckCheck, ClipboardCheck, Swords, Ticket, Bell, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -12,6 +12,17 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   result_resolved: { icon: CheckCheck, tone: "ok" },
   waitlist_promoted: { icon: Ticket, tone: "ok" },
   tournament_cancelled: { icon: Ban, tone: "danger" },
+  // Duelos amistosos (docs/extension-jugador.html)
+  challenge_received: { icon: Swords, tone: "brand" },
+  challenge_accepted: { icon: Swords, tone: "ok" },
+  challenge_declined: { icon: X, tone: "gold" },
+  challenge_cancelled: { icon: Ban, tone: "danger" },
+  challenge_expired: { icon: X, tone: "gold" },
+  duel_reported: { icon: ClipboardCheck, tone: "gold" },
+  duel_confirmed: { icon: CheckCheck, tone: "ok" },
+  duel_disputed: { icon: AlertTriangle, tone: "danger" },
+  duel_resolved: { icon: CheckCheck, tone: "ok" },
+  duel_cancelled: { icon: Ban, tone: "danger" },
 };
 
 const TONE_CLASS: Record<Tone, string> = {

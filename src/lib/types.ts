@@ -77,7 +77,7 @@ export interface RecentMatch {
   their_games: number;
   delta: number;
   elo_after: number;
-  tournament_id: string;
+  tournament_id: string | null; // null = duelo amistoso
   tournament: string;
   round: string;
 }

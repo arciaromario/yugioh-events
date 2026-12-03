@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarRange, ChevronRight, Clock, Plus, Settings, UsersRound, type LucideIcon } from "lucide-react";
+import { AlertTriangle, CalendarRange, ChevronRight, Clock, Plus, Settings, Swords, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StatusPill } from "@/components/StatusPill";
@@ -29,7 +29,7 @@ export default async function PanelPage() {
   const { supabase, profile } = await getSessionProfile();
   if (profile?.role !== "admin") redirect("/torneos");
 
-  const [settings, { data: openData }, { data: tData }] = await Promise.all([
+  const [settings, { data: openData }, { data: tData }, { data: duelData, error: duelError }] = await Promise.all([
     loadSettings(supabase),
     supabase.from("matches")
       .select(`id, status, reported_at, table_number, player1_games, player2_games,
@@ -42,7 +42,16 @@ export default async function PanelPage() {
       .in("status", ["draft", "published", "registration_closed", "swiss", "top_cut"])
       .eq("registrations.status", "confirmed")
       .order("starts_at"),
+    // Duelos amistosos en disputa: los decide un admin que no juegue (RF-82).
+    supabase.from("matches")
+      .select("id, challenge_id, player1_games, player2_games, p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias)")
+      .eq("status", "disputed").not("challenge_id", "is", null)
+      .order("reported_at"),
   ]);
+  if (duelError) throw new Error(`No se pudieron cargar los duelos en disputa: ${duelError.message}`);
+  const duelDisputes = (duelData ?? []) as unknown as {
+    id: string; challenge_id: string; player1_games: number; player2_games: number; p1: { alias: string }; p2: { alias: string };
+  }[];
   const open = (openData ?? []) as unknown as OpenMatch[];
   const tournaments = (tData ?? []) as (Tournament & { registrations: { count: number }[] })[];
   const disputes = open.filter((m) => m.status === "disputed");
@@ -66,7 +75,7 @@ export default async function PanelPage() {
       progress.set(t.id, p);
     }
   }
-  const attention = disputes.length + overdue.length + fewPlayers.length;
+  const attention = disputes.length + overdue.length + fewPlayers.length + duelDisputes.length;
 
   return (
     <div className="flex flex-col gap-8">
@@ -93,6 +102,19 @@ export default async function PanelPage() {
         ) : (
           <ul className="flex flex-col gap-2">
             {disputes.map((m) => <MatchItem key={m.id} m={m} tone="danger" label="En disputa" />)}
+            {duelDisputes.map((m) => (
+              <li key={m.id}>
+                <Link href={`/duelos/${m.challenge_id}`} className="flex min-h-14 items-center gap-3 rounded-xl border border-danger/40 bg-danger/5 px-4 py-2">
+                  <Swords aria-hidden className="size-5 shrink-0 text-danger" />
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="block truncate font-semibold">{m.p1.alias} {m.player1_games}-{m.player2_games} {m.p2.alias}</span>
+                    <span className="block truncate text-mute">Duelo amistoso</span>
+                    <span className="block text-xs font-semibold text-danger">En disputa</span>
+                  </span>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
+                </Link>
+              </li>
+            ))}
             {overdue.map((m) => <MatchItem key={m.id} m={m} tone="gold" label={`Sin confirmar hace más de ${settings.confirm_timeout_minutes} min`} />)}
             {reported.filter((m) => !overdue.includes(m)).map((m) => <MatchItem key={m.id} m={m} tone="mute" label="Esperando al rival" />)}
             {fewPlayers.map((t) => (
