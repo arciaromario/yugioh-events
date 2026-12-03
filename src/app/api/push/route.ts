@@ -23,6 +23,9 @@ interface Payload {
   subscriptions?: Subscription[];
 }
 
+/** Valor de una variable de entorno sin espacios ni comillas pegadas por error. */
+const env = (name: string) => process.env[name]?.trim().replace(/^["']|["']$/g, "") || undefined;
+
 function sameSecret(a: string | null, b: string | undefined): boolean {
   if (!a || !b) return false;
   const x = Buffer.from(a);
@@ -31,8 +34,8 @@ function sameSecret(a: string | null, b: string | undefined): boolean {
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.PUSH_WEBHOOK_SECRET;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const secret = env("PUSH_WEBHOOK_SECRET");
+  const privateKey = env("VAPID_PRIVATE_KEY");
   if (!secret || !privateKey) return Response.json({ error: "Push sin configurar" }, { status: 503 });
   if (!sameSecret(request.headers.get("x-push-secret"), secret)) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
@@ -47,7 +50,15 @@ export async function POST(request: Request) {
   const subscriptions = (data.subscriptions ?? []).filter((s) => s?.endpoint?.startsWith("https://") && s.keys);
   if (subscriptions.length === 0) return Response.json({ sent: 0 });
 
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "https://yugioh-events.vercel.app", VAPID_PUBLIC_KEY, privateKey);
+  try {
+    webpush.setVapidDetails(env("VAPID_SUBJECT") ?? "https://yugioh-events.vercel.app", VAPID_PUBLIC_KEY.trim(), privateKey);
+  } catch (e) {
+    // Clave VAPID o VAPID_SUBJECT mal configurados en Vercel: el motivo queda en la
+    // respuesta (visible en net._http_response de Supabase) sin mostrar la clave.
+    const reason = e instanceof Error ? e.message : String(e);
+    console.error("VAPID mal configurado:", reason);
+    return Response.json({ error: `VAPID mal configurado: ${reason}` }, { status: 500 });
+  }
   const payload = JSON.stringify({
     title: data.title ?? "Yugioh Events",
     body: data.body ?? "",
