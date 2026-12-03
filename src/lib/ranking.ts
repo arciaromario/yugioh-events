@@ -34,13 +34,16 @@ async function settings(supabase: SupabaseClient) {
   return { cfg, minMatches: data?.ranking_min_matches ?? 5 };
 }
 
-/** Suma los cambios del último torneo de cada jugador (o de su última racha de duelos amistosos, con torneo null): rows en orden cronológico inverso. */
+/** Suma los cambios del último torneo de cada jugador (o de su última racha seguida de duelos amistosos, con torneo null): rows en orden cronológico inverso. */
 function lastTournamentDelta(rows: { player_id: string; delta: number; tournament_id: string | null }[]) {
-  const last = new Map<string, { tournament: string | null; delta: number }>();
+  const last = new Map<string, { tournament: string | null; delta: number; closed: boolean }>();
   for (const r of rows) {
     const cur = last.get(r.player_id);
-    if (!cur) last.set(r.player_id, { tournament: r.tournament_id, delta: r.delta });
+    if (!cur) last.set(r.player_id, { tournament: r.tournament_id, delta: r.delta, closed: false });
+    else if (cur.closed) continue;
+    // Solo el último evento seguido: en cuanto aparece otro, ese jugador queda cerrado.
     else if (cur.tournament === r.tournament_id) cur.delta += r.delta;
+    else cur.closed = true;
   }
   return last;
 }

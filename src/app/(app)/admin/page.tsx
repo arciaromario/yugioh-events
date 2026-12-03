@@ -29,7 +29,7 @@ export default async function PanelPage() {
   const { supabase, profile } = await getSessionProfile();
   if (profile?.role !== "admin") redirect("/torneos");
 
-  const [settings, { data: openData }, { data: tData }, { data: duelData }] = await Promise.all([
+  const [settings, { data: openData }, { data: tData }, { data: duelData, error: duelError }] = await Promise.all([
     loadSettings(supabase),
     supabase.from("matches")
       .select(`id, status, reported_at, table_number, player1_games, player2_games,
@@ -48,6 +48,7 @@ export default async function PanelPage() {
       .eq("status", "disputed").not("challenge_id", "is", null)
       .order("reported_at"),
   ]);
+  if (duelError) throw new Error(`No se pudieron cargar los duelos en disputa: ${duelError.message}`);
   const duelDisputes = (duelData ?? []) as unknown as {
     id: string; challenge_id: string; player1_games: number; player2_games: number; p1: { alias: string }; p2: { alias: string };
   }[];

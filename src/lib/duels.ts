@@ -81,7 +81,8 @@ export function scoreFor(d: Duel, me: string): { mine: number; theirs: number } 
 
 export async function loadDuel(supabase: SupabaseClient, id: string): Promise<Duel | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data } = await supabase.from("challenges").select(SELECT).eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("challenges").select(SELECT).eq("id", id).maybeSingle();
+  if (error) throw new Error(`No se pudo cargar el duelo: ${error.message}`);
   return data ? toDuel(data as unknown as Raw) : null;
 }
 
@@ -97,6 +98,8 @@ export async function loadMyDuels(supabase: SupabaseClient, me: string) {
     supabase.from("challenges").select(SELECT).or(mine).in("status", ["accepted", "declined", "cancelled", "expired"])
       .order("created_at", { ascending: false }).limit(30),
   ]);
+  const failed = open.error ?? closed.error;
+  if (failed) throw new Error(`No se pudieron cargar tus duelos: ${failed.message}`);
   const all = [...(open.data ?? []), ...(closed.data ?? [])] as unknown as Raw[];
   const seen = new Set<string>();
   const duels = all.filter((r) => !seen.has(r.id) && seen.add(r.id)).map(toDuel);

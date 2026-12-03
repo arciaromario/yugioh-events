@@ -25,7 +25,9 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
   const left = d.from.id === viewer ? d.from : d.to;
   const right = d.from.id === viewer ? d.to : d.from;
   const s = scoreFor(d, viewer);
-  const canDecide = profile?.role === "admin" && profile.is_active && !playing && d.match && d.match.status !== "confirmed";
+  const isAdmin = profile?.role === "admin";
+  // Un admin que no juega solo decide un duelo con resultado reportado o en disputa (RF-82).
+  const canDecide = isAdmin && profile.is_active && !playing && (d.match?.status === "reported" || d.match?.status === "disputed");
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,9 +58,10 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
         </p>
       </div>
 
-      {(d.message || d.deck) && (
+      {((d.message && (playing || isAdmin)) || d.deck) && (
         <div className="flex flex-col gap-3">
-          {d.message && (
+          {/* El mensaje del reto es entre los dos jugadores: no se enseña a quien solo mira. */}
+          {d.message && (playing || isAdmin) && (
             <blockquote className="border-l-2 border-brand pl-3">
               <p className="whitespace-pre-line">{d.message}</p>
               <footer className="mt-1 text-xs text-mute">{d.from.alias}</footer>
