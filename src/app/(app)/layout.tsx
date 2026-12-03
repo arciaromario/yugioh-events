@@ -1,5 +1,6 @@
 import { LogOut, UserX } from "lucide-react";
 import { signOut } from "@/app/actions";
+import { AndroidAppBanner } from "@/components/AndroidAppBanner";
 import { AppBar } from "@/components/AppBar";
 import { BottomNav } from "@/components/BottomNav";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -46,6 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         className="mx-auto max-w-xl px-4 pb-44"
         style={{ "--main-pt": "1.25rem", paddingTop: "var(--main-pt)" } as React.CSSProperties}
       >
+        <AndroidAppBanner className="mb-4" />
         {ready ? children : <SetupNotice />}
       </main>
       <BottomNav />
