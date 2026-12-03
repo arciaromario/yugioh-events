@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extensión: administración</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: requisitos de la siguiente fase, para revisar entre amigos antes de programar
+   IDEA tres mostradores de un mismo local: la mesa de juego, la mesa del organizador y la oficina
+   PICTURE las tres áreas de la app como cartas: quién entra, qué hace y desde dónde se llega
+   COLOUR mismo sistema que requisitos.html: blanco, tinta, azul reverso de carta #1d3fbf, oro #c99a06
+   TYPE Space Grotesk + Inter
+   LAYOUT resumen y áreas arriba, decisiones, requisitos filtrables, matriz de permisos, mapa de pantallas, modelo de datos y fases */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f16);--ink:light-dark(#14121a,#eceaf4);--mute:light-dark(#5a5868,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--blue:light-dark(#1d3fbf,#7d97ff);--blueBg:light-dark(#1d3fbf,#1a2766);--gold:light-dark(#8a6800,#e8b923);--goldBg:light-dark(#fff6d6,#2b2410);--card:light-dark(#f5f6fb,#161827);--green:light-dark(#11743f,#5fd38d);--greenBg:light-dark(#e3f6ea,#10291b);--red:light-dark(#a3241b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:18px;margin:22px 0 8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--blueBg);color:#fff}
+.hero p{max-width:66ch;color:#dfe5ff;font-size:17px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid #e8b923;padding-top:8px}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px;color:#c9d2ff}
+.flow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 2px 8px}
+.st{flex:1 0 160px;scroll-snap-align:start;background:#fff;color:#14121a;border-radius:10px;padding:10px;border:3px solid #e8b923;display:flex;flex-direction:column;gap:6px;min-height:210px}
+.st .art{height:62px;border-radius:5px;display:grid;place-items:center;font:700 24px "Space Grotesk",sans-serif;color:#fff}
+.st h4{margin:0;font:700 15px/1.2 "Space Grotesk",sans-serif}
+.st p{margin:0;font-size:13px;color:#4a4858;line-height:1.4}
+.st .who{margin-top:auto;font-size:13px;font-weight:600;border-top:1px solid #ddd;padding-top:6px}
+.note{font-size:14px;color:#c9d2ff;margin-top:6px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 10px}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin-top:14px}
+.dc{background:var(--goldBg);border-radius:10px;padding:14px 16px}
+.dc small{display:block;font-size:13px;font-weight:600;color:var(--gold)}
+.dc b{display:block;font:700 18px/1.25 "Space Grotesk",sans-serif;margin:2px 0 6px}
+.dc p{margin:0;font-size:14.5px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px;margin-top:14px}
+.zone{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.zone b{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--blue)}
+.zone .n{font:700 28px/1 "Space Grotesk",sans-serif;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.zone p{margin:6px 0 0;font-size:15px}
+.slots{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
+.slots i{width:9px;height:13px;border-radius:2px;background:var(--blue)}
+.slots i.o{background:transparent;border:1px dashed var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.filters button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mod{border-top:1px solid var(--line);padding-top:6px;margin-top:26px}
+.mod h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod h3 small{font:600 13px Inter,sans-serif;color:var(--mute)}
+.rf{display:grid;grid-template-columns:4.4em minmax(0,1fr) 6.6em;grid-template-areas:"id text state";gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rf code{grid-area:id;font:600 13px/1.9 "Space Grotesk",monospace;color:var(--blue);white-space:nowrap}
+.rf div{grid-area:text;font-size:15.5px}
+.rf .state{grid-area:state}
+.rf ul{margin:4px 0 0;padding-left:18px}
+.rf .why{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.rf.done code{color:var(--green)}
+.state{justify-self:end;align-self:start;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap;margin-top:3px}
+.state.done{background:var(--greenBg);color:var(--green)}
+.state.part{background:var(--goldBg);color:var(--gold)}
+.state.todo{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap;background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td code,p code,li code{font:600 13.5px "Space Grotesk",monospace;color:var(--blue);overflow-wrap:anywhere}
+.quote{border-left:3px solid var(--red);padding:6px 0 6px 14px;margin:12px 0;font-size:15px}
+.quote b{color:var(--red)}
+.fine{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fine li,.out li{margin:6px 0}
+footer{font-size:14px;color:var(--mute)}
+.perm td.c{text-align:center;font:700 16px "Space Grotesk",sans-serif;white-space:nowrap}
+.perm td.c.y{color:var(--green)}.perm td.c.n{color:var(--mute)}.perm td.c.p{color:var(--gold);font:600 13px/1.3 Inter,sans-serif;white-space:normal}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px;margin-top:14px}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.phase b{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--blue)}
+.phase small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:2px 0 6px}
+.phase ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.rf{grid-template-columns:auto 1fr;grid-template-areas:"id state" "text text";gap:2px 10px}.rf .state{justify-self:start}.st{flex-basis:150px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12.5px}}
+</style>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>Extensión: administración separada de la gestión de torneos</h1>
+    <p>Hoy un único rol, Admin, hace todo: gestiona la plataforma y organiza cada torneo, y sus pantallas están mezcladas con las del jugador. Esta fase separa la app en tres áreas con su propia navegación: la de jugadores, la de organizar torneos y la de administración. También prepara un rol nuevo, Organizador, que podrá crear y llevar sus torneos sin tocar usuarios, Elo ni configuración.</p>
+    <div class="stats" id="stats"></div>
+    <div class="flow" id="flow" aria-label="Las tres áreas de la app"></div>
+    <div class="note">Las tres áreas de la app. Desliza en el móvil para verlas todas.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Decisiones propuestas</h2>
+    <p class="lead">Son la propuesta por defecto. Se aplican así si no decís otra cosa antes de programar.</p>
+    <div class="decs" id="decs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Requisitos funcionales</h2>
+    <p class="lead" id="rflead"></p>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por estado"></div>
+    <div id="rfs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Quién puede hacer qué</h2>
+    <p class="lead">Los roles se suman: un Organizador también juega y un Admin puede hacer todo. Cada fila se valida en Postgres, no solo en la interfaz.</p>
+    <div class="scroll"><table class="perm">
+      <thead><tr><th>Acción</th><th>Jugador</th><th>Organizador</th><th>Admin</th></tr></thead>
+      <tbody id="perm"></tbody>
+    </table></div>
+    <p class="lead" style="margin-top:10px;font-size:14px">✓ sí · – no · «Sus torneos»: solo en los torneos que organiza, como dueño o co-organizador.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Dónde queda cada pantalla</h2>
+    <p class="lead">Lo que ya existe no se reescribe: se mueve a su área y cambia quién puede entrar.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Hoy</th><th>Después</th><th>Cambio</th></tr></thead>
+      <tbody id="map"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Modelo de datos propuesto</h2>
+    <p class="lead">Migraciones nuevas en <code>supabase/migrations/</code>. Las 13 funciones de torneo que hoy llaman a <code>require_admin()</code> pasan a comprobar el permiso sobre ese torneo concreto.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Tabla o función</th><th>Contenido</th><th>Quién escribe</th></tr></thead>
+      <tbody id="model"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Fases</h2>
+    <p class="lead">Cada fase se puede publicar sola. La primera no cambia permisos: solo ordena la app.</p>
+    <div class="phases" id="phases"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Requisitos no funcionales</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Estado</th></tr></thead>
+        <tbody id="rnf"></tbody>
+      </table></div>
+    </div>
+    <div class="fine">
+      <h2>Fuera de esta fase</h2>
+      <ul class="out">
+        <li>Varios grupos o comunidades separadas en la misma app</li>
+        <li>Torneos casuales que no cuenten para el Elo</li>
+        <li>Pagos o inscripciones con cuota</li>
+        <li>Permisos a medida por persona (más allá de los tres roles)</li>
+        <li>Subdominio propio para la administración (se puede añadir después con un rewrite)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44) y a la extensión de cartas y decks (RF-45 a RF-57). Los IDs continúan desde RF-58 y los no funcionales desde RNF-15. Todavía no hay nada programado de esta fase.</div></footer>
+
+<script>
+{
+const flow=[
+ ['Jugadores','♠','#1d3fbf','Torneos, ranking, cartas, decks, mi partida y perfil. Reservar, reportar y confirmar. Sin ningún control de gestión.','Todos · rutas de siempre'],
+ ['Organizar torneos','⚑','#7a1fa2','Mis torneos, crear, inscritos, rondas, resultados, disputas y ajustes de cada torneo.','Organizador y Admin · /organizar'],
+ ['Administración','⚙','#3a2e8c','Usuarios y roles, todos los torneos, configuración, temporadas, catálogo de cartas y bitácora.','Solo Admin · /admin']];
+document.getElementById('flow').innerHTML=flow.map(([t,i,c,d,w])=>`<div class="st"><div class="art" style="background:${c}">${i}</div><h4>${t}</h4><p>${d}</p><div class="who">${w}</div></div>`).join('');
+
+const DEC=[
+ ['Separación','Misma app, tres áreas','Un solo proyecto Next.js y un solo despliegue, con /organizar y /admin como áreas con su propio layout y menú. La sesión es la misma y el código de admin no se descarga en la app de jugadores.'],
+ ['Rol Organizador','Lo da un Admin','Nadie se lo asigna solo. El Admin lo da o lo quita desde Usuarios, y queda en la bitácora.'],
+ ['Juego propio','Puede jugar sus torneos','Un organizador puede inscribirse en su torneo, pero no decide sus propias partidas: las confirma su rival u otro organizador.'],
+ ['Elo','Todos los torneos cuentan','Cualquier torneo, lo organice quien lo organice, mueve el Elo y el ranking global, como hasta ahora.']];
+document.getElementById('decs').innerHTML=DEC.map(([s,b,p])=>`<div class="dc"><small>${s}</small><b>${b}</b><p>${p}</p></div>`).join('');
+
+// Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
+const S={
+ 'RF-58':['todo','Hoy solo existen player y admin en el enum user_role.'],
+ 'RF-59':['part','Hoy el Admin ya da y quita el rol Admin desde Usuarios (RF-43) y no puede quitárselo a sí mismo. Falta el rol Organizador y la bitácora.'],
+ 'RF-60':['todo','Hoy las 13 funciones de torneo exigen ser Admin (require_admin) y tournaments.created_by se guarda pero no da permisos.'],
+ 'RF-61':['todo'],
+ 'RF-62':['todo'],
+ 'RF-63':['todo','Hoy los FAB de gestión, inscribir, retirar, fijar resultados y la estructura están dentro de /torneos/[id].'],
+ 'RF-64':['part','El avatar de la AppBar ya abre el perfil y el Panel se alcanza desde Editar perfil. Falta el menú con las áreas y quitar el FAB «Temporadas» del Ranking.'],
+ 'RF-65':['part','El Panel de administración (RF-42) ya lista disputas, resultados sin confirmar y torneos activos. Falta filtrarlo por organizador y moverlo a /organizar.'],
+ 'RF-66':['part','El formulario existe en /admin/nuevo (RF-10). Falta moverlo y guardar al creador como dueño.'],
+ 'RF-67':['part','Toda la gestión existe (RF-11 a RF-20, RF-29). Falta reunirla en su propia pantalla con pestañas.'],
+ 'RF-68':['todo'],
+ 'RF-69':['todo'],
+ 'RF-70':['todo'],
+ 'RF-71':['todo','Hoy /admin vive dentro del layout de jugadores, con su barra inferior.'],
+ 'RF-72':['todo'],
+ 'RF-73':['part','La pantalla Usuarios (RF-43) ya desactiva, reactiva y hace o quita admin. Falta buscador, filtros, ficha del usuario y el rol Organizador.'],
+ 'RF-74':['todo'],
+ 'RF-75':['part','Configuración (RF-44) y el estado del catálogo de cartas (RF-50) ya existen. Falta moverlos y añadir los límites de organizadores.'],
+ 'RF-76':['part','Crear y borrar temporadas ya existe (RF-38). Falta moverlo a /admin.'],
+ 'RF-77':['part','Recalcular todo el Elo ya existe en Configuración. Falta la comprobación de que el Elo de cada perfil coincide con su historial.'],
+ 'RF-78':['todo']};
+const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
+
+// [id, texto, detalles, opcional]
+const M=[
+ ['Roles y permisos',[
+  ['RF-58','Tres roles de cuenta que se suman: Jugador, Organizador y Admin. Todo usuario nuevo es Jugador.',['Organizador: juega y además crea y gestiona sus torneos.','Admin: gestiona la plataforma y puede entrar en cualquier torneo.']],
+  ['RF-59','Solo un Admin da o quita los roles Organizador y Admin. Nadie puede cambiarse el rol a sí mismo y siempre queda al menos un Admin activo. Cada cambio queda en la bitácora (RF-78).'],
+  ['RF-60','Permiso por torneo: pueden gestionar un torneo su dueño (quien lo creó), sus co-organizadores y cualquier Admin. Se valida en Postgres con una única función que sustituye a require_admin() en todas las funciones de torneo y en las políticas RLS de escritura.'],
+  ['RF-61','Nadie decide su propia partida: un organizador que juega su torneo no puede fijar, validar ni corregir el resultado de una partida suya, ni resolver una disputa en la que es parte. Lo hace su rival al confirmar, otro organizador del torneo o un Admin.',['Si no hay nadie más que pueda hacerlo, lo resuelve un Admin.']],
+  ['RF-62','Si a un organizador le quitan el rol o se desactiva su cuenta, sus torneos siguen: los gestionan sus co-organizadores y los Admin, y un Admin puede pasar la propiedad a otro organizador.']]],
+ ['App de jugadores',[
+  ['RF-63','El detalle de un torneo en la app de jugadores es solo de consulta y de juego: info, inscritos, rondas, clasificación, reservar y reportar. Quien puede gestionarlo ve un único botón «Gestionar torneo» que abre su gestión.'],
+  ['RF-64','Las otras áreas se abren desde el menú del avatar en la barra superior: «Organizar torneos» para organizadores y admins, y «Administración» solo para admins. La barra inferior y los FAB de la app de jugadores no tienen acciones de gestión.']]],
+ ['Organizar torneos',[
+  ['RF-65','Panel del organizador (/organizar): sus torneos por estado, con lo que pide acción arriba: disputas, resultados sin confirmar pasado el tiempo configurado, inscripciones cerradas con pocos jugadores y rondas listas para generar. Un Admin ve los de todos.'],
+  ['RF-66','Crear torneo desde el panel, con los formatos que define el Admin. Quien lo crea queda como dueño.'],
+  ['RF-67','Pantalla de gestión de cada torneo con pestañas: Resumen (estado y siguiente paso, con su botón), Inscritos (inscribir, quitar, retirar, descalificar, lista de espera), Rondas y resultados (fijar, validar, corregir, disputas, volver a emparejar) y Ajustes (editar, estructura, co-organizadores, cancelar).',['Reúne lo que hoy hacen RF-11 a RF-20 y la resolución de disputas de RF-29.']],
+  ['RF-68','Co-organizadores: el dueño (o un Admin) añade o quita co-organizadores entre los usuarios con rol Organizador. Gestionan el torneo igual que el dueño, salvo cancelarlo o cambiar a los co-organizadores.'],
+  ['RF-69','Historial de cambios del torneo, visible para sus organizadores y los Admin: quién lo publicó, cerró inscripciones, generó cada ronda, corrigió un resultado (de qué a qué), retiró o descalificó a alguien y cuándo.'],
+  ['RF-70','Límites para organizadores, configurables por el Admin: cuántos torneos sin terminar puede tener a la vez y el cupo máximo que puede poner. No se aplican a los Admin.',[],1]]],
+ ['App de administración',[
+  ['RF-71','Área propia en /admin, con su layout: menú lateral en pantallas anchas y menú desplegable en el móvil, distinto de la barra inferior de jugadores, y enlace para volver a la app. Solo entran los Admin: el middleware redirige al resto y Postgres rechaza sus acciones.'],
+  ['RF-72','Inicio de administración: usuarios activos y nuevos de la semana, torneos por estado, partidas confirmadas en 30 días y avisos de cualquier torneo (disputas sin resolver de más de 24 h, resultados atascados, sincronización de cartas fallida o atrasada), cada uno con enlace.'],
+  ['RF-73','Usuarios: buscador por alias o email, filtros por rol y estado, y ficha de cada usuario con su cuenta (email, método de acceso, alta y último acceso), sus torneos y su Elo. Acciones con confirmación: desactivar, reactivar y cambiar el rol entre Jugador, Organizador y Admin.'],
+  ['RF-74','Supervisión de torneos: todos los torneos de todos los organizadores, con filtros por estado y organizador. El Admin entra en la gestión de cualquiera, pasa la propiedad a otro organizador o lo cancela.'],
+  ['RF-75','Configuración: reglas de Elo y ranking, formatos de juego, tabla de rondas y top, plazos de confirmación, límites de organizadores (RF-70) y estado del catálogo de cartas con su botón de sincronizar.'],
+  ['RF-76','Temporadas: crear, editar las fechas y borrar, fuera del Ranking.'],
+  ['RF-77','Herramientas de Elo: recalcular todo el Elo y comprobar que el Elo de cada perfil coincide con su historial, señalando a quien no cuadre.'],
+  ['RF-78','Bitácora de administración: cambios de rol, desactivaciones, cambios de configuración, recálculos de Elo, temporadas y traspasos de torneos, con quién, cuándo y el valor anterior y el nuevo. Solo se puede leer: nadie la edita ni la borra.']]]];
+
+const all=M.flatMap(([,r])=>r);
+const total=all.length;
+const n={done:0,part:0,todo:0};all.forEach(r=>n[S[r[0]][0]]++);
+
+let filter='all';
+function render(){
+  document.getElementById('rfs').innerHTML=M.map(([t,rs])=>{
+    const shown=rs.filter(r=>filter==='all'||S[r[0]][0]===filter);
+    if(!shown.length) return '';
+    const d=rs.filter(r=>S[r[0]][0]==='done').length;
+    return `<div class="mod"><h3>${t}<small>${rs[0][0]} a ${rs[rs.length-1][0]} · ${d} de ${rs.length} hechos</small></h3>${shown.map(([id,tx,li,op])=>{
+      const [st,why]=S[id];
+      return `<div class="rf ${st}"><code>${id}</code><span class="state ${st}">${LABEL[st]}</span><div>${tx}${op?'<span class="tag">opcional</span>':''}${li&&li.length?'<ul>'+li.map(l=>`<li>${l}</li>`).join('')+'</ul>':''}${why?`<span class="why">${why}</span>`:''}</div></div>`;
+    }).join('')}</div>`;
+  }).join('');
+  document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+}
+document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['part',`Parciales (${n.part})`],['todo',`Pendientes (${n.todo})`]].map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
+render();
+
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-58. Los marcados como «Parcial» ya existen en la app y solo hay que moverlos o ampliarlos; el resto es nuevo. Los marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('stats').innerHTML=[[3,'áreas con su propia navegación'],[3,'roles: Jugador, Organizador, Admin'],[total,'requisitos nuevos'],[n.part,'ya existen en parte'],[13,'funciones de torneo a migrar']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+
+const P=[
+ ['Reservar, reportar y confirmar sus partidas','y','y','y'],
+ ['Crear torneos','n','y','y'],
+ ['Gestionar un torneo: inscritos, rondas, resultados, ajustes','n','p','y'],
+ ['Decidir una partida en la que juega','n','n','n'],
+ ['Añadir co-organizadores y cancelar el torneo','n','p','y'],
+ ['Ver el historial de cambios de un torneo','n','p','y'],
+ ['Gestionar cualquier torneo y pasar su propiedad','n','n','y'],
+ ['Usuarios y roles','n','n','y'],
+ ['Configuración, temporadas, catálogo de cartas y Elo','n','n','y'],
+ ['Bitácora de administración','n','n','y']];
+const SYM={y:'✓',n:'–',p:'Sus torneos'};
+const ARIA={y:'Sí',n:'No',p:'Solo en sus torneos'};
+document.getElementById('perm').innerHTML=P.map(([a,...r])=>`<tr><td>${a}</td>${r.map(v=>`<td class="c ${v}" aria-label="${ARIA[v]}">${SYM[v]}</td>`).join('')}</tr>`).join('');
+
+const MAP=[
+ ['/admin (Panel)','/organizar (panel del organizador) y /admin (inicio)','Lo de cada torneo va al organizador; lo de toda la plataforma, al Admin.'],
+ ['/admin/nuevo','/organizar/nuevo','El creador queda como dueño.'],
+ ['Gestión dentro de /torneos/[id] (FAB, inscribir, fijar resultados, estructura, retirar)','/organizar/torneos/[id]','El detalle del jugador queda solo de consulta, con el botón «Gestionar torneo».'],
+ ['/torneos/[id]/editar','/organizar/torneos/[id] → Ajustes',''],
+ ['/admin/usuarios','/admin/usuarios','Buscador, ficha y rol Organizador.'],
+ ['/admin/temporadas y FAB «Temporadas» del Ranking','/admin/temporadas','Se quita el FAB del Ranking.'],
+ ['/admin/configuracion (con el catálogo de cartas)','/admin/configuracion','Más los límites de organizadores.'],
+ ['Enlace al Panel en Editar perfil','Menú del avatar en la barra superior','«Organizar torneos» y «Administración» según el rol.']];
+document.getElementById('map').innerHTML=MAP.map(([a,b,c])=>`<tr><td><code>${a}</code></td><td><code>${b}</code></td><td>${c}</td></tr>`).join('');
+
+const D=[
+ ['user_role','Se añade el valor organizer al enum (player, organizer, admin).','Admin, con una RPC que comprueba RF-59'],
+ ['tournament_staff','tournament_id, user_id, kind (owner o co), added_by y fecha. Se rellena con el dueño a partir de tournaments.created_by en los torneos que ya existen.','Organizadores del torneo y Admin, mediante RPC'],
+ ['can_manage_tournament(id)','Devuelve si el usuario es dueño, co-organizador o Admin. require_tournament_manager(id) lanza el error y sustituye a require_admin() en las 13 funciones de torneo; las políticas RLS de escritura de tournaments, registrations, rounds y matches usan la misma comprobación.','Lectura'],
+ ['audit_log','id, fecha, actor_id, ámbito (platform o tournament), tournament_id, acción y detalle en JSON (antes y después). Solo se inserta desde las funciones SECURITY DEFINER; sin políticas de UPDATE ni DELETE.','Solo las funciones del servidor'],
+ ['app_settings','Nuevas columnas: máximo de torneos sin terminar por organizador y cupo máximo para organizadores.','Admin']];
+document.getElementById('model').innerHTML=D.map(([a,b,c])=>`<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join('');
+
+const PH=[
+ ['Fase 1','Separar las áreas','Sin cambiar quién puede qué: solo los Admin.',['Layouts de /organizar y /admin, y menú del avatar (RF-64, RF-71).','Mover las pantallas según el mapa (RF-63, RF-65 a RF-67, RF-73, RF-75, RF-76).','can_manage_tournament() con dueño o Admin (RF-60).']],
+ ['Fase 2','Rol Organizador','Abre la creación de torneos a más gente.',['Valor organizer, asignación y traspasos (RF-58, RF-59, RF-62, RF-74).','Co-organizadores y «nadie decide su partida» (RF-61, RF-68).','Límites (RF-70).']],
+ ['Fase 3','Control y bitácora','Visibilidad de lo que pasa.',['Historial de cada torneo y bitácora de administración (RF-69, RF-78).','Inicio con métricas y avisos (RF-72).','Comprobación del Elo (RF-77).']]];
+document.getElementById('phases').innerHTML=PH.map(([f,t,s,li])=>`<div class="phase"><small>${f}</small><b>${t}</b><small>${s}</small><ul>${li.map(l=>`<li>${l}</li>`).join('')}</ul></div>`).join('');
+
+const R=[
+ ['RNF-15','Todos los permisos de esta fase se validan en Postgres (funciones SECURITY DEFINER y RLS); ocultar un botón nunca es la única protección.','todo'],
+ ['RNF-16','El código de /organizar y /admin no se descarga en la app de jugadores (cada área es su propio grupo de rutas).','todo'],
+ ['RNF-17','Las áreas de gestión se usan bien en el móvil (390 px) y en el ordenador (1024 px o más, con menú lateral).','todo'],
+ ['RNF-18','La bitácora y el historial de cambios no se pueden editar ni borrar, tampoco con la API.','todo'],
+ ['RNF-19','Las pantallas nuevas siguen el sistema de diseño (Impeccable) y pasan la auditoría de accesibilidad en modo claro y oscuro.','todo']];
+document.getElementById('rnf').innerHTML=R.map(([a,b,s])=>`<tr><td><b>${a}</b></td><td>${b}</td><td><span class="state ${s}">${LABEL[s]}</span></td></tr>`).join('');
+
+// Etiquetas de columna para las tablas apiladas en móvil.
+for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+}
+</script>
+</body>
+</html>
