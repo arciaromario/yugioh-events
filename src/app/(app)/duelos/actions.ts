@@ -137,22 +137,3 @@ export async function adminResolveDuel(challengeId: string, matchId: string, p1:
 export async function adminVoidDuel(challengeId: string, matchId: string): Promise<ActionState> {
   return call("admin_void_duel", { p_match: matchId }, challengeId, "Duelo anulado.");
 }
-
-/** Resultado desde el gestor con un solo móvil (RF-112): queda pendiente de que lo confirme el rival o un admin. */
-export async function reportDuelOneDevice(challengeId: string, matchId: string, mine: number, theirs: number): Promise<ActionState> {
-  return call("report_duel_one_device", { p_match: matchId, p_my_games: mine, p_their_games: theirs }, challengeId,
-    "Resultado enviado. Tu rival lo confirma desde su móvil cuando pueda, o lo cierra un admin.");
-}
-
-/** Guardado automático por acuerdo (RF-107): el servidor comprueba que los dos lo activaron y confirmaron. */
-export async function finishDuelAuto(challengeId: string, matchId: string): Promise<ActionState> {
-  return call("finish_duel_auto", { p_match: matchId }, challengeId, "Duelo guardado. El Elo ya está actualizado.");
-}
-
-export async function startDuelSession(challengeId: string, matchId: string, startingLp: number): Promise<ActionState> {
-  return call("start_duel_session", { p_match: matchId, p_starting_lp: startingLp }, challengeId, "Gestor abierto.");
-}
-
-export async function abandonDuelSession(challengeId: string, matchId: string): Promise<ActionState> {
-  return call("abandon_duel_session", { p_match: matchId }, challengeId, "Saliste del gestor. El duelo sigue sin resultado.");
-}

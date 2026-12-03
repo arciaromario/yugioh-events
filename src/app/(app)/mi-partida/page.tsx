@@ -1,6 +1,6 @@
-import { Swords } from "lucide-react";
+import { Gamepad2, Swords } from "lucide-react";
 import Link from "next/link";
-import { Card, Empty, PageHeader, linkClass } from "@/components/ui";
+import { Card, Empty, PageHeader, buttonClass, linkClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { MatchActions } from "./MatchActions";
 
@@ -42,6 +42,11 @@ export default async function MiPartidaPage() {
     );
   }
 
+  // ¿Hay un gestor con dos móviles abierto en esta mesa? (RF-110)
+  const { data: session } = m.status === "pending" && m.player2_id
+    ? await supabase.from("duel_sessions").select("started_by").eq("match_id", m.id).maybeSingle()
+    : { data: null };
+
   const iAmP1 = m.player1_id === user!.id;
   const rival = iAmP1 ? m.p2 : m.p1;
   const mine = iAmP1 ? m.player1_games : m.player2_games;
@@ -62,6 +67,18 @@ export default async function MiPartidaPage() {
           <p className="mt-3 font-display text-3xl font-bold">Bye: victoria 2-0</p>
         )}
       </Card>
+      {rival && m.status === "pending" && (
+        <div className="mt-4 flex flex-col gap-2">
+          <Link href="/mi-partida/jugar" className={buttonClass()}>
+            <Gamepad2 aria-hidden className="size-5" /> {session ? "Unirte al gestor" : "Jugar con el gestor"}
+          </Link>
+          <p className="text-sm text-mute">
+            {session
+              ? session.started_by === user!.id ? "Abriste el gestor: cada uno en su móvil." : `${rival.alias} abrió el gestor: únete desde tu móvil.`
+              : "Lleva los LP, la moneda, el dado y el tiempo en la app. Es opcional: si ya habéis jugado, reporta el resultado abajo."}
+          </p>
+        </div>
+      )}
       {rival && (
         <MatchActions
           matchId={m.id}

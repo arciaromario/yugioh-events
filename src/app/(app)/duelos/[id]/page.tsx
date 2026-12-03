@@ -2,9 +2,11 @@ import { Gamepad2, HelpCircle, Layers, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { DuelSummaryCard } from "@/components/DuelSummaryCard";
 import { PageHeader } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { expiresIn } from "@/lib/domain/duels";
+import { loadSummaries } from "@/lib/duelSummaries";
 import { eloRangeLabel, loadDuel, phaseOf, scoreFor, type DuelPlayer } from "@/lib/duels";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { AdminDuelPanel, DuelActions } from "../DuelActions";
@@ -34,6 +36,10 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
   const { data: session } = d.match?.status === "pending" && playing
     ? await supabase.from("duel_sessions").select("started_by").eq("match_id", d.match.id).maybeSingle()
     : { data: null };
+  // Resumen del gestor (RF-109), si el duelo se jugó con él y ya tiene resultado.
+  const summary = d.match && d.to && d.match.status !== "pending"
+    ? (await loadSummaries(supabase, [d.match.id])).get(d.match.id)?.summary
+    : undefined;
   const sessionBy = session ? (session.started_by === d.from.id ? d.from : d.to) : null;
 
   return (
@@ -112,6 +118,8 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
           openRange={eloRangeLabel(d.eloMin, d.eloMax)}
         />
       )}
+
+      {summary && d.to && <DuelSummaryCard summary={summary} names={[d.from.alias, d.to.alias]} />}
 
       {canDecide && d.match && d.to && (
         <AdminDuelPanel challengeId={d.id} matchId={d.match.id} bestOf={d.bestOf} p1={d.from.alias} p2={d.to.alias} />

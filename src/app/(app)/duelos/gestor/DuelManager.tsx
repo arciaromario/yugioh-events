@@ -11,12 +11,17 @@ import {
   DEFAULT_LP, DEFAULT_ROUND_MINUTES, formatClock, other, parseAmount, replay, timerLeft, winsNeeded,
   type ManagerEvent, type ManagerState, type Side,
 } from "@/lib/domain/duelManager";
-import { abandonDuelSession, finishDuelAuto, reportDuel, reportDuelOneDevice, startDuelSession } from "../actions";
+import { buildSummary } from "@/lib/domain/duelSummary";
+import { abandonManager, finishManagerAuto, reportFromManager, reportOneDevice, saveSummary, startManager } from "./actions";
 import { clearLocal, readLocal, useLocalLog, useRemoteLog, type DuelEventRow, type LocalSave } from "./useManagerLog";
 
-/** El duelo del que sale el gestor; null en la calculadora libre (RF-111). */
+/** La partida del gestor: un duelo o una partida de torneo (RF-110); null en la calculadora libre (RF-111). */
 export interface ManagerDuel {
-  challengeId: string;
+  kind: "duel" | "tournament";
+  /** Pantalla a la que se vuelve: el duelo o Mi partida. */
+  back: string;
+  /** Contexto bajo el título: «Liga de diciembre · Ronda 2 · Mesa 3». */
+  context?: string;
   matchId: string;
   bestOf: 1 | 3;
   /** [player1, player2] = [quien retó, el retado]. */
@@ -84,14 +89,14 @@ function Setup({ duel, onStart }: { duel: ManagerDuel | null; onStart: (m: "one"
   const [busy, setBusy] = useState(false);
   const startLp = Number(lp);
   const lpOk = Number.isInteger(startLp) && startLp >= 100 && startLp <= 99_999;
-  const back = duel ? `/duelos/${duel.challengeId}` : "/duelos";
+  const back = duel ? duel.back : "/duelos";
 
   const start = async (m: "one" | "two") => {
     if (!lpOk) return setState({ error: "Los LP iniciales tienen que estar entre 100 y 99.999." });
     const save: LocalSave = { startLp, bestOf, events: [] };
     if (m === "two" && duel) {
       setBusy(true);
-      const r = await startDuelSession(duel.challengeId, duel.matchId, startLp);
+      const r = await startManager(duel.matchId, duel.back, startLp);
       setBusy(false);
       if (r?.error) return setState(r);
       router.refresh(); // la página vuelve con la sesión creada (o la del rival, si se adelantó)
@@ -103,11 +108,11 @@ function Setup({ duel, onStart }: { duel: ManagerDuel | null; onStart: (m: "one"
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 overflow-y-auto px-4 py-6">
       <div className="flex items-center gap-2">
         <Gamepad2 aria-hidden className="size-6 text-brand" />
-        <h1 className="font-display text-2xl font-bold">{duel ? "Gestor de duelo" : "Calculadora libre"}</h1>
+        <h1 className="font-display text-2xl font-bold">{duel ? (duel.kind === "tournament" ? "Gestor de partida" : "Gestor de duelo") : "Calculadora libre"}</h1>
       </div>
       <p className="-mt-3 text-mute">
         {duel
-          ? `${duel.players[0].alias} contra ${duel.players[1].alias} · Bo${duel.bestOf}. Si sales sin terminar no se guarda nada.`
+          ? `${duel.context ? `${duel.context}. ` : ""}${duel.players[0].alias} contra ${duel.players[1].alias} · Bo${duel.bestOf}. Si sales sin terminar no se guarda nada.`
           : "Para una partida casual: no cuenta para el Elo ni se guarda en el historial."}
       </p>
 
@@ -179,8 +184,8 @@ function TwoPhones({ duel, startLp, initialEvents }: { duel: ManagerDuel; startL
   const names: [string, string] = [duel.players[0].alias, duel.players[1].alias];
   if (closed) {
     return (
-      <Ended title="El gestor se cerró" text={`${names[other(duel.me)]} salió del gestor. No se guardó nada: el duelo sigue sin resultado.`}
-        href={`/duelos/${duel.challengeId}`} />
+      <Ended title="El gestor se cerró" text={`${names[other(duel.me)]} salió del gestor. No se guardó nada: la partida sigue sin resultado.`}
+        href={duel.back} />
     );
   }
   return <Board state={state} push={push} names={names} me={duel.me} mode="two" duel={duel} syncing={syncing} offline={offline} />;
@@ -192,7 +197,7 @@ function Ended({ title, text, href }: { title: string; text: string; href: strin
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-4">
       <h1 className="font-display text-2xl font-bold">{title}</h1>
       <p className="text-mute">{text}</p>
-      <button type="button" className={buttonClass()} onClick={() => router.push(href)}>Volver al duelo</button>
+      <button type="button" className={buttonClass()} onClick={() => router.push(href)}>Volver</button>
     </div>
   );
 }
@@ -411,12 +416,12 @@ function Menu({ state, push, names, me, mode, duel, onDone }: {
 
   const leave = async () => {
     if (mode === "two" && duel) {
-      const r = await abandonDuelSession(duel.challengeId, duel.matchId);
+      const r = await abandonManager(duel.matchId, duel.back);
       if (r?.error) return setErr(r);
     } else {
       clearLocal(duel?.matchId ?? null);
     }
-    router.push(duel ? `/duelos/${duel.challengeId}` : "/duelos");
+    router.push(duel ? duel.back : "/duelos");
   };
 
   return (
@@ -478,7 +483,7 @@ function Menu({ state, push, names, me, mode, duel, onDone }: {
 
       {leaving ? (
         <div className="flex flex-col gap-2 rounded-lg border border-danger/40 p-3">
-          <p className="text-sm">{duel ? "Se borra la partida y no se guarda nada: el duelo sigue sin resultado." : "Se borra la partida."}
+          <p className="text-sm">{duel ? "Se borra la partida y no se guarda nada: sigue sin resultado." : "Se borra la partida."}
             {mode === "two" && " También se cierra en el móvil de tu rival."}</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={buttonClass("secondary")} onClick={() => setLeaving(false)}>No, seguir</button>
@@ -554,14 +559,14 @@ function Finish({ state, names, me, mode, duel }: {
 
   const done = () => {
     clearLocal(duel?.matchId ?? null);
-    router.push(duel ? `/duelos/${duel.challengeId}` : "/duelos");
+    router.push(duel ? duel.back : "/duelos");
     router.refresh();
   };
 
   const discard = async () => {
     if (!duel) return;
     if (mode === "two") {
-      const r = await abandonDuelSession(duel.challengeId, duel.matchId);
+      const r = await abandonManager(duel.matchId, duel.back);
       if (r?.error) return setResult(r);
     }
     done();
@@ -570,9 +575,12 @@ function Finish({ state, names, me, mode, duel }: {
   const send = async () => {
     if (!duel) return;
     setBusy(true);
-    const r = auto ? await finishDuelAuto(duel.challengeId, duel.matchId)
-      : mode === "one" ? await reportDuelOneDevice(duel.challengeId, duel.matchId, mine, theirs)
-      : await reportDuel(duel.challengeId, duel.matchId, mine, theirs);
+    // Primero el resumen (RF-109): mientras la partida no tiene resultado se puede reescribir.
+    const summary = buildSummary(state);
+    if (summary) await saveSummary(duel.matchId, summary).catch(() => undefined);
+    const r = auto ? await finishManagerAuto(duel.matchId, duel.back)
+      : mode === "one" ? await reportOneDevice(duel.matchId, duel.back, mine, theirs)
+      : await reportFromManager(duel.matchId, duel.back, duel.kind === "tournament", mine, theirs);
     setBusy(false);
     setResult(r);
     if (!r?.error) setTimeout(done, 1200);
@@ -585,7 +593,7 @@ function Finish({ state, names, me, mode, duel }: {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-5 overflow-y-auto px-4 py-6">
-      <p className="text-sm font-semibold text-brand">Fin del duelo</p>
+      <p className="text-sm font-semibold text-brand">{duel?.kind === "tournament" ? "Fin de la partida" : "Fin del duelo"}</p>
       <h1 className="font-display text-3xl font-bold">Victoria de {names[w]}</h1>
       <p className="font-display text-5xl font-bold tabular-nums">{state.score[0]}-{state.score[1]}</p>
       <ol className="flex flex-col gap-1 text-sm text-mute">
@@ -610,7 +618,7 @@ function Finish({ state, names, me, mode, duel }: {
             <button type="button" className={buttonClass()} disabled={busy} onClick={send}>Reintentar el guardado</button>
           )}
           <Notice state={result} />
-          {/* Si el resultado no es correcto, se sale sin guardar y se pone a mano en el duelo. */}
+          {/* Si el resultado no es correcto, se sale sin guardar y se pone a mano. */}
           {!result?.ok && (
             <button type="button" className={buttonClass("secondary")} disabled={busy} onClick={discard}>
               Salir sin guardar

@@ -30,7 +30,8 @@ export interface StampedEvent { id: number; at: number; by: Side | null; e: Mana
 
 export interface LogEntry { side: Side; delta: number; lpAfter: number; at: number; half: boolean }
 
-export interface FinishedGame { winner: Side; lp: [number, number]; log: LogEntry[] }
+/** Partida terminada. `startedAt` y `endedAt` son marcas de tiempo (ms) de su primer evento y de su confirmación. */
+export interface FinishedGame { winner: Side; lp: [number, number]; log: LogEntry[]; turns: number; startedAt: number; endedAt: number }
 
 export interface ManagerState {
   bestOf: 1 | 3;
@@ -83,16 +84,18 @@ export function replay(events: StampedEvent[], opts: { bestOf: 1 | 3; startLp: n
   let confirms: [Side | null, Side | null] = [null, null];
   const autosave: [boolean, boolean] = [false, false];
   let winner: Side | null = null;
+  let gameStart: number | null = null;
 
   const lpOf = (ops: Op[]): [number, number] => {
     const lp: [number, number] = [startLp, startLp];
     for (const o of ops) lp[o.side] += o.delta;
     return lp;
   };
-  const newGame = () => { applied = []; undone = []; turn = 1; first = null; surrender = null; confirms = [null, null]; };
+  const newGame = () => { applied = []; undone = []; turn = 1; first = null; surrender = null; confirms = [null, null]; gameStart = null; };
 
   for (const { at, by, e } of events) {
     if (winner !== null && e.k !== "autosave") continue; // el duelo terminó: solo cuenta el guardado
+    if (gameStart === null && e.k !== "autosave") gameStart = at;
     switch (e.k) {
       case "lp":
       case "half": {
@@ -125,7 +128,7 @@ export function replay(events: StampedEvent[], opts: { bestOf: 1 | 3; startLp: n
         else if (by !== null) confirms[by] = e.winner;
         if (confirms[0] !== null && confirms[0] === confirms[1]) {
           const w = confirms[0];
-          games.push({ winner: w, lp: lpOf(applied), log: toLog(applied, startLp) });
+          games.push({ winner: w, lp: lpOf(applied), log: toLog(applied, startLp), turns: turn, startedAt: gameStart ?? at, endedAt: at });
           score[w]++;
           if (score[w] >= need) winner = w;
           else newGame();

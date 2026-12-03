@@ -24,7 +24,8 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
   return (
     <DuelManager
       duel={{
-        challengeId: d.id,
+        kind: "duel",
+        back: `/duelos/${d.id}`,
         matchId,
         bestOf: d.bestOf,
         players: [{ id: d.from.id, alias: d.from.alias }, { id: d.to.id, alias: d.to.alias }],
