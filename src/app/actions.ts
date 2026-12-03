@@ -129,6 +129,34 @@ export async function markNotificationsRead(): Promise<ActionState> {
   return { ok: "Avisos leídos." };
 }
 
+// ── Notificaciones push (docs/notificaciones.html) ──
+export interface PushSubscriptionInput {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
+/** Guarda la suscripción push de este dispositivo para el usuario actual. */
+export async function savePushSubscription(sub: PushSubscriptionInput): Promise<ActionState> {
+  const { supabase, user } = await getSessionProfile();
+  if (!user) return { error: "Sesión caducada" };
+  const userAgent = (await headers()).get("user-agent");
+  const { error } = await supabase.rpc("save_push_subscription", {
+    p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth, p_user_agent: userAgent,
+  });
+  if (error) return { error: "No se pudieron activar las notificaciones en este dispositivo." };
+  return { ok: "Notificaciones activadas." };
+}
+
+/** Quita la suscripción push de este dispositivo. */
+export async function deletePushSubscription(endpoint: string): Promise<ActionState> {
+  const { supabase, user } = await getSessionProfile();
+  if (!user) return { error: "Sesión caducada" };
+  const { error } = await supabase.rpc("delete_push_subscription", { p_endpoint: endpoint });
+  if (error) return { error: "No se pudieron desactivar las notificaciones." };
+  return { ok: "Notificaciones desactivadas." };
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();

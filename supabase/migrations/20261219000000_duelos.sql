@@ -3,7 +3,8 @@
 -- Un jugador reta a otro (Bo1 o Bo3); el retado acepta o rechaza, y al aceptar se crea
 -- una partida en `matches` sin torneo ni ronda, enlazada al reto. El reporte, la
 -- confirmación y la disputa son como en los torneos, y al confirmar se aplica el Elo con
--- la misma apply_elo(). recalc_elo() reproduce los duelos junto a las partidas de torneo.
+-- la misma apply_elo(). Los avisos de cada paso llevan su enlace al duelo (columna url) y
+-- salen también como notificación push. recalc_elo() reproduce los duelos junto a las partidas de torneo.
 --
 -- Para que el Elo siga siendo justo, como mucho `duel_weekly_cap` duelos con Elo por
 -- semana entre la misma pareja: los siguientes quedan en el historial sin mover el Elo.
@@ -14,10 +15,6 @@ alter table public.app_settings
   add column duel_weekly_cap int not null default 3 check (duel_weekly_cap between 0 and 50),
   add column challenge_ttl_hours int not null default 48 check (challenge_ttl_hours between 1 and 336),
   add column max_pending_challenges int not null default 5 check (max_pending_challenges between 1 and 50);
-
--- ───────────────────────── Avisos con enlace ─────────────────────────
--- Hasta ahora un aviso solo podía enlazar a un torneo; los de duelos enlazan a /duelos/<id>.
-alter table public.notifications add column link text check (link is null or link like '/%');
 
 -- ───────────────────────── Retos ─────────────────────────
 create type public.challenge_status as enum ('pending', 'accepted', 'declined', 'cancelled', 'expired');
@@ -61,6 +58,14 @@ alter table public.matches
   );
 create index matches_duels on public.matches (least(player1_id, player2_id), greatest(player1_id, player2_id), confirmed_at)
   where challenge_id is not null;
+
+-- Los avisos de partidas de torneo (emparejada, reportada, resuelta) no valen para un
+-- duelo, que no tiene torneo ni ronda: los duelos crean los suyos en sus funciones.
+drop trigger matches_notify on public.matches;
+create trigger matches_notify
+  after insert or update on public.matches
+  for each row when (new.tournament_id is not null)
+  execute function public.notify_match_events();
 
 -- El top solo avanza con partidas de torneo: un duelo no tiene ronda.
 drop trigger matches_advance_top on public.matches;
@@ -152,7 +157,7 @@ begin
     where status = 'pending' and expires_at <= now()
     returning id, from_id, to_id
   )
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   select g.from_id, 'challenge_expired', 'Reto caducado',
          format('%s no respondió a tu reto a tiempo.', p.alias), '/duelos/' || g.id
   from gone g join profiles p on p.id = g.to_id;
@@ -200,7 +205,7 @@ begin
   returning id into cid;
 
   select alias into me_alias from profiles where id = me;
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   values (p_to, 'challenge_received', format('%s te reta a un duelo', me_alias),
           format('Bo%s%s', p_best_of, coalesce(' · «' || msg || '»', '')), '/duelos/' || cid);
   return cid;
@@ -227,12 +232,12 @@ begin
     insert into matches (player1_id, player2_id, challenge_id, best_of)
     values (c.from_id, c.to_id, c.id, c.best_of);
     update challenges set status = 'accepted', responded_at = now() where id = c.id;
-    insert into notifications (user_id, kind, title, body, link)
+    insert into notifications (user_id, kind, title, body, url)
     values (c.from_id, 'challenge_accepted', format('%s aceptó tu reto', me_alias),
             'Cuando terminéis, uno de los dos pone el resultado y el otro lo confirma.', '/duelos/' || c.id);
   else
     update challenges set status = 'declined', responded_at = now() where id = c.id;
-    insert into notifications (user_id, kind, title, body, link)
+    insert into notifications (user_id, kind, title, body, url)
     values (c.from_id, 'challenge_declined', format('%s rechazó tu reto', me_alias), null, '/duelos/' || c.id);
   end if;
   return c.id;
@@ -258,7 +263,7 @@ begin
   if c.status = 'pending' then
     if me <> c.from_id then raise exception 'Para no jugar, rechaza el reto'; end if;
     update challenges set status = 'cancelled', responded_at = now() where id = c.id;
-    insert into notifications (user_id, kind, title, body, link)
+    insert into notifications (user_id, kind, title, body, url)
     values (other, 'challenge_cancelled', format('%s retiró su reto', me_alias), null, '/duelos/' || c.id);
   elsif c.status = 'accepted' then
     select * into m from matches where challenge_id = c.id for update;
@@ -267,7 +272,7 @@ begin
     end if;
     delete from matches where id = m.id;
     update challenges set status = 'cancelled' where id = c.id;
-    insert into notifications (user_id, kind, title, body, link)
+    insert into notifications (user_id, kind, title, body, url)
     values (other, 'duel_cancelled', format('%s anuló el duelo', me_alias), 'No se jugó o no llegó a tener resultado.', '/duelos/' || c.id);
   else
     raise exception 'Este reto ya está cerrado';
@@ -316,7 +321,7 @@ begin
 
   rival := case when me = m.player1_id then m.player2_id else m.player1_id end;
   select alias into me_alias from profiles where id = me;
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   values (rival, 'duel_reported', 'Confirma el resultado del duelo',
           format('%s dice que %s %s-%s. Confírmalo o dispútalo.', me_alias,
                  case when p_their_games > p_my_games then 'ganaste' else 'perdiste' end,
@@ -343,7 +348,7 @@ begin
   perform public.apply_elo(p_match);
 
   select alias into me_alias from profiles where id = me;
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   values (m.reported_by, 'duel_confirmed', format('%s confirmó el duelo', me_alias),
           case when counted then 'El Elo ya está actualizado.'
                else 'No cuenta para el Elo: ya jugasteis los duelos con Elo de esta semana.' end,
@@ -365,7 +370,7 @@ begin
   update matches set status = 'disputed' where id = p_match;
 
   select alias into me_alias from profiles where id = me;
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   select u, 'duel_disputed',
          case when u = m.reported_by then format('%s disputó el resultado', me_alias)
               else 'Duelo en disputa' end,
@@ -395,7 +400,7 @@ begin
   where id = p_match;
   perform public.apply_elo(p_match);
 
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   select u, 'duel_resolved', 'Un admin cerró vuestro duelo',
          format('Resultado final: %s-%s.',
                 case when u = m.player1_id then p_player1_games else p_player2_games end,
@@ -417,7 +422,7 @@ begin
   if m.status = 'confirmed' then raise exception 'El duelo ya está confirmado'; end if;
   delete from matches where id = m.id;
   update challenges set status = 'cancelled' where id = m.challenge_id;
-  insert into notifications (user_id, kind, title, body, link)
+  insert into notifications (user_id, kind, title, body, url)
   select u, 'duel_cancelled', 'Un admin anuló vuestro duelo', 'No cuenta para nada.', '/duelos/' || m.challenge_id
   from unnest(array[m.player1_id, m.player2_id]) u;
 end $$;
