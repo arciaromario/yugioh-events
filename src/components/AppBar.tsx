@@ -33,6 +33,7 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/duelos\/nuevo$/, title: "Retar", parent: () => "/duelos" },
   { match: /^\/duelos\/[^/]+$/, title: "Duelo", parent: () => "/duelos" },
   { match: /^\/perfil\/editar$/, title: "Editar perfil", parent: () => "/perfil" },
+  { match: /^\/perfil\/opciones$/, title: "Opciones", parent: () => "/perfil" },
   { match: /^\/perfil$/, title: "Mi perfil" },
   { match: /^\/avisos$/, title: "Avisos", parent: () => "/torneos" },
 ];
