@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extensión: jugador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: requisitos de la siguiente fase, para revisar entre amigos antes de programar
+   IDEA un duelo es un reto que se lanza, se acepta y se firma entre los dos; una receta es una lista de cartas fotocopiada
+   PICTURE el recorrido de un duelo amistoso como cartas: invitar, aceptar, jugar, reportar, confirmar y Elo
+   COLOUR mismo sistema que requisitos.html: blanco, tinta, azul reverso de carta #1d3fbf, oro #c99a06
+   TYPE Space Grotesk + Inter
+   LAYOUT resumen y recorrido arriba, decisiones, ejemplo de Elo y reglas, requisitos filtrables, modelo, fases; móvil apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f16);--ink:light-dark(#14121a,#eceaf4);--mute:light-dark(#5a5868,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--blue:light-dark(#1d3fbf,#7d97ff);--blueBg:light-dark(#1d3fbf,#1a2766);--gold:light-dark(#8a6800,#e8b923);--goldBg:light-dark(#fff6d6,#2b2410);--card:light-dark(#f5f6fb,#161827);--green:light-dark(#11743f,#5fd38d);--greenBg:light-dark(#e3f6ea,#10291b);--red:light-dark(#a3241b,#ff8a80);--redBg:light-dark(#fdeceb,#2e1414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:18px;margin:22px 0 8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--blueBg);color:#fff}
+.hero p{max-width:66ch;color:#dfe5ff;font-size:17px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid #e8b923;padding-top:8px}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px;color:#c9d2ff}
+.flow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 2px 8px}
+.st{flex:1 0 160px;scroll-snap-align:start;background:#fff;color:#14121a;border-radius:10px;padding:10px;border:3px solid #e8b923;display:flex;flex-direction:column;gap:6px;min-height:210px}
+.st .art{height:62px;border-radius:5px;display:grid;place-items:center;font:700 24px "Space Grotesk",sans-serif;color:#fff}
+.st h4{margin:0;font:700 15px/1.2 "Space Grotesk",sans-serif}
+.st p{margin:0;font-size:13px;color:#4a4858;line-height:1.4}
+.st .who{margin-top:auto;font-size:13px;font-weight:600;border-top:1px solid #ddd;padding-top:6px}
+.note{font-size:14px;color:#c9d2ff;margin-top:6px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 10px}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin-top:14px}
+.dc{background:var(--goldBg);border-radius:10px;padding:14px 16px}
+.dc small{display:block;font-size:13px;font-weight:600;color:var(--gold)}
+.dc b{display:block;font:700 18px/1.25 "Space Grotesk",sans-serif;margin:2px 0 6px}
+.dc p{margin:0;font-size:14.5px}
+.elo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px;margin-top:14px}
+.duel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.duel b{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--blue)}
+.duel .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.duel .row:last-child{border-bottom:0}
+.duel .n{font:700 17px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--green)}.down{color:var(--red)}
+.rules li{margin:6px 0;font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.filters button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mod{border-top:1px solid var(--line);padding-top:6px;margin-top:26px}
+.mod h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod h3 small{font:600 13px Inter,sans-serif;color:var(--mute)}
+.rf{display:grid;grid-template-columns:4.4em minmax(0,1fr) 6.6em;grid-template-areas:"id text state";gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rf code{grid-area:id;font:600 13px/1.9 "Space Grotesk",monospace;color:var(--blue);white-space:nowrap}
+.rf div{grid-area:text;font-size:15.5px}
+.rf .state{grid-area:state}
+.rf ul{margin:4px 0 0;padding-left:18px}
+.rf .why{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.rf.done code{color:var(--green)}
+.state{justify-self:end;align-self:start;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap;margin-top:3px}
+.state.done{background:var(--greenBg);color:var(--green)}
+.state.part{background:var(--goldBg);color:var(--gold)}
+.state.todo{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap;background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td code,p code,li code{font:600 13.5px "Space Grotesk",monospace;color:var(--blue);overflow-wrap:anywhere}
+.quote{border-left:3px solid var(--red);padding:6px 0 6px 14px;margin:12px 0;font-size:15px}
+.quote b{color:var(--red)}
+.fine{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fine li,.out li{margin:6px 0}
+footer{font-size:14px;color:var(--mute)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px;margin-top:14px}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.phase b{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--blue)}
+.phase small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:2px 0 6px}
+.phase ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.rf{grid-template-columns:auto 1fr;grid-template-areas:"id state" "text text";gap:2px 10px}.rf .state{justify-self:start}.st{flex-basis:150px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12.5px}}
+</style>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>Extensión: duelos entre jugadores, recetas de decks y perfil social</h1>
+    <p>Hoy solo se juega dentro de un torneo y cada deck es privado de su dueño. Esta fase da protagonismo al jugador: podrá retar a cualquier amigo a un duelo que cuenta para el Elo, publicar sus decks como recetas para que otros las copien con un toque, y seguir su progreso con estadísticas, cara a cara y logros.</p>
+    <div class="stats" id="stats"></div>
+    <div class="flow" id="flow" aria-label="Recorrido de un duelo amistoso"></div>
+    <div class="note">Recorrido de un duelo amistoso, del reto al Elo. Desliza en el móvil para verlo entero.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Decisiones propuestas</h2>
+    <p class="lead">Son la propuesta por defecto. Se aplican así si no decís otra cosa antes de programar.</p>
+    <div class="decs" id="decs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Lo que mueve un duelo</h2>
+      <p class="lead">La misma fórmula que en los torneos, con los valores actuales de Configuración (K = 32, o 40 en las 10 primeras partidas). Un ejemplo entre dos jugadores ya no provisionales:</p>
+      <div class="elo" id="elo"></div>
+      <p class="lead" style="margin-top:10px;font-size:14px">Ganar a alguien con más Elo da más puntos que ganar a alguien con menos. Las cifras se calculan en la página con la fórmula real.</p>
+    </div>
+    <div>
+      <h2>Reglas para que el Elo siga siendo justo</h2>
+      <p class="lead">Los duelos amistosos son fáciles de repetir, así que necesitan límites que no hacen falta en un torneo.</p>
+      <ul class="rules">
+        <li><b>Los dos firman:</b> uno reporta y el otro confirma, como en los torneos. Sin confirmación no hay Elo.</li>
+        <li><b>Tope por pareja:</b> como mucho 3 duelos con Elo por semana entre los mismos dos jugadores. Los siguientes se juegan y quedan en el historial, pero sin Elo (configurable por el Admin).</li>
+        <li><b>Retos pendientes:</b> como mucho 5 enviados a la vez, y caducan a las 48 horas.</li>
+        <li><b>Sin abusos:</b> no se puede retar a una cuenta desactivada, ni a quien te ha bloqueado.</li>
+        <li><b>Disputas:</b> si el rival disputa el resultado, lo resuelve un Admin, igual que en un torneo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Requisitos funcionales</h2>
+    <p class="lead" id="rflead"></p>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por estado"></div>
+    <div id="rfs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Modelo de datos propuesto</h2>
+    <p class="lead">Migraciones nuevas en <code>supabase/migrations/</code>. Los duelos reutilizan la tabla <code>matches</code>, así <code>apply_elo()</code>, <code>recalc_elo()</code>, el reporte y la confirmación siguen siendo una sola lógica para torneos y duelos.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Tabla o función</th><th>Contenido</th><th>Quién escribe</th></tr></thead>
+      <tbody id="model"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Fases</h2>
+    <p class="lead">Cada fase se puede publicar sola. La primera es la que pide el grupo: duelos con Elo.</p>
+    <div class="phases" id="phases"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Requisitos no funcionales</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>Requisito</th><th>Estado</th></tr></thead>
+        <tbody id="rnf"></tbody>
+      </table></div>
+    </div>
+    <div class="fine">
+      <h2>Fuera de esta fase</h2>
+      <ul class="out">
+        <li>Chat privado entre jugadores (el mensaje del reto basta)</li>
+        <li>Jugar el duelo dentro de la app (simulador o mesa online)</li>
+        <li>Ligas o temporadas solo de duelos amistosos</li>
+        <li>Apuestas de puntos o de cartas</li>
+        <li>Intercambio de cartas con precios o mercado</li>
+        <li>Recetas de otros formatos que no sean TCG</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44), a la extensión de cartas y decks (RF-45 a RF-57) y a <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la de administración</a> (RF-58 a RF-78). Los IDs continúan desde RF-79 y los no funcionales desde RNF-20. Todavía no hay nada programado de esta fase.</div></footer>
+
+<script>
+{
+const flow=[
+ ['Invitar','1','#1d3fbf','Desde el perfil del rival: Bo1 o Bo3, un mensaje y, si quieres, con qué deck juegas.','Quien reta'],
+ ['Aceptar','2','#3a2e8c','Le llega un aviso en tiempo real. Acepta, rechaza o deja que caduque en 48 h.','El retado'],
+ ['Jugar','3','#5b6478','En persona o donde quedéis. La app solo guarda el reto aceptado mientras tanto.','Los dos'],
+ ['Reportar','4','#b3261e','Cualquiera de los dos pone el marcador (2-1, 1-0…). No hay empates.','Uno de los dos'],
+ ['Confirmar','5','#7a1fa2','El otro confirma o disputa. Una disputa la resuelve un Admin.','El otro'],
+ ['Elo','6','#8a6800','Al confirmar se aplica el Elo con la misma función que en los torneos y queda en el historial.','Sistema']];
+document.getElementById('flow').innerHTML=flow.map(([t,i,c,d,w])=>`<div class="st"><div class="art" style="background:${c}">${i}</div><h4>${t}</h4><p>${d}</p><div class="who">${w}</div></div>`).join('');
+
+const DEC=[
+ ['Elo','Los duelos cuentan como un torneo','Mueven el Elo global, el pico y las partidas jugadas con la misma fórmula y el mismo K. En el perfil se distingue si cada partida fue de torneo o amistosa.'],
+ ['Datos','Un duelo es una partida sin torneo','La tabla matches admite partidas sin torneo ni ronda, enlazadas a un reto. Así el reporte, la confirmación, el Elo y el recálculo son los mismos.'],
+ ['Recetas','Una copia congelada del deck','Publicar guarda una foto del deck en ese momento. Si sigues cambiando tu deck, la receta no cambia hasta que publiques una versión nueva.'],
+ ['Copiar','Respeta el límite de 3 decks','Copiar una receta crea un deck tuyo nuevo que recuerda de dónde salió. Si ya tienes 3, puedes sustituir uno o llevarte el .ydk.'],
+ ['Visibilidad','Todo entre amigos','Las recetas, estadísticas y logros se ven con sesión iniciada, como los perfiles y los decks hoy. No hay nada público en internet.']];
+document.getElementById('decs').innerHTML=DEC.map(([s,b,p])=>`<div class="dc"><small>${s}</small><b>${b}</b><p>${p}</p></div>`).join('');
+
+// Ejemplo de Elo con la fórmula de apply_elo(): K = 32, sin empates.
+const K=32,A=1500,B=1600,ea=1/(1+10**((B-A)/400));
+const win=Math.round(K*(1-ea)),lose=Math.round(K*(0-ea));
+const fmt=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const E=[
+ ['Gana Yugi (1500)',[['Yugi',A,win],['Kaiba',B,-win]]],
+ ['Gana Kaiba (1600)',[['Kaiba',B,-lose],['Yugi',A,lose]]]];
+document.getElementById('elo').innerHTML=E.map(([t,rs])=>`<div class="duel"><b>${t}</b>${rs.map(([n,e,d])=>`<div class="row"><span>${n}</span><span class="n ${d>0?'up':'down'}">${e} → ${e+d} (${fmt(d)})</span></div>`).join('')}</div>`).join('');
+
+// Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
+const S={};
+const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
+
+// [id, texto, detalles, opcional]
+const M=[
+ ['Duelos amistosos con Elo',[
+  ['RF-79','Retar a otro jugador a un duelo desde su perfil o desde la lista de jugadores, con formato Bo1 o Bo3, un mensaje opcional y, si quieres, el deck con el que juegas.',['El botón «Retar» es la acción principal (FAB) del perfil de otro jugador.','Postgres rechaza retarte a ti mismo, a una cuenta desactivada o pasar de 5 retos pendientes.']],
+  ['RF-80','El retado recibe un aviso en tiempo real y puede aceptar o rechazar. Quien reta puede cancelarlo mientras no se acepte. Un reto sin respuesta caduca a las 48 horas.',['Usa la tabla notifications y el canal de avisos en tiempo real que ya existen.']],
+  ['RF-81','Pantalla Duelos (pestaña nueva o sección de Torneos): retos recibidos arriba, luego enviados, duelos por reportar o confirmar e historial, con lo que pide acción primero.'],
+  ['RF-82','Reportar y confirmar el resultado como en un torneo: uno pone el marcador, el otro confirma o disputa. Sin empates; en Bo3 el marcador es 2-0 o 2-1.',['Al confirmar se llama a apply_elo() y queda en elo_history.','Las disputas aparecen al Admin junto a las de los torneos y las resuelve con correct_result().']],
+  ['RF-83','Tope por pareja: como mucho 3 duelos con Elo por semana entre los mismos dos jugadores (configurable). El reto avisa antes de enviarlo si ya no contará para el Elo.'],
+  ['RF-84','Revancha con un toque al confirmar un duelo: crea un reto nuevo con el mismo formato.',[],1],
+  ['RF-85','Reto abierto: publicar «Busco duelo» con formato y franja de Elo; el primero que lo acepta se convierte en el rival. Caduca al final del día.',[],1]]],
+ ['Recetas de decks',[
+  ['RF-86','Publicar un deck como receta con título, guía de juego (texto con formato básico), arquetipo y etiquetas como «económico» o «competitivo». La receta guarda una copia congelada de las cartas.',['Volver a publicar crea la versión 2, 3…; se ve el historial de versiones y qué cartas entraron y salieron.','El autor puede despublicarla; las copias que ya hicieron otros no se borran.']],
+  ['RF-87','Explorar recetas: lista con portada, autor, arquetipo, legalidad y número de copias. Filtros por arquetipo, autor, legal en la banlist actual y etiquetas; orden por más copiadas, más votadas o más nuevas.',['Buscar recetas que usan una carta concreta («recetas con Ash Blossom»), también desde la ficha de esa carta.']],
+  ['RF-88','Ficha de la receta: las tres zonas agrupadas como en el editor, la guía, el autor, la versión, la fecha y su legalidad recalculada con la banlist actual.',['Si un cambio de banlist la deja ilegal, se marca con el motivo y se avisa al autor.']],
+  ['RF-89','Copiar una receta a tus decks con un toque. El deck nuevo guarda de qué receta y versión salió, y la receta cuenta las copias. Con 3 decks, se elige uno para sustituir o se exporta el .ydk.'],
+  ['RF-90','Votar recetas con «Me gusta» y guardarlas en favoritos para verlas después.'],
+  ['RF-91','Comentarios en una receta para preguntar o sugerir cambios. El autor y los Admin pueden borrar comentarios.',[],1],
+  ['RF-92','Estadísticas de la receta: reparto de monstruos, mágicas y trampas, curva de niveles y probabilidad de abrir al menos una copia de cada carta en la mano inicial de 5.',[],1]]],
+ ['Perfil y estadísticas',[
+  ['RF-93','Estadísticas del jugador en su perfil: gráfica del Elo en el tiempo, victorias y derrotas (total, torneos y duelos), porcentaje de victorias, racha actual y mejor racha.'],
+  ['RF-94','Cara a cara: en el perfil de otro jugador, tu récord contra él (victorias, derrotas, diferencia de Elo ganada) y vuestras últimas partidas.'],
+  ['RF-95','Récord por deck: al reportar un duelo o inscribirse en un torneo se puede indicar el deck usado, y cada deck y receta muestra sus victorias y derrotas.'],
+  ['RF-96','Logros calculados en Postgres al confirmar partidas o publicar recetas: primera victoria, racha de 5, campeón de torneo, matagigantes (ganar a alguien con 200 de Elo más), receta copiada 10 veces… Se ven como insignias con icono en el perfil.',[],1],
+  ['RF-97','Seguir a jugadores y ver su actividad en Inicio: recetas publicadas, torneos ganados, logros y duelos confirmados.',[],1],
+  ['RF-98','Bloquear a un jugador: no puede retarte ni comentar tus recetas. Solo lo sabes tú.']]],
+ ['Colección e intercambio',[
+  ['RF-99','Carpeta de cartas: marcar las cartas que tienes y las que buscas, desde la ficha de la carta o el buscador.',[],1],
+  ['RF-100','Coincidencias: ver qué amigos tienen las cartas que buscas y quién busca las que tienes, y qué te falta para montar una receta.',[],1]]]];
+
+const all=M.flatMap(([,r])=>r);
+all.forEach(r=>S[r[0]]=S[r[0]]||['todo','']);
+const total=all.length;
+const n={done:0,part:0,todo:0};all.forEach(r=>n[S[r[0]][0]]++);
+
+let filter='all';
+function render(){
+  document.getElementById('rfs').innerHTML=M.map(([t,rs])=>{
+    const shown=rs.filter(r=>filter==='all'||S[r[0]][0]===filter);
+    if(!shown.length) return '';
+    const d=rs.filter(r=>S[r[0]][0]==='done').length;
+    return `<div class="mod"><h3>${t}<small>${rs[0][0]} a ${rs[rs.length-1][0]} · ${d} de ${rs.length} hechos</small></h3>${shown.map(([id,tx,li,op])=>{
+      const [st,why]=S[id];
+      return `<div class="rf ${st}"><code>${id}</code><span class="state ${st}">${LABEL[st]}</span><div>${tx}${op?'<span class="tag">opcional</span>':''}${li&&li.length?'<ul>'+li.map(l=>`<li>${l}</li>`).join('')+'</ul>':''}${why?`<span class="why">${why}</span>`:''}</div></div>`;
+    }).join('')}</div>`;
+  }).join('');
+  document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+}
+document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done',`Hechos (${n.done})`],['part',`Parciales (${n.part})`],['todo',`Pendientes (${n.todo})`]].map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
+render();
+
+const opt=all.filter(r=>r[3]).length;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-79 para seguir a los de la extensión de administración. Aún no hay nada programado ni probado. Los ${opt} marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],['Bo1 · Bo3','formatos de duelo'],['3/sem','duelos con Elo por pareja'],['48 h','para aceptar un reto'],['1 toque','para copiar una receta']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+
+const R=[
+ ['RNF-20','Los duelos usan la misma apply_elo() que los torneos y recalc_elo() los reproduce en orden de confirmación junto a las partidas de torneo. El Elo de cada perfil coincide siempre con su historial.','todo'],
+ ['RNF-21','Todas las reglas de esta fase viven en Postgres (funciones SECURITY DEFINER y RLS): solo los dos jugadores reportan y confirman su duelo, el tope por pareja y los retos pendientes se comprueban en el servidor, y una versión publicada de una receta no se puede editar.','todo'],
+ ['RNF-22','Los avisos de retos llegan en tiempo real por el canal que ya existe y no se repiten: un aviso por reto y cambio de estado.','todo'],
+ ['RNF-23','Explorar recetas y las estadísticas del perfil responden en menos de 300 ms con cientos de recetas y miles de partidas (paginación y vistas o índices en Postgres).','todo'],
+ ['RNF-24','Las pantallas nuevas siguen el sistema de diseño (Impeccable), con la acción principal en un FAB, y pasan la auditoría de accesibilidad en modo claro y oscuro a 390 px.','todo']];
+document.getElementById('rnf').innerHTML=R.map(([a,b,s])=>`<tr><td><b>${a}</b></td><td>${b}</td><td><span class="state ${s}">${LABEL[s]}</span></td></tr>`).join('');
+
+const D=[
+ ['challenges','id, from_id, to_id, formato (bo1 o bo3), mensaje, deck de quien reta, estado (pending, accepted, declined, cancelled, expired), expires_at, match_id y fechas.','Los dos jugadores, mediante RPC'],
+ ['matches (cambio)','tournament_id y round_id pasan a admitir null, con challenge_id y la columna counts_for_elo. Un check exige torneo o reto. Nuevas columnas player1_deck_id y player2_deck_id para el récord por deck.','report_result() y confirm_result(), como hoy'],
+ ['send_challenge() y respond_challenge()','RPC que crean, aceptan, rechazan o cancelan un reto, comprueban los límites y crean la partida al aceptar. Una tarea de pg_cron marca los caducados.','Server Action'],
+ ['app_settings (cambio)','duel_weekly_cap (3), challenge_ttl_hours (48) y max_pending_challenges (5), editables en Configuración.','Admin'],
+ ['recipes','id, author_id, deck_id de origen, título, guía, arquetipo, etiquetas, versión, published_at, unpublished_at, copies y likes. Lectura con sesión.','El autor, mediante RPC'],
+ ['recipe_cards','recipe_id, card_id, zona y cantidad. Se escribe una vez al publicar y nadie la modifica.','publish_recipe()'],
+ ['publish_recipe() y copy_recipe()','Una congela el deck en una receta nueva (o una versión nueva); la otra crea un deck del usuario con sus cartas y forked_from_recipe, respetando max_decks().','Server Action'],
+ ['recipe_likes, recipe_favorites, recipe_comments','Votos, favoritos y comentarios, uno por usuario y receta en los dos primeros.','Cada usuario lo suyo'],
+ ['player_stats y head_to_head()','Vista y RPC que calculan victorias, derrotas, rachas y el cara a cara a partir de matches y elo_history.','Lectura'],
+ ['achievements, player_achievements, follows, blocks','Catálogo de logros y los ganados (los da un trigger al confirmar), a quién sigue cada jugador y a quién ha bloqueado.','Sistema y cada usuario'],
+ ['collection','user_id, card_id, tipo (tengo o busco) y cantidad.','Cada usuario lo suyo']];
+document.getElementById('model').innerHTML=D.map(([a,b,c])=>`<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join('');
+
+const PH=[
+ ['Fase 1','Duelos con Elo','RF-79 a RF-85',['Retos, aceptación y caducidad','Reporte, confirmación y disputas','Tope por pareja y ajustes en Configuración','Cara a cara básico (RF-94)']],
+ ['Fase 2','Recetas','RF-86 a RF-92',['Publicar y versionar','Explorar, filtrar y buscar por carta','Copiar a mis decks','Votos y favoritos']],
+ ['Fase 3','Perfil y social','RF-93 a RF-98',['Estadísticas y gráfica de Elo','Récord por deck','Logros, seguir y bloquear']],
+ ['Fase 4','Colección','RF-99 y RF-100',['Carpeta de tengo y busco','Coincidencias con amigos y recetas']]];
+document.getElementById('phases').innerHTML=PH.map(([f,t,s,li])=>`<div class="phase"><small>${f}</small><b>${t}</b><small>${s}</small><ul>${li.map(l=>`<li>${l}</li>`).join('')}</ul></div>`).join('');
+
+// Etiquetas de columna para las tablas apiladas en móvil.
+for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+}
+</script>
+</body>
+</html>
