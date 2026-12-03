@@ -1,0 +1,100 @@
+# App Android (APK): una Trusted Web Activity que abre https://yugioh-events.vercel.app en
+# Chrome a pantalla completa. Se compila aquí porque necesita el SDK de Android, y se publica
+# en el bucket «apps» de Supabase: https://yugioh-events.vercel.app/android lo descarga.
+#
+# Secretos necesarios (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64    la clave de firma en base64 (sin ella no se puede actualizar la app)
+#   ANDROID_KEYSTORE_PASSWORD  su contraseña
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY  los mismos que usa «Sincronizar cartas»
+name: App Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "public/.well-known/assetlinks.json"
+      - ".github/workflows/android.yml"
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Clave de firma
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Falta el secreto ANDROID_KEYSTORE_BASE64 (ver README, sección App Android)."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Compilar APK firmado
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: yugioh-events
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Comprobar la firma contra assetlinks.json
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          FIRMA=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          ESPERADA=$(grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' public/.well-known/assetlinks.json | tr -d ':' | tr 'A-F' 'a-f')
+          echo "Firma del APK: $FIRMA"
+          if [ "$FIRMA" != "$ESPERADA" ]; then
+            echo "::error::El APK no está firmado con la clave de assetlinks.json: Chrome mostraría la barra de dirección."
+            exit 1
+          fi
+          cp "$APK" yugioh-events.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yugioh-events-${{ env.VERSION_NAME }}
+          path: yugioh-events.apk
+
+      - name: Publicar en Supabase Storage
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          AUTH=(-H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY")
+          # Crea el bucket si la migración aún no está aplicada (si ya existe, responde 409).
+          curl -s -o /dev/null "${AUTH[@]}" -H "Content-Type: application/json" \
+            -d '{"id":"apps","name":"apps","public":true,"file_size_limit":52428800,"allowed_mime_types":["application/vnd.android.package-archive","application/json"]}' \
+            "$SUPABASE_URL/storage/v1/bucket"
+          subir() {
+            curl -sf "${AUTH[@]}" -H "x-upsert: true" -H "cache-control: max-age=60" -H "Content-Type: $2" \
+              --data-binary "@$1" "$SUPABASE_URL/storage/v1/object/apps/$3" > /dev/null
+          }
+          subir yugioh-events.apk application/vnd.android.package-archive yugioh-events.apk
+          printf '{"versionCode":%s,"versionName":"%s","publishedAt":"%s"}\n' \
+            "$VERSION_CODE" "$VERSION_NAME" "$(date -u +%FT%TZ)" > version.json
+          subir version.json application/json version.json
+          echo "### APK $VERSION_NAME publicado" >> "$GITHUB_STEP_SUMMARY"
+          echo "Descarga: https://yugioh-events.vercel.app/android" >> "$GITHUB_STEP_SUMMARY"

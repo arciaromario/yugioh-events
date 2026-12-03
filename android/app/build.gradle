@@ -1,0 +1,77 @@
+// App Android de Yugioh Events: una Trusted Web Activity (TWA) que abre la web en Chrome a
+// pantalla completa. No hay código propio: todo vive en https://yugioh-events.vercel.app.
+plugins {
+    id "com.android.application"
+}
+
+def twa = [
+    host           : "yugioh-events.vercel.app",
+    startUrl       : "/torneos",
+    name           : "Yugioh Events",
+    themeColor     : "#5b34e6",
+    navigationColor: "#12102b",
+    backgroundColor: "#12102b",
+]
+
+android {
+    namespace "com.yugiohevents.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.yugiohevents.app"
+        minSdk 23
+        targetSdk 35
+        // GitHub Actions pasa el número de ejecución, así cada APK instala encima del anterior.
+        versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())
+        versionName(System.getenv("VERSION_NAME") ?: "1.0.0")
+
+        manifestPlaceholders = [
+            hostName           : twa.host,
+            defaultUrl         : "https://${twa.host}${twa.startUrl}",
+            launcherName       : twa.name,
+            themeColor         : twa.themeColor,
+            navigationColor    : twa.navigationColor,
+            backgroundColor    : twa.backgroundColor,
+        ]
+        resValue "string", "app_name", twa.name
+        // Relación de confianza con la web (Digital Asset Links): si coincide con
+        // public/.well-known/assetlinks.json, Chrome oculta la barra de dirección.
+        resValue "string", "asset_statements",
+            "[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://${twa.host}\"}}]"
+    }
+
+    signingConfigs {
+        release {
+            // La clave de firma llega por variables de entorno (secretos de GitHub), nunca del repo.
+            def keystore = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        resValues true
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

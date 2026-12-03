@@ -1,5 +1,22 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+// Dirección pública del APK de Android, que sube el workflow .github/workflows/android.yml.
+const APK_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/apps/yugioh-events.apk`;
+
+const nextConfig: NextConfig = {
+  async redirects() {
+    // /android descarga el APK sin pedir sesión: las redirecciones van antes que el middleware.
+    return [{ source: "/android", destination: APK_URL, permanent: false }];
+  },
+  async headers() {
+    // Chrome valida la app Android con este archivo; debe llegar como JSON.
+    return [
+      {
+        source: "/.well-known/assetlinks.json",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+    ];
+  },
+};
 
 export default nextConfig;

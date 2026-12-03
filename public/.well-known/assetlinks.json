@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.yugiohevents.app",
+      "sha256_cert_fingerprints": ["B7:53:55:AC:58:D5:EA:C0:F1:0C:CF:9F:4B:55:26:BB:8E:9F:C3:5A:F4:76:AF:9A:28:8B:76:A6:6A:8F:73:C0"]
+    }
+  }
+]

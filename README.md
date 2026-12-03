@@ -68,6 +68,17 @@ Un jugador no puede cambiarse el rol ni el Elo: un trigger protege esos campos.
    update profiles set role = 'admin' where alias = 'TU_ALIAS';
    ```
 
+## App Android (APK)
+
+En iPhone se usa la PWA. En Android también hay un APK que se instala como una app normal: es una **Trusted Web Activity** (TWA) que abre https://yugioh-events.vercel.app en Chrome a pantalla completa, sin barra de dirección. Se eligió TWA y no Capacitor porque Google bloquea el inicio de sesión con Google dentro de un WebView; en una TWA funcionan igual que en la PWA el login con Google, la sesión y las notificaciones. Las novedades de la web llegan solas, sin reinstalar.
+
+- **Descarga:** https://yugioh-events.vercel.app/android (no pide sesión). En el móvil hay que permitir «Instalar apps desconocidas» para el navegador la primera vez.
+- **Proyecto:** `android/` (paquete `com.yugiohevents.app`). La URL, el nombre y los colores están en `android/app/build.gradle`.
+- **Compilación:** el workflow `.github/workflows/android.yml` (Actions → «App Android» → Run workflow, y solo cuando cambia `android/`). Firma el APK, comprueba que la firma coincide con `public/.well-known/assetlinks.json` y lo sube al bucket público `apps` de Supabase (`yugioh-events.apk` y `version.json`). El número de versión es el de la ejecución, así cada APK se instala encima del anterior.
+- **Secretos de GitHub:** `ANDROID_KEYSTORE_BASE64` (la clave de firma en base64), `ANDROID_KEYSTORE_PASSWORD`, y los `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` que ya usa la sincronización de cartas.
+- **La clave de firma no está en el repo.** Guárdala en un lugar seguro: si se pierde, no se puede publicar una actualización y cada jugador tendría que desinstalar y volver a instalar. Si se cambia, hay que actualizar la huella SHA-256 de `assetlinks.json`.
+- **Iconos:** se generaron desde `public/icons/icon.svg` y `public/brand/mark.svg` (icono adaptable con el símbolo en la zona segura y pantalla de arranque con el color del icono).
+
 ## Scripts
 
 | Comando | Qué hace |
