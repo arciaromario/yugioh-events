@@ -80,7 +80,8 @@ export async function loadRecipes(supabase: SupabaseClient, f: RecipeFilters): P
   }
   if (f.orden === "copias") q = q.order("copies", { ascending: false });
   if (f.orden === "votos") q = q.order("likes", { ascending: false });
-  q = q.order("published_at", { ascending: false });
+  // «Más nuevas» = última versión publicada (updated_at); también desempata los otros órdenes.
+  q = q.order("updated_at", { ascending: false });
   const { data } = await q.limit(60);
   return (data ?? []) as RecipeSummary[];
 }
