@@ -9,7 +9,7 @@ const TABS: { href: string; label: string; icon: LucideIcon; also?: string[]; no
   { href: "/torneos", label: "Torneos", icon: Trophy, also: ["/admin/nuevo"] },
   { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores", "/admin/temporadas"] },
   { href: "/cartas", label: "Cartas", icon: Search },
-  { href: "/decks", label: "Decks", icon: Layers },
+  { href: "/decks", label: "Decks", icon: Layers, also: ["/recetas"] },
   { href: "/duelos", label: "Jugar", icon: Swords, also: ["/mi-partida"] },
 ];
 

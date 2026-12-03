@@ -1,17 +1,18 @@
 "use client";
 
-import { ArrowLeftRight, Check, Copy, Download, ImagePlus, Minus, MoreHorizontal, Plus, Upload } from "lucide-react";
+import { ArrowLeftRight, ImagePlus, Minus, MoreHorizontal, Plus, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { BanBadge } from "@/components/BanBadge";
-import { LegalBadge } from "@/components/DeckSummaryCard";
+import { LegalityPanel } from "@/components/DeckSummaryCard";
 import { FabButton } from "@/components/Fab";
 import { keepValues } from "@/components/forms";
 import { Empty, Notice, buttonClass, inputClass, linkClass } from "@/components/ui";
 import { cardImage, displayName, statValue, typeLine, type Card } from "@/lib/cards";
 import type { Deck, DeckEntry, Legality } from "@/lib/decks";
-import { groupByKind, toYdk, type Zone } from "@/lib/domain/decks";
+import { groupByKind, type Zone } from "@/lib/domain/decks";
+import { YdkExport } from "@/components/YdkExport";
 import { addCardToDeck, importYdk, moveDeckCard, setDeckCard, setDeckCover, type DeckChange } from "../actions";
 import { AddCardsSheet } from "./AddCardsSheet";
 
@@ -73,7 +74,7 @@ export function DeckEditor({ deck, editable, archetypes }: { deck: Deck; editabl
     <div className="flex flex-col gap-5">
       {deck.description && <p className="-mt-1 max-w-prose whitespace-pre-line">{deck.description}</p>}
 
-      <Legal legality={legality} />
+      <LegalityPanel legality={legality} />
 
       <div role="group" aria-label="Zona del deck" className="grid grid-cols-3 gap-2">
         {(["main", "extra", "side"] as Zone[]).map((z) => (
@@ -134,29 +135,6 @@ export function DeckEditor({ deck, editable, archetypes }: { deck: Deck; editabl
           <AddCardsSheet open={sheet} onClose={() => setSheet(false)} onAdd={add} copiesOf={copiesOf} legality={legality} saveError={error} archetypes={archetypes} />
         </>
       )}
-    </div>
-  );
-}
-
-function Legal({ legality }: { legality: Legality }) {
-  if (legality.legal) {
-    return (
-      <p className="flex items-center gap-2 rounded-xl border border-ok/40 bg-ok/5 px-3 py-2 text-sm">
-        <LegalBadge legality={legality} /> <span className="text-mute">Cumple los tamaños y la banlist TCG.</span>
-      </p>
-    );
-  }
-  return (
-    <div className="rounded-xl border border-danger/40 bg-danger/5 px-3 py-2.5">
-      <p className="flex items-center justify-between gap-2">
-        <LegalBadge legality={legality} className="text-sm" />
-        <span className="text-xs text-mute tabular-nums">
-          {legality.reasons.length} {legality.reasons.length === 1 ? "cosa que arreglar" : "cosas que arreglar"}
-        </span>
-      </p>
-      <ul className="mt-1.5 flex flex-col gap-1 pl-5 text-sm marker:text-danger list-disc">
-        {legality.reasons.map((r) => <li key={r}>{r}</li>)}
-      </ul>
     </div>
   );
 }
@@ -222,34 +200,12 @@ const stepper = "flex size-11 items-center justify-center rounded-lg text-brand 
 
 /** Exportar e importar en formato .ydk (RF-56). */
 function Ydk({ deck, entries, editable }: { deck: Deck; entries: DeckEntry[]; editable: boolean }) {
-  const [copied, setCopied] = useState(false);
   const [state, run, pending] = useActionState(importYdk.bind(null, deck.id), undefined);
-  const ydk = toYdk(entries);
-  const file = `${deck.name.replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "deck"}.ydk`;
-
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(ydk); setCopied(true); setTimeout(() => setCopied(false), 2000); }
-    catch { setCopied(false); }
-  };
 
   return (
     <section aria-labelledby="sec-ydk" className="flex flex-col gap-3 border-t border-line pt-5">
       <h2 id="sec-ydk" className="font-display text-lg font-bold">Archivo .ydk</h2>
-      <p className="text-sm text-mute">El formato de YGOPRODeck, EDOPro y Master Duel.</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={copy} disabled={entries.length === 0} className={buttonClass("secondary")}>
-          {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />} {copied ? "Copiado" : "Copiar"}
-        </button>
-        <a
-          href={`data:text/plain;charset=utf-8,${encodeURIComponent(ydk)}`}
-          download={file}
-          aria-disabled={entries.length === 0}
-          className={`${buttonClass("secondary")} ${entries.length === 0 ? "pointer-events-none opacity-50" : ""}`}
-        >
-          <Download aria-hidden className="size-4" /> Descargar
-        </a>
-      </div>
-      <span role="status" className="sr-only">{copied ? "Deck copiado" : ""}</span>
+      <YdkExport name={deck.name} entries={entries} />
       {editable && (
         <details className="group">
           <summary className={`${linkClass} cursor-pointer`}><Upload aria-hidden className="size-4" /> Importar un .ydk</summary>
