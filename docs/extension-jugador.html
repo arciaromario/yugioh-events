@@ -216,7 +216,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44), a la extensión de cartas y decks (RF-45 a RF-57) y a <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la de administración</a> (RF-58 a RF-78). Los IDs van de RF-79 a RF-112 y los no funcionales de RNF-20 a RNF-25. La fase 1 está programada (migración <code>20261219000000_duelos.sql</code>, aún sin aplicar en la nube).</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44), a la extensión de cartas y decks (RF-45 a RF-57) y a <a href="https://claude.ai/artifact/YAZ2Pum3n1FrrxCQ2mFudB" style="color:var(--blue)">la de administración</a> (RF-58 a RF-78). Los IDs van de RF-79 a RF-112 y los no funcionales de RNF-20 a RNF-25. La fase 1 está programada (migración <code>20261219000000_duelos.sql</code>, aplicada en la nube el 3 de diciembre de 2026).</div></footer>
 
 <script>
 {
@@ -323,7 +323,7 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 render();
 
 const opt=all.filter(r=>r[3]).length;
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-79 para seguir a los de la extensión de administración; el gestor de duelo se añadió después y va de RF-101 a RF-112. La fase 1 (duelos con Elo) está programada y su lógica probada en SQL contra Supabase local (retos, límites, reporte, confirmación, tope semanal, disputa, anular, caducar y recálculo del Elo idéntico); falta probar las pantallas en el navegador y aplicar la migración en la nube. Los ${opt} marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-79 para seguir a los de la extensión de administración; el gestor de duelo se añadió después y va de RF-101 a RF-112. La fase 1 (duelos con Elo) está programada y su lógica probada en SQL contra Supabase local (retos, límites, reporte, confirmación, tope semanal, disputa, anular, caducar y recálculo del Elo idéntico); la migración está aplicada en la nube y falta probar las pantallas en el navegador tras desplegar. Los ${opt} marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[`${n.done}/${total}`,'requisitos hechos'],['Bo1 · Bo3','formatos de duelo'],['3/sem','duelos con Elo por pareja'],['8000 LP','en el gestor de duelo'],['1 toque','para copiar una receta']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const R=[
