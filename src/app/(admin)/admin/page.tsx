@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronRight, Clock, DatabaseZap, Gauge, Swords } from "lucide-react";
+import { AlertTriangle, ChevronRight, Clock, DatabaseZap, Gauge, Smartphone, Swords } from "lucide-react";
 import Link from "next/link";
 import { AreaHeader, Empty } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
@@ -32,16 +32,21 @@ export default async function AdminInicioPage() {
     loadOpenMatches(supabase),
     supabase.from("card_sync").select("synced_at").eq("id", 1).maybeSingle(),
     supabase.rpc("admin_elo_check"),
-    // Duelos amistosos en disputa: los decide un admin que no juegue (RF-82).
+    // Duelos amistosos en disputa, o reportados con un solo móvil: los cierra un admin que no
+    // juegue si el rival no los confirma (RF-82 y RF-112).
     supabase.from("matches")
-      .select("id, challenge_id, player1_games, player2_games, p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias)")
-      .eq("status", "disputed").not("challenge_id", "is", null)
+      .select("id, challenge_id, status, single_device, player1_games, player2_games, p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias)")
+      .not("challenge_id", "is", null)
+      .or("status.eq.disputed,and(status.eq.reported,single_device.is.true)")
       .order("reported_at"),
   ]);
-  if (duels.error) throw new Error(`No se pudieron cargar los duelos en disputa: ${duels.error.message}`);
-  const duelDisputes = (duels.data ?? []) as unknown as {
-    id: string; challenge_id: string; player1_games: number; player2_games: number; p1: { alias: string }; p2: { alias: string };
+  if (duels.error) throw new Error(`No se pudieron cargar los duelos pendientes: ${duels.error.message}`);
+  const duelItems = (duels.data ?? []) as unknown as {
+    id: string; challenge_id: string; status: "reported" | "disputed"; single_device: boolean;
+    player1_games: number; player2_games: number; p1: { alias: string }; p2: { alias: string };
   }[];
+  const duelDisputes = duelItems.filter((m) => m.status === "disputed");
+  const oneDevice = duelItems.filter((m) => m.status === "reported");
 
   const ts = (tournaments.data ?? []) as { id: string; name: string; status: TournamentStatus; registrations: { count: number }[] }[];
   const byStatus = new Map<TournamentStatus, number>();
@@ -56,7 +61,7 @@ export default async function AdminInicioPage() {
   const syncStale = !syncedAt || new Date(syncedAt).getTime() < now - SYNC_STALE_DAYS * DAY;
   const eloOff = (elo.data ?? []).length;
 
-  type Alert = { key: string; href: string; tone: "danger" | "gold"; title: string; text: string; duel?: boolean };
+  type Alert = { key: string; href: string; tone: "danger" | "gold"; title: string; text: string; icon?: "duel" | "device" };
   const alerts: Alert[] = [
     ...oldDisputes.map((m) => ({
       key: m.id, href: `/organizar/torneos/${m.tournament.id}?tab=rondas`, tone: "danger" as const,
@@ -67,8 +72,13 @@ export default async function AdminInicioPage() {
       title: `${m.p1.alias} vs ${m.p2?.alias ?? "—"}`, text: `${m.tournament.name}: en disputa`,
     })),
     ...duelDisputes.map((m) => ({
-      key: m.id, href: `/duelos/${m.challenge_id}`, tone: "danger" as const, duel: true,
+      key: m.id, href: `/duelos/${m.challenge_id}`, tone: "danger" as const, icon: "duel" as const,
       title: `${m.p1.alias} ${m.player1_games}-${m.player2_games} ${m.p2.alias}`, text: "Duelo amistoso en disputa",
+    })),
+    ...oneDevice.map((m) => ({
+      key: m.id, href: `/duelos/${m.challenge_id}`, tone: "gold" as const, icon: "device" as const,
+      title: `${m.p1.alias} ${m.player1_games}-${m.player2_games} ${m.p2.alias}`,
+      text: "Duelo con un solo móvil: falta que lo confirme el rival o un admin",
     })),
     ...stuck.map((m) => ({
       key: m.id, href: `/organizar/torneos/${m.tournament.id}?tab=rondas`, tone: "gold" as const,
@@ -120,7 +130,7 @@ export default async function AdminInicioPage() {
           ) : (
             <ul className="flex flex-col gap-2">
               {alerts.map((a) => {
-                const Icon = a.duel ? Swords : a.key === "sync" ? DatabaseZap : a.key === "elo" ? Gauge : a.tone === "danger" ? AlertTriangle : Clock;
+                const Icon = a.icon === "duel" ? Swords : a.icon === "device" ? Smartphone : a.key === "sync" ? DatabaseZap : a.key === "elo" ? Gauge : a.tone === "danger" ? AlertTriangle : Clock;
                 return (
                   <li key={a.key}>
                     <Link href={a.href} className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-2 ${

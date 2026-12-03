@@ -10,6 +10,7 @@ export type DuelMatchStatus = "pending" | "reported" | "confirmed" | "disputed";
 /** En qué punto está un duelo visto desde un jugador (o desde fuera, `me = null`). */
 export type DuelPhase =
   | "received"      // te han retado: aceptar o rechazar
+  | "open"          // reto abierto de otro, sin rival todavía: lo puedes aceptar
   | "sent"          // retaste y esperas respuesta
   | "to_report"     // aceptado: falta el resultado
   | "to_confirm"    // tu rival reportó: confirmar o disputar
@@ -21,7 +22,8 @@ export type DuelPhase =
 export interface DuelState {
   status: ChallengeStatus;
   fromId: string;
-  toId: string;
+  /** null en un reto abierto sin rival. */
+  toId: string | null;
   expiresAt: string;
   match: { status: DuelMatchStatus; reportedBy: string | null } | null;
 }
@@ -29,6 +31,7 @@ export interface DuelState {
 export function duelPhase(d: DuelState, me: string | null, now = Date.now()): DuelPhase {
   if (d.status === "pending") {
     if (new Date(d.expiresAt).getTime() <= now) return "expired";
+    if (d.toId === null) return me === d.fromId ? "sent" : "open";
     return me === d.toId ? "received" : "sent";
   }
   if (d.status !== "accepted") return d.status;

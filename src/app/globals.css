@@ -26,6 +26,9 @@
   --logo-night: #1b1740;
   --logo-gold: #f5b83d;
   --logo-edge: #1b1740;
+  /* Series de las gráficas (jugador 1 y 2), validadas para daltonismo y contraste ≥ 3:1. */
+  --chart-1: #5b34e6;
+  --chart-2: #7a5c00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +44,8 @@
     --ok: #5fd38d;
     --danger: #ff8a80;
     --logo-edge: #f5b83d;
+    --chart-1: #8f7bff;
+    --chart-2: #c2950f;
   }
 }
 
@@ -57,6 +62,8 @@
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --color-danger-solid: var(--danger-solid);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --font-sans: var(--font-inter);
   --font-display: var(--font-grotesk);
   --font-logo: var(--font-chakra);

@@ -1,13 +1,14 @@
 "use client";
 
-import { AlertTriangle, Check, Clock, Swords, X } from "lucide-react";
+import { AlertTriangle, Check, Clock, Gamepad2, Swords, X } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { ActionState } from "@/app/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { Notice, buttonClass } from "@/components/ui";
 import { outcome, scoreOptions, type DuelPhase } from "@/lib/domain/duels";
 import {
-  adminResolveDuel, adminVoidDuel, cancelChallenge, confirmDuel, disputeDuel, rematch, reportDuel, respondChallenge,
+  acceptOpenChallenge, adminResolveDuel, adminVoidDuel, cancelChallenge, confirmDuel, disputeDuel, rematch, reportDuel, respondChallenge,
 } from "./actions";
 
 function useRun() {
@@ -38,6 +39,20 @@ export function RespondButtons({ challengeId }: { challengeId: string }) {
   );
 }
 
+/** Aceptar un reto abierto (RF-85): el primero que lo acepta juega. */
+export function AcceptOpenButton({ challengeId, fits, range }: { challengeId: string; fits: boolean; range: string }) {
+  const { pending, state, run } = useRun();
+  if (!fits) return <p className="text-sm text-mute">Tu Elo no entra en la franja de este reto ({range}).</p>;
+  return (
+    <div className="flex flex-col gap-2">
+      <button className={buttonClass()} disabled={pending} onClick={() => run(() => acceptOpenChallenge(challengeId))}>
+        <Swords aria-hidden className="size-4" /> {pending ? "Aceptando…" : "Aceptar el reto"}
+      </button>
+      <Notice state={state} />
+    </div>
+  );
+}
+
 /** Marcador para reportar, con los juegos de quien reporta primero. */
 function ScorePicker({ bestOf, legend, onPick, disabled }: {
   bestOf: 1 | 3; legend: string; onPick: (a: number, b: number) => void; disabled: boolean;
@@ -59,23 +74,28 @@ function ScorePicker({ bestOf, legend, onPick, disabled }: {
 }
 
 /** Acciones del duelo según su fase, para uno de sus dos jugadores. */
-export function DuelActions({ challengeId, matchId, phase, bestOf, rival, reported }: {
+export function DuelActions({ challengeId, matchId, phase, bestOf, rival, reported, openFits, openRange }: {
   challengeId: string;
   matchId: string | null;
   phase: DuelPhase;
   bestOf: 1 | 3;
-  rival: string;
+  /** null en un reto abierto sin rival. */
+  rival: string | null;
   /** Marcador reportado, desde quien mira. */
   reported: { mine: number; theirs: number } | null;
+  /** Solo en un reto abierto ajeno: si quien mira entra en la franja de Elo. */
+  openFits?: boolean;
+  openRange?: string;
 }) {
   const { pending, state, run } = useRun();
 
   if (phase === "received") return <RespondButtons challengeId={challengeId} />;
+  if (phase === "open") return <AcceptOpenButton challengeId={challengeId} fits={openFits ?? false} range={openRange ?? ""} />;
 
   if (phase === "sent") {
     return (
       <ActionButton label="Retirar el reto" icon="cancel" variant="danger-outline" action={() => cancelChallenge(challengeId)}
-        confirm={{ text: `${rival} ya no podrá aceptarlo.`, cta: "Sí, retirar" }} />
+        confirm={{ text: rival ? `${rival} ya no podrá aceptarlo.` : "Nadie podrá aceptarlo.", cta: "Sí, retirar" }} />
     );
   }
 
@@ -114,9 +134,18 @@ export function DuelActions({ challengeId, matchId, phase, bestOf, rival, report
         </p>
       )}
 
+      {phase === "to_report" && (
+        <div className="flex flex-col gap-2">
+          <Link href={`/duelos/${challengeId}/jugar`} className={buttonClass()}>
+            <Gamepad2 aria-hidden className="size-5" /> Jugar con el gestor
+          </Link>
+          <p className="text-sm text-mute">Lleva los LP, la moneda, el dado y el tiempo en la app. Es opcional: si ya habéis jugado, pon el resultado abajo.</p>
+        </div>
+      )}
+
       {(phase === "to_report" || phase === "waiting") && (
         <ScorePicker bestOf={bestOf} disabled={pending}
-          legend={phase === "to_report" ? "¿Cómo quedó? Tus juegos van primero:" : "¿Te equivocaste? Corrígelo:"}
+          legend={phase === "to_report" ? "Poner resultado. Tus juegos van primero:" : "¿Te equivocaste? Corrígelo:"}
           onPick={(a, b) => run(() => reportDuel(challengeId, matchId, a, b))} />
       )}
 
