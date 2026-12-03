@@ -8,7 +8,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["web-push"],
   async redirects() {
     // /android descarga el APK sin pedir sesión: las redirecciones van antes que el middleware.
-    return [{ source: "/android", destination: APK_URL, permanent: false }];
+    return [
+      { source: "/android", destination: APK_URL, permanent: false },
+      // Direcciones de antes de separar la gestión (RF-63, RF-66).
+      { source: "/admin/nuevo", destination: "/organizar/nuevo", permanent: true },
+      { source: "/torneos/:id/editar", destination: "/organizar/torneos/:id?tab=ajustes", permanent: true },
+    ];
   },
   async headers() {
     // Chrome valida la app Android con este archivo; debe llegar como JSON.

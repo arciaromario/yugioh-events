@@ -49,7 +49,7 @@ El proyecto aún no tiene `PRODUCT.md` ni `DESIGN.md`; la referencia de diseño 
 | `npm test` | Vitest del dominio (`src/lib/domain`) |
 | `npm run lint` / `npm run typecheck` | Ejecutar antes de cada commit |
 
-Usuarios del seed: `admin@local.test` (Kaiba, admin), `yugi@local.test`, `joey@local.test`… contraseña `duelo1234`.
+Usuarios del seed: `admin@local.test` (Kaiba, admin), `duke@local.test` (Duke, organizador), `yugi@local.test`, `joey@local.test`… contraseña `duelo1234`.
 
 ## Convenciones
 

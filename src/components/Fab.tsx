@@ -36,9 +36,10 @@ function FabSlot({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="pointer-events-none fixed inset-x-0 z-10"
-      style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) + 1rem)" }}
+      // Las áreas de gestión, sin barra inferior, cambian la altura y el ancho con variables CSS.
+      style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 1rem))" }}
     >
-      <div className="mx-auto flex max-w-xl justify-end px-4">{children}</div>
+      <div className="mx-auto flex max-w-[var(--fab-max,36rem)] justify-end px-4">{children}</div>
     </div>
   );
 }

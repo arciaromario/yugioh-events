@@ -84,39 +84,6 @@ export async function updatePassword(_: ActionState, form: FormData): Promise<Ac
   redirect("/login?aviso=contrasena-cambiada");
 }
 
-// ── Gestión de usuarios (RF-04, RF-43) ──
-async function adminOnly() {
-  const { supabase, user, profile } = await getSessionProfile();
-  if (profile?.role !== "admin" || !profile.is_active) throw new Error("Solo un admin puede gestionar usuarios");
-  return { supabase, me: user!.id };
-}
-
-export async function setUserActive(userId: string, active: boolean): Promise<ActionState> {
-  try {
-    const { supabase, me } = await adminOnly();
-    if (userId === me) return { error: "No puedes desactivar tu propia cuenta." };
-    const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", userId);
-    if (error) return { error: "No se pudo actualizar la cuenta. Inténtalo de nuevo." };
-    revalidatePath("/", "layout");
-    return { ok: active ? "Cuenta reactivada." : "Cuenta desactivada." };
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-}
-
-export async function setUserRole(userId: string, role: "player" | "admin"): Promise<ActionState> {
-  try {
-    const { supabase, me } = await adminOnly();
-    if (userId === me) return { error: "No puedes cambiar tu propio rol." };
-    const { error } = await supabase.from("profiles").update({ role }).eq("id", userId);
-    if (error) return { error: "No se pudo cambiar el rol. Inténtalo de nuevo." };
-    revalidatePath("/", "layout");
-    return { ok: role === "admin" ? "Ahora es administrador." : "Ahora es jugador." };
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-}
-
 // ── Avisos (RF-11) ──
 /** Marca como leídos todos los avisos del usuario. */
 export async function markNotificationsRead(): Promise<ActionState> {
@@ -222,31 +189,5 @@ export async function disputeResult(matchId: string): Promise<ActionState> {
   const { error } = await supabase.rpc("dispute_result", { p_match: matchId });
   if (error) return { error: error.message };
   revalidatePath("/mi-partida");
-  return { ok: "Resultado disputado. Lo revisará el admin." };
-}
-
-// ── Admin: crear torneo (RF-10) ──
-export async function createTournament(_: ActionState, form: FormData): Promise<ActionState> {
-  const { supabase, profile } = await getSessionProfile();
-  if (profile?.role !== "admin") return { error: "Solo el admin puede crear torneos" };
-  const publish = form.get("publish") === "on";
-  const { data, error } = await supabase
-    .from("tournaments")
-    .insert({
-      name: text(form, "name"),
-      starts_at: text(form, "starts_at"), // ISO, convertido en el navegador
-      location: text(form, "location") || null,
-      game_format: text(form, "game_format"),
-      best_of: Number(form.get("best_of")),
-      capacity: Number(form.get("capacity")),
-      registration_deadline: text(form, "registration_deadline"), // ISO, convertido en el navegador
-      description: text(form, "description") || null,
-      status: publish ? "published" : "draft",
-      created_by: profile.id,
-    })
-    .select("id")
-    .single();
-  if (error) return { error: error.message };
-  revalidatePath("/torneos");
-  redirect(`/torneos/${data.id}`);
+  return { ok: "Resultado disputado. Lo revisarán los organizadores del torneo." };
 }

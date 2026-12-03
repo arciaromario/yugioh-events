@@ -1,16 +1,13 @@
-import { redirect } from "next/navigation";
-import { ActionButton } from "@/components/ActionButton";
-import { Empty, PageHeader } from "@/components/ui";
+import { AreaHeader, Empty } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
 import type { Season } from "@/lib/ranking";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { deleteSeason } from "./actions";
 import { SeasonForm } from "./SeasonForm";
+import { SeasonRow } from "./SeasonRow";
 
-/** Temporadas del ranking (RF-38): el admin las crea y las borra. */
+/** Temporadas del ranking (RF-38, RF-76): crear, editar las fechas y borrar. */
 export default async function TemporadasPage() {
-  const { supabase, profile } = await getSessionProfile();
-  if (profile?.role !== "admin") redirect("/ranking");
+  const { supabase } = await getSessionProfile();
   const { data } = await supabase.from("seasons").select("id, name, starts_on, ends_on").order("starts_on", { ascending: false });
   const seasons = (data ?? []) as Season[];
 
@@ -26,16 +23,16 @@ export default async function TemporadasPage() {
   const day = (d: string) => formatDate(`${d}T12:00:00Z`);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Temporadas" />
-      <p className="text-sm text-mute">
+    <>
+      <AreaHeader title="Temporadas">
         Cada temporada tiene su propio ranking: todos empiezan en 1500 y cuentan solo las partidas confirmadas entre sus fechas.
         El Elo histórico no cambia.
-      </p>
+      </AreaHeader>
+      <div className="flex max-w-2xl flex-col gap-6">
 
       <section aria-labelledby="sec-nueva" className="flex flex-col gap-3 rounded-xl border border-line p-4">
         <h2 id="sec-nueva" className="font-display text-lg font-bold">Nueva temporada</h2>
-        <SeasonForm suggestion={suggestion} />
+        <SeasonForm values={suggestion} submitLabel="Crear temporada" />
       </section>
 
       <section aria-labelledby="sec-lista" className="flex flex-col gap-2">
@@ -45,21 +42,13 @@ export default async function TemporadasPage() {
         ) : (
           <ul className="divide-y divide-line border-y border-line">
             {seasons.map((s) => (
-              <li key={s.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <span>
-                  <span className="block font-semibold">{s.name}</span>
-                  <span className="text-sm text-mute">{day(s.starts_on)} – {day(s.ends_on)}</span>
-                </span>
-                <ActionButton
-                  small icon="trash" variant="danger-outline" label="Borrar"
-                  action={deleteSeason.bind(null, s.id)}
-                  confirm={{ text: `¿Borrar «${s.name}»? Su pestaña desaparece del ranking; las partidas y el Elo histórico no cambian.`, cta: "Borrar" }}
-                />
-              </li>
+              <SeasonRow key={s.id} id={s.id} name={s.name} starts={s.starts_on} ends={s.ends_on}
+                range={`${day(s.starts_on)} – ${day(s.ends_on)}`} />
             ))}
           </ul>
         )}
       </section>
     </div>
+    </>
   );
 }

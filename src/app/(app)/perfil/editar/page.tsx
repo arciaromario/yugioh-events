@@ -1,10 +1,7 @@
-import { LayoutDashboard } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { COVER_BLEED } from "@/components/ProfileCover";
-import { buttonClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
-import type { Profile } from "@/lib/types";
+import { ROLE_LABEL, type Profile } from "@/lib/types";
 import { AvatarUpload } from "./AvatarUpload";
 import { ProfileForm } from "./ProfileForm";
 
@@ -40,13 +37,8 @@ export default async function EditarPerfilPage() {
           <dt className="text-mute">Email</dt>
           <dd className="truncate font-medium">{user.email}</dd>
           <dt className="text-mute">Rol</dt>
-          <dd className="font-medium">{p.role === "admin" ? "Administrador" : "Jugador"}</dd>
+          <dd className="font-medium">{ROLE_LABEL[p.role]}</dd>
         </dl>
-        {p.role === "admin" && (
-          <Link href="/admin" className={`${buttonClass("secondary")} w-full sm:w-auto`}>
-            <LayoutDashboard aria-hidden className="size-4" /> Panel de administración
-          </Link>
-        )}
       </section>
     </div>
   );
