@@ -125,7 +125,8 @@ returns void language plpgsql security definer set search_path = public as $$
 declare m matches;
 begin
   perform public.require_active();
-  select * into m from matches where id = p_match;
+  -- Bloqueada: si la partida se confirma a la vez, se espera y se ve ya con resultado.
+  select * into m from matches where id = p_match for update;
   if not found or auth.uid() not in (m.player1_id, m.player2_id) then raise exception 'No juegas esta partida'; end if;
   if m.status = 'disputed' then raise exception 'Esta partida está en disputa'; end if;
   if p_summary is null or jsonb_typeof(p_summary) <> 'object' or (p_summary ->> 'v') is distinct from '1'
