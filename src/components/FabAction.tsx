@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { ActionState } from "@/app/actions";
 import { ACTION_ICONS, type ActionIcon } from "@/components/actionIcons";
 import { Notice, buttonClass } from "@/components/ui";
+import { ABOVE_BOTTOM_NAV } from "./nav";
 
 /**
  * Botón flotante que ejecuta la acción principal de la pantalla (p. ej. «Iniciar torneo»).
@@ -37,7 +38,7 @@ export function FabAction({ label, icon, action, confirm }: {
   });
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 z-30" style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 2.25rem))" }}>
+    <div className="pointer-events-none fixed inset-x-0 z-30" style={{ bottom: `var(--fab-bottom, ${ABOVE_BOTTOM_NAV})` }}>
       <div className="mx-auto flex max-w-[var(--fab-max,36rem)] flex-col items-end gap-2 px-4">
         {open && confirm && (
           <div role="dialog" aria-modal="false" aria-labelledby="fab-confirm-title"
