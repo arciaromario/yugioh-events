@@ -4,28 +4,32 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export interface HistoryMatch {
   id: string;
   playedAt: string;
-  tournamentId: string;
+  /** null en un duelo amistoso. */
+  tournamentId: string | null;
   tournament: string;
+  /** A dónde lleva la fila: el torneo o el duelo. */
+  href: string;
   round: string;
   rival: { id: string; alias: string; avatar_url: string | null } | null; // null = bye
   myGames: number;
   theirGames: number;
   walkover: boolean;
-  /** Cambio de Elo del jugador; null si la partida no contó (bye o abandono). */
+  /** Cambio de Elo del jugador; null si la partida no contó (bye, abandono o duelo sobre el tope). */
   delta: number | null;
 }
 
 type Raw = {
   id: string; confirmed_at: string | null; created_at: string;
   player1_id: string; player2_id: string | null; player1_games: number; player2_games: number; walkover: boolean;
-  tournament: { id: string; name: string };
-  round: { number: number; phase: "swiss" | "top" };
+  challenge_id: string | null; best_of: 1 | 3 | null;
+  tournament: { id: string; name: string } | null;   // null = duelo amistoso
+  round: { number: number; phase: "swiss" | "top" } | null;
   p1: { id: string; alias: string; avatar_url: string | null };
   p2: { id: string; alias: string; avatar_url: string | null } | null;
   elo: { player_id: string; delta: number }[];
 };
 
-const SELECT = `id, confirmed_at, created_at, player1_id, player2_id, player1_games, player2_games, walkover,
+const SELECT = `id, confirmed_at, created_at, player1_id, player2_id, player1_games, player2_games, walkover, challenge_id, best_of,
   tournament:tournaments(id, name), round:rounds(number, phase),
   p1:profiles!matches_player1_id_fkey(id, alias, avatar_url),
   p2:profiles!matches_player2_id_fkey(id, alias, avatar_url),
@@ -36,9 +40,10 @@ function fromSide(m: Raw, playerId: string): HistoryMatch {
   return {
     id: m.id,
     playedAt: m.confirmed_at ?? m.created_at,
-    tournamentId: m.tournament.id,
-    tournament: m.tournament.name,
-    round: m.round.phase === "top" ? "Top cut" : `Ronda ${m.round.number}`,
+    tournamentId: m.tournament?.id ?? null,
+    tournament: m.tournament?.name ?? "Duelo amistoso",
+    href: m.tournament ? `/torneos/${m.tournament.id}` : `/duelos/${m.challenge_id}`,
+    round: m.round ? (m.round.phase === "top" ? "Top cut" : `Ronda ${m.round.number}`) : `Bo${m.best_of}`,
     rival: iAmP1 ? m.p2 : m.p1,
     myGames: iAmP1 ? m.player1_games : m.player2_games,
     theirGames: iAmP1 ? m.player2_games : m.player1_games,

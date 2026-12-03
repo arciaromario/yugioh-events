@@ -24,12 +24,12 @@ export default async function PartidasPage({ params, searchParams }: {
   const { matches, total, pages } = await loadMatchHistory(supabase, player.id, page);
   const base = `/jugadores/${encodeURIComponent(player.alias)}/partidas`;
 
-  // Agrupa las partidas consecutivas del mismo torneo bajo un encabezado.
-  const groups: { id: string; name: string; date: string; matches: HistoryMatch[] }[] = [];
+  // Agrupa las partidas consecutivas del mismo torneo (o los duelos amistosos seguidos) bajo un encabezado.
+  const groups: { id: string | null; name: string; date: string; matches: HistoryMatch[] }[] = [];
   for (const m of matches) {
     const last = groups.at(-1);
     if (last && last.id === m.tournamentId) last.matches.push(m);
-    else groups.push({ id: m.tournamentId, name: m.tournament, date: m.playedAt, matches: [m] });
+    else groups.push({ id: m.tournamentId, name: m.tournamentId ? m.tournament : "Duelos amistosos", date: m.playedAt, matches: [m] });
   }
 
   return (
@@ -50,7 +50,11 @@ export default async function PartidasPage({ params, searchParams }: {
           {groups.map((g) => (
             <section key={`${g.id}-${g.matches[0].id}`} aria-label={g.name} className="flex flex-col gap-1">
               <h2 className="flex items-baseline justify-between gap-3">
-                <Link href={`/torneos/${g.id}`} className="inline-flex min-h-11 min-w-0 items-center truncate font-display text-lg font-bold hover:underline">{g.name}</Link>
+                {g.id ? (
+                  <Link href={`/torneos/${g.id}`} className="inline-flex min-h-11 min-w-0 items-center truncate font-display text-lg font-bold hover:underline">{g.name}</Link>
+                ) : (
+                  <span className="inline-flex min-h-11 min-w-0 items-center truncate font-display text-lg font-bold">{g.name}</span>
+                )}
                 <span className="shrink-0 text-sm text-mute">{formatDate(g.date)}</span>
               </h2>
               <ol className="divide-y divide-line border-y border-line">

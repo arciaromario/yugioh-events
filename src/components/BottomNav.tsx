@@ -10,7 +10,7 @@ const TABS: { href: string; label: string; icon: LucideIcon; also?: string[]; no
   { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },
   { href: "/cartas", label: "Cartas", icon: Search },
   { href: "/decks", label: "Decks", icon: Layers },
-  { href: "/mi-partida", label: "Mi partida", icon: Swords },
+  { href: "/duelos", label: "Jugar", icon: Swords, also: ["/mi-partida"] },
 ];
 
 export function BottomNav() {

@@ -43,7 +43,7 @@ export async function loadPlayerProfile(
     supabase
       .from("elo_history")
       .select(`delta, elo_after, created_at,
-        match:matches!inner(id, player1_id, player1_games, player2_games, tournament_id,
+        match:matches!inner(id, player1_id, player1_games, player2_games, tournament_id, best_of,
           tournament:tournaments(name), round:rounds(number, phase),
           p1:profiles!matches_player1_id_fkey(alias), p2:profiles!matches_player2_id_fkey(alias))`)
       .eq("player_id", profile.id)
@@ -83,8 +83,10 @@ export async function loadPlayerProfile(
   const matchRows = (recent.data ?? []) as unknown as {
     delta: number; elo_after: number; created_at: string;
     match: {
-      id: string; player1_id: string; player1_games: number; player2_games: number; tournament_id: string;
-      tournament: { name: string }; round: { number: number; phase: "swiss" | "top" };
+      id: string; player1_id: string; player1_games: number; player2_games: number; tournament_id: string | null;
+      best_of: 1 | 3 | null;
+      // Sin torneo ni ronda en un duelo amistoso.
+      tournament: { name: string } | null; round: { number: number; phase: "swiss" | "top" } | null;
       p1: { alias: string }; p2: { alias: string } | null;
     };
   }[];
@@ -99,8 +101,8 @@ export async function loadPlayerProfile(
       delta,
       elo_after,
       tournament_id: m.tournament_id,
-      tournament: m.tournament.name,
-      round: m.round.phase === "top" ? "Top cut" : `Ronda ${m.round.number}`,
+      tournament: m.tournament?.name ?? "Duelo amistoso",
+      round: m.round ? (m.round.phase === "top" ? "Top cut" : `Ronda ${m.round.number}`) : `Bo${m.best_of}`,
     };
   });
 

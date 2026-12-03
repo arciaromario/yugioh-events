@@ -34,6 +34,15 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   if (!(elo.organizer_max_open >= 1 && elo.organizer_max_open <= 50)) return { error: "Los torneos sin terminar por organizador van de 1 a 50." };
   if (!(elo.organizer_max_capacity >= 4 && elo.organizer_max_capacity <= 64)) return { error: "El cupo máximo de los organizadores va de 4 a 64." };
 
+  const duels = {
+    duel_weekly_cap: int(form, "duel_weekly_cap"),
+    challenge_ttl_hours: int(form, "challenge_ttl_hours"),
+    max_pending_challenges: int(form, "max_pending_challenges"),
+  };
+  if (!(duels.duel_weekly_cap >= 0 && duels.duel_weekly_cap <= 50)) return { error: "Los duelos con Elo por semana van de 0 a 50." };
+  if (!(duels.challenge_ttl_hours >= 1 && duels.challenge_ttl_hours <= 336)) return { error: "Las horas para responder un reto van de 1 a 336 (dos semanas)." };
+  if (!(duels.max_pending_challenges >= 1 && duels.max_pending_challenges <= 50)) return { error: "Los retos sin respuesta van de 1 a 50." };
+
   const maxes = form.getAll("row_max"), rounds = form.getAll("row_rounds"), tops = form.getAll("row_top");
   const table: FormatRow[] = maxes.map((m, i) => ({
     max: Number(m), rounds: Number(rounds[i]), top: Number(tops[i]) as (typeof TOP_SIZES)[number],
@@ -42,7 +51,7 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   if (tableError) return { error: tableError };
 
   // La RPC comprueba que es admin y deja en la bitácora qué cambió (RF-78).
-  const { error } = await supabase.rpc("admin_update_settings", { p_settings: { ...elo, game_formats: formats, format_table: table } });
+  const { error } = await supabase.rpc("admin_update_settings", { p_settings: { ...elo, ...duels, game_formats: formats, format_table: table } });
   if (error) return { error: error.message || "No se pudo guardar la configuración." };
 
   let extra = "";

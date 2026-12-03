@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const APK_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/apps/yugioh-events.apk`;
 
 const nextConfig: NextConfig = {
+  // web-push es CommonJS: empaquetado, su export por defecto llega vacío en la ruta /api/push.
+  serverExternalPackages: ["web-push"],
   async redirects() {
     // /android descarga el APK sin pedir sesión: las redirecciones van antes que el middleware.
     return [
@@ -19,6 +21,14 @@ const nextConfig: NextConfig = {
       {
         source: "/.well-known/assetlinks.json",
         headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+      {
+        // Service worker de las notificaciones push: siempre la última versión.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
       },
     ];
   },

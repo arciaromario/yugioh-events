@@ -39,6 +39,8 @@ const FIELD: Record<string, string> = {
   confirm_timeout_minutes: "aviso de resultados sin confirmar", game_formats: "formatos de juego",
   format_table: "tabla de rondas y top", organizer_max_open: "torneos abiertos por organizador",
   organizer_max_capacity: "cupo máximo de organizadores",
+  duel_weekly_cap: "duelos con Elo por semana", challenge_ttl_hours: "horas para responder un reto",
+  max_pending_challenges: "retos sin respuesta",
 };
 
 const score = (v: unknown) => (Array.isArray(v) ? v.join("-") : "—");

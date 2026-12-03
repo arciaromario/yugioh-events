@@ -849,6 +849,9 @@ begin
     confirm_timeout_minutes = coalesce((p_settings ->> 'confirm_timeout_minutes')::int, confirm_timeout_minutes),
     organizer_max_open = coalesce((p_settings ->> 'organizer_max_open')::int, organizer_max_open),
     organizer_max_capacity = coalesce((p_settings ->> 'organizer_max_capacity')::int, organizer_max_capacity),
+    duel_weekly_cap = coalesce((p_settings ->> 'duel_weekly_cap')::int, duel_weekly_cap),
+    challenge_ttl_hours = coalesce((p_settings ->> 'challenge_ttl_hours')::int, challenge_ttl_hours),
+    max_pending_challenges = coalesce((p_settings ->> 'max_pending_challenges')::int, max_pending_challenges),
     game_formats = case when p_settings ? 'game_formats'
                         then array(select jsonb_array_elements_text(p_settings -> 'game_formats'))
                         else game_formats end,

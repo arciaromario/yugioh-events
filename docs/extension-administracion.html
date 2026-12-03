@@ -183,7 +183,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44) y a la extensión de cartas y decks (RF-45 a RF-57). Los IDs continúan desde RF-58 y los no funcionales desde RNF-15. Las tres fases están programadas (migraciones 20261218000000 y 20261218000001). <b>Probado</b> contra Supabase local: permisos, límites, RF-61, co-organizadores, traspaso, bitácora inmutable, temporadas y Elo con SQL, y con el navegador crear, publicar, editar e historial como Organizador, las pantallas de /admin y /organizar a 390 y 1024 px en claro y oscuro y la redirección de un Jugador. <b>Sin probar</b>: el flujo completo de un torneo jugado por un organizador en la interfaz y la auditoría con Impeccable (RNF-19, no estaba disponible). Las migraciones aún no están aplicadas en la nube.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44) y a la extensión de cartas y decks (RF-45 a RF-57). Los IDs continúan desde RF-58 y los no funcionales desde RNF-15. Las tres fases están programadas (migraciones 20261223000000 y 20261223000001). <b>Probado</b> contra Supabase local: permisos, límites, RF-61, co-organizadores, traspaso, bitácora inmutable, temporadas y Elo con SQL, y con el navegador crear, publicar, editar e historial como Organizador, las pantallas de /admin y /organizar a 390 y 1024 px en claro y oscuro y la redirección de un Jugador. <b>Sin probar</b>: el flujo completo de un torneo jugado por un organizador en la interfaz y la auditoría con Impeccable (RNF-19, no estaba disponible). Integrada con los duelos amistosos de main: los duelos los sigue decidiendo un Admin que no juegue (RF-82) y las funciones de torneo no pueden tocarlos. Las migraciones aún no están aplicadas en la nube.</div></footer>
 
 <script>
 {
@@ -216,10 +216,10 @@ const S={
  'RF-69':['done','Pestaña Historial, leída de audit_log, con el antes y el después.'],
  'RF-70':['done','organizer_max_open (3) y organizer_max_capacity (32) en Configuración; se comprueban al crear y editar.'],
  'RF-71':['done','Grupo de rutas (admin) con su layout: menú lateral desde 1024 px y desplegable en el móvil. El middleware redirige a quien no es Admin.'],
- 'RF-72':['done','Cifras, avisos (disputas de más de 24 h, resultados atascados, pocos inscritos, cartas sin sincronizar, Elo que no cuadra) y torneos por estado.'],
+ 'RF-72':['done','Cifras, avisos (disputas de más de 24 h, resultados atascados, pocos inscritos, cartas sin sincronizar, Elo que no cuadra, duelos amistosos en disputa) y torneos por estado.'],
  'RF-73':['done','Buscador por alias, nombre o email, filtros y ficha con la cuenta (admin_user_accounts), torneos y Elo.'],
  'RF-74':['done','Administración › Torneos con filtros, Gestionar, Pasar propiedad y Cancelar.'],
- 'RF-75':['done','Administración › Configuración, con los límites de organizadores y el catálogo de cartas.'],
+ 'RF-75':['done','Administración › Configuración, con los límites de organizadores, los ajustes de duelos y el catálogo de cartas; se guarda con la RPC admin_update_settings.'],
  'RF-76':['done','Administración › Temporadas: crear, editar fechas y borrar.'],
  'RF-77':['done','Administración › Elo: recalcular y admin_elo_check(), que lista a quien no cuadra con su historial.'],
  'RF-78':['done','audit_log con trigger que impide editar o borrar (también a service_role); Administración › Bitácora con filtro y páginas de 50.']};

@@ -92,6 +92,18 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
         </div>
       </section>
 
+      <section aria-labelledby="sec-duelos" className="flex flex-col gap-3 border-t border-line pt-6">
+        <h2 id="sec-duelos" className="font-display text-xl font-bold">Duelos amistosos</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <Num name="duel_weekly_cap" label="Con Elo por semana" value={settings.duel_weekly_cap} min={0} max={50}
+            hint="Entre la misma pareja. Los demás no mueven el Elo; 0 los deja todos sin Elo." />
+          <Num name="challenge_ttl_hours" label="Horas para responder" value={settings.challenge_ttl_hours} min={1} max={336}
+            hint="Después, el reto caduca." />
+          <Num name="max_pending_challenges" label="Retos sin respuesta" value={settings.max_pending_challenges} min={1} max={50}
+            hint="Por jugador a la vez." />
+        </div>
+      </section>
+
       <section aria-labelledby="sec-estructura" className="flex flex-col gap-3 border-t border-line pt-6">
         <div>
           <h2 id="sec-estructura" className="font-display text-xl font-bold">Rondas y top según jugadores</h2>

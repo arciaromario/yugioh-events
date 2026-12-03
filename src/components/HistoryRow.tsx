@@ -10,7 +10,7 @@ const RESULT = {
 
 /**
  * Fila de una partida del historial: resultado, rival, marcador, torneo, ronda,
- * fecha y cambio de Elo. Toda la fila enlaza al torneo.
+ * fecha y cambio de Elo. Toda la fila enlaza al torneo (o al duelo, si fue amistoso).
  */
 export function HistoryRow({ m, showRival = true, inGroup = false }: {
   m: HistoryMatch;
@@ -26,7 +26,7 @@ export function HistoryRow({ m, showRival = true, inGroup = false }: {
         {r.letter}
       </span>
       <span className="min-w-0">
-        <Link href={`/torneos/${m.tournamentId}`} className="block truncate font-semibold after:absolute after:inset-0">
+        <Link href={m.href} className="block truncate font-semibold after:absolute after:inset-0">
           {showRival ? (m.rival ? `vs ${m.rival.alias}` : "Bye") : m.tournament}
         </Link>
         <span className="block truncate text-xs text-mute">

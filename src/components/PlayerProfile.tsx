@@ -1,5 +1,6 @@
-import { ChevronRight, Pencil, Swords, Trophy } from "lucide-react";
+import { ChevronRight, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
+import { signOut } from "@/app/actions";
 import type { ReactNode } from "react";
 import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { EloChart } from "@/components/EloChart";
@@ -32,9 +33,14 @@ export function PlayerProfile({ data, isOwn, h2h }: {
         <div className="-mt-4 flex flex-col gap-4">
           {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
           {isOwn && (
-            <Link href="/perfil/editar" className={`${buttonClass("secondary")} self-stretch sm:self-start`}>
-              <Pencil aria-hidden className="size-4" /> Editar perfil
-            </Link>
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <Link href="/perfil/editar" className={buttonClass("secondary")}>
+                <Pencil aria-hidden className="size-4" /> Editar perfil
+              </Link>
+              <Link href="/perfil/opciones" className={buttonClass("secondary")}>
+                <Settings aria-hidden className="size-4" /> Opciones
+              </Link>
+            </div>
           )}
         </div>
       )}
@@ -160,6 +166,14 @@ export function PlayerProfile({ data, isOwn, h2h }: {
           </ol>
         )}
       </Section>
+
+      {isOwn && (
+        <form action={signOut} className="border-t border-line pt-6">
+          <button className={`${buttonClass("danger-outline")} w-full sm:w-auto`}>
+            <LogOut aria-hidden className="size-4" /> Cerrar sesión
+          </button>
+        </form>
+      )}
     </div>
   );
 }

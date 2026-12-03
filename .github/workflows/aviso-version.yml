@@ -1,0 +1,39 @@
+# Avisa a todos los jugadores (campana y notificación push) cuando Vercel termina de
+# desplegar en producción un commit de main. Catálogo: docs/notificaciones.html (app_released).
+#
+# El texto sale de la línea «Novedades: …» del mensaje del commit; si no la tiene, se
+# usa un texto genérico. Con «[sin aviso]» en el mensaje no se avisa.
+name: Aviso de nueva versión
+
+on:
+  status
+
+permissions: {}
+
+jobs:
+  avisar:
+    if: >-
+      github.event.context == 'Vercel' && github.event.state == 'success' &&
+      contains(github.event.branches.*.name, 'main') &&
+      !contains(github.event.commit.commit.message, '[sin aviso]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar a los jugadores
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MESSAGE: ${{ github.event.commit.commit.message }}
+          SHA: ${{ github.event.sha }}
+        run: |
+          set -euo pipefail
+          notes=$(printf '%s\n' "$MESSAGE" | sed -n 's/^Novedades:[[:space:]]*//p' | head -n 1)
+          if [ -z "$notes" ]; then
+            notes="Ya está disponible una versión nueva con mejoras y correcciones. Si tenías la app abierta, ciérrala y vuelve a abrirla."
+          fi
+          body=$(jq -n --arg v "${SHA:0:7}" --arg b "$notes" '{p_version: $v, p_body: $b}')
+          sent=$(curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/announce_release" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          echo "Avisos creados para la versión ${SHA:0:7}: $sent"

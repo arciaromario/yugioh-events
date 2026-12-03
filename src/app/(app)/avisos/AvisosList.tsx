@@ -1,10 +1,10 @@
 "use client";
 
-import { Ban } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { markNotificationsRead } from "@/app/actions";
+import { notificationHref, notificationStyle } from "@/lib/notifications";
 
 export interface Notification {
   id: number;
@@ -12,6 +12,7 @@ export interface Notification {
   tournament_id: string | null;
   title: string;
   body: string | null;
+  url: string | null;
   created_at: string;
   read_at: string | null;
   /** Fecha ya formateada en el servidor (zona de la app). */
@@ -35,10 +36,12 @@ export function AvisosList({ items }: { items: Notification[] }) {
     <ol className="divide-y divide-line rounded-xl border border-line">
       {items.map((n) => {
         const isNew = fresh.has(n.id);
+        const { icon: Icon, className } = notificationStyle(n.kind);
+        const href = notificationHref(n);
         const content = (
           <>
-            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
-              <Ban className="size-5" />
+            <span aria-hidden className={`flex size-10 shrink-0 items-center justify-center rounded-full ${className}`}>
+              <Icon className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2">
@@ -52,8 +55,8 @@ export function AvisosList({ items }: { items: Notification[] }) {
         );
         return (
           <li key={n.id} className={isNew ? "bg-brand/6" : ""}>
-            {n.tournament_id ? (
-              <Link href={`/torneos/${n.tournament_id}`} className="flex min-h-16 items-start gap-3 px-4 py-3 hover:bg-card">{content}</Link>
+            {href ? (
+              <Link href={href} className="flex min-h-16 items-start gap-3 px-4 py-3 hover:bg-card">{content}</Link>
             ) : (
               <div className="flex min-h-16 items-start gap-3 px-4 py-3">{content}</div>
             )}
