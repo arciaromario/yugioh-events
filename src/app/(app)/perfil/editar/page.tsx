@@ -1,7 +1,6 @@
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { signOut } from "@/app/actions";
 import { COVER_BLEED } from "@/components/ProfileCover";
 import { buttonClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
@@ -48,11 +47,6 @@ export default async function EditarPerfilPage() {
             <LayoutDashboard aria-hidden className="size-4" /> Panel de administración
           </Link>
         )}
-        <form action={signOut}>
-          <button className={`${buttonClass("secondary")} w-full sm:w-auto`}>
-            <LogOut aria-hidden className="size-4" /> Cerrar sesión
-          </button>
-        </form>
       </section>
     </div>
   );

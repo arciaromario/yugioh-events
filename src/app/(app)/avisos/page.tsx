@@ -1,5 +1,4 @@
 import { BellOff } from "lucide-react";
-import { PushToggle } from "@/components/PushToggle";
 import { Empty, PageHeader } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { getSessionProfile } from "@/lib/supabase/server";
@@ -19,7 +18,6 @@ export default async function AvisosPage() {
   return (
     <>
       <PageHeader title="Avisos" />
-      <PushToggle />
       {items.length === 0 ? (
         <Empty icon={BellOff} title="No tienes avisos">
           Aquí verás los retos a duelo, tus emparejamientos, los resultados que reporte tu rival y los cambios en tus torneos.

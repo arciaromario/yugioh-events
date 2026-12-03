@@ -81,7 +81,7 @@ En iPhone se usa la PWA. En Android también hay un APK que se instala como una 
 
 ## Notificaciones push
 
-Cada fila nueva de `notifications` (la campana de Avisos) se envía también como notificación push: el trigger `notifications_push` llama con `pg_net` a `/api/push`, que la firma con VAPID (`web-push`) y la entrega; `public/sw.js` la muestra. Funciona en la web, en la app Android y en iPhone con la app en la pantalla de inicio (iOS 16.4+). Cada jugador las activa en Avisos. El catálogo de tipos está en `docs/notificaciones.html`.
+Cada fila nueva de `notifications` (la campana de Avisos) se envía también como notificación push: el trigger `notifications_push` llama con `pg_net` a `/api/push`, que la firma con VAPID (`web-push`) y la entrega; `public/sw.js` la muestra. Funciona en la web, en la app Android y en iPhone con la app en la pantalla de inicio (iOS 16.4+). La app instalada lo pregunta la primera vez que se abre; después se cambian en Perfil → Opciones. El catálogo de tipos está en `docs/notificaciones.html`.
 
 - **Vercel:** `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (por ejemplo `mailto:` del admin o la URL de la app) y `PUSH_WEBHOOK_SECRET`. La clave pública está en `src/lib/push.ts`.
 - **Supabase Vault** (SQL Editor):
