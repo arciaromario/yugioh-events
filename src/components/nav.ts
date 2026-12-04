@@ -56,8 +56,7 @@ export const ADMIN_NAV: NavConfig = {
     { href: "/admin", label: "Inicio", icon: LayoutDashboard,
       not: ["/admin/usuarios", "/admin/torneos", "/admin/avisos", "/admin/mas", ...ADMIN_MORE.map((t) => t.href)] },
     { href: "/admin/usuarios", label: "Usuarios", icon: UsersRound },
-    // La gestión de un torneo vive en /organizar/torneos/[id]: el admin entra ahí a arreglarlo.
-    { href: "/admin/torneos", label: "Torneos", icon: Trophy, also: ["/organizar/torneos"] },
+    { href: "/admin/torneos", label: "Torneos", icon: Trophy },
     { href: "/admin/mas", label: "Más", icon: Menu, also: ADMIN_MORE.map((t) => t.href) },
   ],
 };

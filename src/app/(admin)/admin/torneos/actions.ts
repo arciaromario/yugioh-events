@@ -11,7 +11,8 @@ export async function transferTournament(id: string, userId: string): Promise<Ac
   const { error } = await supabase.rpc("transfer_tournament", { p_tournament: id, p_user: userId });
   if (error) return { error: error.message || "No se pudo pasar la propiedad." };
   revalidatePath("/admin/torneos");
-  revalidatePath(`/organizar/torneos/${id}`);
+  revalidatePath(`/admin/torneos/${id}`);
+  revalidatePath(`/torneos/${id}`);
   return { ok: "Propiedad traspasada." };
 }
 

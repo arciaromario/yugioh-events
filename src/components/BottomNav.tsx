@@ -68,7 +68,7 @@ export function NavBar({ tabs, primary, label = "Principal" }: NavConfig & { lab
   );
 }
 
-/** Barra del jugador. El panel de administración usa NavBar con ADMIN_NAV; organizar usa AreaShell. */
+/** Barra del jugador. El panel de administración usa NavBar con ADMIN_NAV. */
 export function BottomNav() {
   return <NavBar {...PLAYER_NAV} />;
 }

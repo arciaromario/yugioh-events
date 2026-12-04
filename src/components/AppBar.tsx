@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowLeft, Bell, ClipboardList, UserRound } from "lucide-react";
+import { ArrowLeft, Bell } from "lucide-react";
 import { LogoMark } from "./Logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Avatar } from "@/components/Avatar";
 
 /** Sección de cada ruta y, en las pantallas secundarias, a dónde vuelve la flecha. */
 const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string }[] = [
   { match: /^\/torneos$/, title: "Torneos" },
+  { match: /^\/torneos\/nuevo$/, title: "Nuevo torneo", parent: () => "/torneos?tab=organizo" },
   { match: /^\/torneos\/[^/]+$/, title: "Torneo", parent: () => "/torneos" },
   { match: /^\/ranking$/, title: "Ranking" },
   { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },
@@ -42,11 +43,10 @@ let navigatedInApp = false;
 /**
  * Barra superior fija: volver (en pantallas secundarias) o el logo, el título de la
  * sección actual, la campana de avisos con los no leídos y el avatar del
- * usuario, que abre su perfil o, a organizadores y admins, un menú con las áreas de
- * gestión (RF-64).
+ * usuario, que abre su perfil. Los organizadores gestionan cada torneo desde su página.
  */
-export function AppBar({ alias, avatarUrl, unread = 0, canOrganize }: {
-  alias: string; avatarUrl: string | null; unread?: number; canOrganize: boolean;
+export function AppBar({ alias, avatarUrl, unread = 0 }: {
+  alias: string; avatarUrl: string | null; unread?: number;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -99,18 +99,14 @@ export function AppBar({ alias, avatarUrl, unread = 0, canOrganize }: {
           )}
         </Link>
 
-        {canOrganize ? (
-          <AvatarMenu alias={alias} avatarUrl={avatarUrl} onProfile={onProfile} />
-        ) : (
-          <Link
-            href="/perfil"
-            aria-label="Tu perfil"
-            aria-current={onProfile ? "page" : undefined}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full"
-          >
-            <AvatarRing alias={alias} avatarUrl={avatarUrl} on={onProfile} />
-          </Link>
-        )}
+        <Link
+          href="/perfil"
+          aria-label="Tu perfil"
+          aria-current={onProfile ? "page" : undefined}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full"
+        >
+          <AvatarRing alias={alias} avatarUrl={avatarUrl} on={onProfile} />
+        </Link>
       </div>
     </header>
   );
@@ -121,66 +117,5 @@ function AvatarRing({ alias, avatarUrl, on }: { alias: string; avatarUrl: string
     <span className={`rounded-full ring-2 ring-offset-2 ring-offset-bg ${on ? "ring-brand" : "ring-transparent"}`}>
       <Avatar alias={alias} url={avatarUrl} size={32} />
     </span>
-  );
-}
-
-/** Menú del avatar: perfil y las áreas de gestión que el rol permite (RF-64). */
-/** Menú del avatar del organizador: su perfil y su área (RF-64). El admin no usa esta app. */
-function AvatarMenu({ alias, avatarUrl, onProfile }: {
-  alias: string; avatarUrl: string | null; onProfile: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    menu.current?.querySelector("a")?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); button.current?.focus(); } };
-    const onDown = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
-  }, [open]);
-
-  const items = [
-    { href: "/perfil", label: "Mi perfil", icon: UserRound },
-    { href: "/organizar", label: "Organizar torneos", icon: ClipboardList },
-  ];
-
-  return (
-    <div className="relative">
-      <button
-        ref={button}
-        type="button"
-        aria-label="Tu perfil y áreas de gestión"
-        aria-expanded={open}
-        aria-controls="avatar-menu"
-        onClick={() => setOpen((v) => !v)}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full"
-      >
-        <AvatarRing alias={alias} avatarUrl={avatarUrl} on={onProfile || open} />
-      </button>
-      {open && (
-        <div ref={menu} id="avatar-menu"
-          className="absolute top-full right-0 z-30 mt-2 w-60 rounded-xl border border-line bg-bg p-2 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)]">
-          <p className="truncate px-3 pt-1 pb-2 text-xs font-semibold text-mute">{alias}</p>
-          <ul className="flex flex-col gap-1">
-            {items.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <Link href={href} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-card">
-                  <Icon aria-hidden className="size-5 shrink-0 text-brand" />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
   );
 }

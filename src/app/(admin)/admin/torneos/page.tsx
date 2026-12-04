@@ -74,7 +74,7 @@ export default async function AdminTorneosPage({ searchParams }: { searchParams:
                   </p>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
-                  <Link href={`/organizar/torneos/${t.id}`} className={`${buttonClass("secondary")} min-h-11 px-3 text-sm`}>
+                  <Link href={`/admin/torneos/${t.id}`} className={`${buttonClass("secondary")} min-h-11 px-3 text-sm`}>
                     <Settings2 aria-hidden className="size-4" /> Gestionar
                   </Link>
                   {t.status !== "cancelled" && (

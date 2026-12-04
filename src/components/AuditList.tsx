@@ -5,6 +5,7 @@ import { formatDateTime } from "@/lib/datetime";
 /**
  * Lista de entradas del historial de un torneo o de la bitácora de administración
  * (RF-69, RF-78): quién, qué y cuándo, con el valor anterior y el nuevo si cambió algo.
+ * La bitácora es solo del admin, así que cada torneo enlaza a su página en el panel.
  */
 export function AuditList({ entries, names, showTournament = false }: {
   entries: AuditEntry[];
@@ -24,7 +25,7 @@ export function AuditList({ entries, names, showTournament = false }: {
             <p className="text-xs text-mute">
               <time dateTime={e.created_at}>{formatDateTime(e.created_at)}</time>
               {showTournament && e.tournament_id && e.tournament && (
-                <> · <Link href={`/organizar/torneos/${e.tournament_id}`} className="font-semibold text-brand hover:underline">{e.tournament.name}</Link></>
+                <> · <Link href={`/admin/torneos/${e.tournament_id}`} className="font-semibold text-brand hover:underline">{e.tournament.name}</Link></>
               )}
             </p>
             {changes.length > 0 && (

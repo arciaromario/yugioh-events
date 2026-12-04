@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import type { ActionState } from "@/app/actions";
 import { recommendFormat } from "@/lib/domain/format";
 import { loadSettings } from "@/lib/settings";
@@ -25,10 +24,10 @@ async function manager() {
 }
 
 function done(id: string, ok: string): ActionState {
-  revalidatePath(`/organizar/torneos/${id}`);
   revalidatePath(`/torneos/${id}`);
+  revalidatePath(`/admin/torneos/${id}`);
   revalidatePath("/torneos");
-  revalidatePath("/organizar");
+  revalidatePath("/admin/torneos");
   revalidatePath("/mi-partida");
   return { ok };
 }
@@ -77,9 +76,8 @@ export async function removePlayer(id: string, playerId: string) {
 }
 
 export async function cancelTournament(id: string): Promise<ActionState> {
-  const res = await rpc("cancel_tournament", { p_tournament: id }, id, "Torneo cancelado.", "No se pudo cancelar.");
-  if (res?.error) return res;
-  redirect("/organizar");
+  // Se queda en la página del torneo, que ya lo muestra como cancelado.
+  return rpc("cancel_tournament", { p_tournament: id }, id, "Torneo cancelado. Se avisó a los inscritos.", "No se pudo cancelar.");
 }
 
 export async function publishTournament(id: string): Promise<ActionState> {

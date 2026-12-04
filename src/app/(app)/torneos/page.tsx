@@ -1,11 +1,13 @@
-import { Trophy } from "lucide-react";
+import { Plus, Trophy } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { Fab } from "@/components/Fab";
 import { StatusPill } from "@/components/StatusPill";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import { Card, Empty, PageHeader } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
-import type { Tournament } from "@/lib/types";
+import { canOrganize, type Tournament } from "@/lib/types";
+import { Organizo } from "./Organizo";
 
 const TABS = {
   proximos: { label: "Próximos", statuses: ["draft", "published", "registration_closed"] },
@@ -16,10 +18,37 @@ type Tab = keyof typeof TABS;
 
 export default async function TorneosPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: raw } = await searchParams;
-  const tab: Tab = raw && raw in TABS ? (raw as Tab) : "proximos";
-  const { supabase } = await getSessionProfile();
+  const { supabase, profile } = await getSessionProfile();
+  // Los organizadores tienen además «Organizo», con los suyos, y crean torneos desde el FAB.
+  const organizer = canOrganize(profile);
+  const tabKeys: (Tab | "organizo")[] = [...(Object.keys(TABS) as Tab[]), ...(organizer ? ["organizo" as const] : [])];
+  const labels: Record<string, string> = { ...Object.fromEntries(Object.entries(TABS).map(([k, v]) => [k, v.label])), organizo: "Organizo" };
   // Cierra las inscripciones vencidas al momento (pg_cron lo hace también cada 5 minutos).
   await supabase.rpc("close_expired_registrations");
+
+  const nav = (active: string) => (
+    <nav aria-label="Filtrar torneos" className={`mb-4 grid ${organizer ? "grid-cols-4" : "grid-cols-3"} rounded-lg bg-card p-1 text-sm font-semibold`}>
+      {tabKeys.map((t) => (
+        <Link key={t} href={`/torneos?tab=${t}`} aria-current={t === active ? "page" : undefined}
+          className={`flex min-h-11 items-center justify-center rounded-md px-1 text-center ${t === active ? "bg-bg text-ink shadow-sm" : "text-mute"}`}>
+          {labels[t]}
+        </Link>
+      ))}
+    </nav>
+  );
+  const fab = organizer && <Fab href="/torneos/nuevo" label="Nuevo torneo" icon={Plus} />;
+
+  if (organizer && raw === "organizo") {
+    return (
+      <>
+        <PageHeader title="Torneos" />
+        {nav("organizo")}
+        <Organizo supabase={supabase} userId={profile!.id} />
+        {fab}
+      </>
+    );
+  }
+  const tab: Tab = raw && raw in TABS ? (raw as Tab) : "proximos";
 
   const { data } = await supabase
     .from("tournaments")
@@ -51,14 +80,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Torneos" />
-      <nav aria-label="Filtrar torneos" className="mb-4 grid grid-cols-3 rounded-lg bg-card p-1 text-sm font-semibold">
-        {(Object.keys(TABS) as Tab[]).map((t) => (
-          <Link key={t} href={`/torneos?tab=${t}`} aria-current={t === tab ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center rounded-md ${t === tab ? "bg-bg text-ink shadow-sm" : "text-mute"}`}>
-            {TABS[t].label}
-          </Link>
-        ))}
-      </nav>
+      {nav(tab)}
       {tournaments.length === 0 ? (
         <Empty icon={Trophy} title="No hay torneos aquí">
           {tab === "proximos" ? "Cuando se publique uno lo verás aquí y podrás reservar tu puesto."
@@ -90,6 +112,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
+      {fab}
     </>
   );
 }

@@ -3,7 +3,7 @@ export type UserRole = "player" | "organizer" | "admin";
 /** Nombre de cada rol en la interfaz (RF-58). */
 export const ROLE_LABEL: Record<UserRole, string> = { player: "Jugador", organizer: "Organizador", admin: "Admin" };
 
-/** Puede entrar en Organizar torneos (RF-64). */
+/** Puede crear torneos y ver los que organiza en Torneos (RF-64). */
 export const canOrganize = (p: { role: UserRole; is_active: boolean } | null | undefined) =>
   Boolean(p?.is_active && p.role === "organizer");
 

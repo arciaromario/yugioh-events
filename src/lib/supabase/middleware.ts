@@ -27,26 +27,36 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Áreas de gestión (RF-71, RF-114): /admin solo para admins; /organizar para
-  // organizadores, y un admin solo entra en la gestión de un torneo (/organizar/torneos/…)
-  // para arreglarlo. Que el admin no use la app de jugadores lo resuelve su layout, que ya
-  // carga el perfil. Postgres rechaza igualmente lo que cada rol no puede hacer.
+  // Administración (RF-71, RF-114): /admin solo para admins. El admin no juega, así que un
+  // enlace a un torneo de la app (un aviso, por ejemplo) lo lleva a ese torneo en su panel.
+  // El área /organizar ya no existe: la gestión vive en la página del torneo, y sus
+  // enlaces antiguos llevan a su sitio nuevo. Postgres rechaza igualmente lo que cada rol
+  // no puede hacer.
   const path = request.nextUrl.pathname;
   const inAdmin = /^\/admin(\/|$)/.test(path);
-  const inOrganizar = /^\/organizar(\/|$)/.test(path);
-  if (user && (inAdmin || inOrganizar)) {
+  const oldArea = path.match(/^\/organizar(?:\/(nuevo|torneos\/([^/]+)))?\/?$/);
+  const tournamentId = path.match(/^\/torneos\/([^/]+)\/?$/)?.[1];
+  const isTournament = tournamentId && tournamentId !== "nuevo";
+  if (user && (inAdmin || oldArea || isTournament)) {
     const { data: profile } = await supabase.from("profiles").select("role, is_active").eq("id", user.id).maybeSingle();
-    const role = profile?.is_active ? profile.role : null;
+    const admin = profile?.is_active && profile.role === "admin";
     let target: string | null = null;
-    if (role === "admin") {
-      if (inOrganizar && !/^\/organizar\/torneos\/[^/]+/.test(path)) target = "/admin/torneos";
-    } else if (inAdmin || role !== "organizer") {
+    let keepSearch = false;
+    if (oldArea) {
+      const id = oldArea[2];
+      if (id) target = admin ? `/admin/torneos/${id}` : `/torneos/${id}`;
+      else target = admin ? "/admin/torneos" : oldArea[1] ? "/torneos/nuevo" : "/torneos?tab=organizo";
+    } else if (inAdmin && !admin) {
       target = "/torneos";
+    } else if (isTournament && admin) {
+      target = `/admin/torneos/${tournamentId}`;
+      keepSearch = true;
     }
     if (target) {
       const url = request.nextUrl.clone();
-      url.pathname = target;
-      url.search = "";
+      const [pathname, search] = target.split("?");
+      url.pathname = pathname;
+      url.search = search ? `?${search}` : keepSearch ? url.search : "";
       return NextResponse.redirect(url);
     }
   }
