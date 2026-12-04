@@ -124,7 +124,7 @@ footer{font-size:14px;color:var(--mute)}
       <h1>Extensión: suscripciones</h1>
       <p>Planes de pago para saber qué jugadores pagan y darles ventajas: publicar fotos, tener más de 3 decks, recibir ciertos avisos y lo que decidamos después. El cobro se hace fuera de la app (efectivo, transferencia…) y el Admin activa el plan con su fecha de fin. Cuando vence, no se borra nada: lo creado se conserva y solo deja de poder crear por encima del límite.</p>
       <div class="stats" id="stats"></div>
-      <p class="note">Programado con la migración <code>20270104000000_suscripciones</code>: reglas probadas en SQL en local y una prueba de punta a punta en el navegador. Hoy nadie en producción pasa de 3 decks (el máximo es 1), así que el límite no le quita nada a nadie. Falta decidir qué avisos son de pago.</p>
+      <p class="note">Programado con las migraciones <code>20270104000000_suscripciones</code> y <code>20270105000000_solicitudes_plan</code>, aplicadas en la nube: reglas probadas en SQL en local y pruebas de punta a punta en el navegador (pedir un plan desde el perfil y aprobarlo). Hoy nadie en producción pasa de 3 decks (el máximo es 1), así que el límite no le quita nada a nadie. Falta decidir qué avisos son de pago.</p>
     </div>
     <div class="phone" aria-label="Así se ve la pantalla Mi plan de un jugador con el plan Duelista Experto">
       <div class="ph-bar">Mi plan <span>Perfil</span></div>
