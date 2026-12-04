@@ -79,3 +79,13 @@ export async function resolvePlanRequest(id: string, approve: boolean, _: Action
   return rpc("admin_resolve_plan_request", { p_id: id, p_approve: approve, p_amount: approve ? amount : null, p_note: String(form.get("note") ?? "") },
     approve ? "Aprobada: plan activado y jugador avisado." : "Rechazada. Le hemos avisado.");
 }
+
+/** Avisos de pago (RF-155): para cada aviso, el plan mínimo o vacío (lo reciben todos). */
+export async function updateNotificationPlans(_: ActionState, form: FormData): Promise<ActionState> {
+  const { PAYABLE_NOTIFICATIONS } = await import("@/lib/notifications");
+  const rules: Record<string, string | null> = {};
+  for (const { items } of PAYABLE_NOTIFICATIONS) {
+    for (const { kind } of items) rules[kind] = String(form.get(`n:${kind}`) ?? "") || null;
+  }
+  return rpc("admin_set_notification_plans", { p_rules: rules }, "Avisos de pago guardados.");
+}

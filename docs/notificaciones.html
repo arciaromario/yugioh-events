@@ -155,7 +155,7 @@ a{color:var(--blue)}
         <li>Crea una <b>migración nueva</b> que inserte en <code>notifications</code> desde un trigger (preferible, no toca las funciones grandes) o desde la RPC del evento, con <code>exception when others then raise warning</code>.</li>
         <li>Dale icono y tono en <code>src/lib/notifications.ts</code> (iconos de lucide, tonos del sistema de diseño) y una categoría en <code>notification_category()</code> y <code>PUSH_CATEGORIES</code>, para que se pueda silenciar en Opciones.</li>
         <li>Nada más: el push sale solo por el trigger <code>notifications_push</code>.</li>
-        <li>Si el aviso es solo para ciertos planes (RF-155), añade una fila en <code>notification_kind_plans</code> con el plan mínimo: el trigger <code>notifications_plan_filter</code> no lo guarda para los demás. Hoy no hay ninguno: el Admin dirá cuáles.</li>
+        <li>Avisos de pago (RF-155): el trigger <code>notifications_plan_filter</code> no guarda el aviso para quien no tiene el plan mínimo de <code>notification_kind_plans</code>. El Admin lo decide en Suscripciones → Planes → «Avisos de pago», sin migraciones; si el aviso nuevo es de jugador, añádelo también a <code>private.payable_notification_kinds()</code> y a <code>PAYABLE_NOTIFICATIONS</code> en <code>src/lib/notifications.ts</code>.</li>
         <li>Márcala como <b>implementada</b> aquí, actualiza <code>docs/requisitos.html</code> y vuelve a publicar los dos artefactos.</li>
       </ol>
     </div>

@@ -3,6 +3,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { WebOnly } from "@/components/WebOnly";
 import { formatDate } from "@/lib/datetime";
 import { formatFeature, loadMyPlan, loadMyRequest, loadPlans, monthsLabel, type Feature, type Plan, type PlanColor } from "@/lib/plans";
+import { PAYABLE_NOTIFICATIONS } from "@/lib/notifications";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { cancelPlanRequest } from "./actions";
 import { ChoosePlanButton, PlanRequestProvider } from "./PlanRequest";
@@ -23,11 +24,17 @@ const TINT: Record<PlanColor | "none", { box: string; text: string; tile: string
  */
 export default async function MiPlanPage() {
   const { supabase, user } = await getSessionProfile();
-  const [{ plans, features }, { data: settings }, request] = await Promise.all([
+  const [{ plans, features }, { data: settings }, request, { data: kindPlans }] = await Promise.all([
     loadPlans(supabase),
     supabase.from("app_settings").select("payment_instructions, subscription_grace_days").eq("id", 1).single(),
     loadMyRequest(supabase, user!.id),
+    supabase.from("notification_kind_plans").select("kind, min_plan"),
   ]);
+  // Avisos de pago (RF-155): cada plan incluye los de su plan mínimo o inferior.
+  const labels = new Map(PAYABLE_NOTIFICATIONS.flatMap((g) => g.items).map((i) => [i.kind, i.label]));
+  const sortOf = (k: string) => plans.find((p) => p.key === k)?.sort ?? 0;
+  const paidAlerts = (kindPlans ?? []).map((r) => ({ label: labels.get(r.kind) ?? r.kind, sort: sortOf(r.min_plan) }));
+  const alertsFor = (p: Plan) => paidAlerts.filter((a) => a.sort <= p.sort).map((a) => a.label);
   const mine = await loadMyPlan(supabase, plans);
   const visible = plans.filter((p) => p.is_active || p.key === mine.plan.key);
   const now = Date.now();
@@ -123,7 +130,7 @@ export default async function MiPlanPage() {
         <ul className="flex flex-col gap-4">
           {visible.map((p) => (
             <li key={p.key}>
-              <PlanCard plan={p} features={features} current={p.key === mine.plan.key} canChoose={canRequest && p.key !== "free" && p.is_active} />
+              <PlanCard plan={p} features={features} alerts={paidAlerts.length ? alertsFor(p) : null} current={p.key === mine.plan.key} canChoose={canRequest && p.key !== "free" && p.is_active} />
             </li>
           ))}
         </ul>
@@ -162,7 +169,9 @@ function PaymentInfo({ instructions, grace }: { instructions: string; grace: num
 }
 
 /** Tarjeta de un plan: nombre, precio y cada ventaja con su valor; la tuya va marcada. */
-function PlanCard({ plan, features, current, canChoose }: { plan: Plan; features: Feature[]; current: boolean; canChoose: boolean }) {
+function PlanCard({ plan, features, alerts, current, canChoose }: {
+  plan: Plan; features: Feature[]; alerts: string[] | null; current: boolean; canChoose: boolean;
+}) {
   const tint = TINT[plan.color ?? "none"];
   return (
     <article
@@ -198,6 +207,11 @@ function PlanCard({ plan, features, current, canChoose }: { plan: Plan; features
           );
         })}
       </ul>
+      {alerts && (
+        <p className={`-mt-2 text-sm ${alerts.length ? "" : "text-mute"}`}>
+          {alerts.length ? <><span className="font-semibold">Avisos extra:</span> {alerts.join(", ")}.</> : "Sin los avisos de los planes de pago."}
+        </p>
+      )}
       {canChoose && (
         <WebOnly>
           <ChoosePlanButton plan={plan.key} variant={current ? "secondary" : "primary"} className="w-full">

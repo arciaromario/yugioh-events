@@ -61,6 +61,53 @@ export const PUSH_CATEGORIES = [
 ] as const;
 export type PushCategory = (typeof PUSH_CATEGORIES)[number]["key"];
 
+/**
+ * Avisos que el Admin puede reservar a un plan (RF-155), por categoría. Deben coincidir
+ * con private.payable_notification_kinds() en Postgres (migración 20270110000000). Los de
+ * suscripciones y los del Admin no están: tienen que llegar siempre.
+ */
+export const PAYABLE_NOTIFICATIONS: { category: PushCategory; items: { kind: string; label: string }[] }[] = [
+  { category: "torneos", items: [
+    { kind: "tournament_reminder", label: "Recordatorio antes del torneo" },
+    { kind: "waitlist_promoted", label: "Sales de la lista de espera" },
+    { kind: "tournament_cancelled", label: "Torneo cancelado" },
+  ] },
+  { category: "partidas", items: [
+    { kind: "round_paired", label: "Nueva ronda emparejada" },
+    { kind: "result_reported", label: "Tu rival reportó el resultado" },
+    { kind: "result_resolved", label: "Disputa resuelta o resultado corregido" },
+  ] },
+  { category: "duelos", items: [
+    { kind: "challenge_received", label: "Te retan a un duelo" },
+    { kind: "open_challenge", label: "Alguien busca duelo" },
+    { kind: "challenge_accepted", label: "Aceptaron tu reto" },
+    { kind: "challenge_declined", label: "Rechazaron tu reto" },
+    { kind: "challenge_cancelled", label: "Retiraron el reto" },
+    { kind: "challenge_expired", label: "Reto caducado" },
+    { kind: "duel_reported", label: "Confirma el resultado del duelo" },
+    { kind: "duel_confirmed", label: "Duelo confirmado" },
+    { kind: "duel_disputed", label: "Tu rival disputó el duelo" },
+    { kind: "duel_resolved", label: "Un admin cerró el duelo" },
+    { kind: "duel_cancelled", label: "Duelo anulado" },
+  ] },
+  { category: "recetas", items: [
+    { kind: "recipe_commented", label: "Comentan tu receta" },
+    { kind: "recipe_illegal", label: "Tu receta ya no es legal" },
+  ] },
+  { category: "social", items: [
+    { kind: "achievement_earned", label: "Nueva insignia" },
+    { kind: "new_follower", label: "Nuevo seguidor" },
+    { kind: "post_liked", label: "Me gusta en tu publicación" },
+    { kind: "post_commented", label: "Comentario en tu publicación" },
+    { kind: "comment_replied", label: "Respuesta a tu comentario" },
+    { kind: "post_shared", label: "Te envían una publicación" },
+    { kind: "mentioned", label: "Te mencionan" },
+  ] },
+  { category: "novedades", items: [
+    { kind: "app_released", label: "Nueva versión de la app" },
+  ] },
+];
+
 const TONE_CLASS: Record<Tone, string> = {
   brand: "bg-brand-solid/10 text-brand",
   ok: "bg-ok/10 text-ok",

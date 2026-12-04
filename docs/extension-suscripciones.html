@@ -336,7 +336,7 @@ const S={
  'RF-152':['done','BadgeCheck morado (Experto) o dorado (Legendario) con plan_badges(), que solo expone el plan.'],
  'RF-153':['done','create_post comprueba publicar, fotos y publicaciones al día; el editor limita las fotos al plan.'],
  'RF-154':['done','max_decks() y el trigger de decks usan el plan (antes, 3 fijos).'],
- 'RF-155':['part','Trigger notifications_plan_filter y tabla notification_kind_plans listos. Falta que decidas qué avisos son de pago.'],
+ 'RF-155':['done','El Admin lo decide en Suscripciones → Planes → «Avisos de pago»: un desplegable por aviso de jugador (Todos los planes o desde un plan). admin_set_notification_plans() lo guarda en notification_kind_plans y lo apunta en la bitácora; el trigger notifications_plan_filter no guarda el aviso (ni sale el push) para quien tiene un plan inferior. Los avisos de suscripciones y los del Admin no se pueden reservar, y al Admin nunca se le filtra nada. Cada tarjeta de Perfil → Plan muestra sus «Avisos extra». Probado en SQL y en el navegador en local; aplicado en la nube; aún no hay ningún aviso de pago.'],
  'RF-156':['done','pg_cron cada hora (send_subscription_notices) y aviso al activar.'],
  'RF-157':['done','app_settings.subscription_grace_days, 3 por defecto.'],
  'RF-158':['done','send_admin_plans_digest() cada día a las 12:41 UTC (pg_cron resumen-planes-admin): aviso admin_plans_digest a cada Admin con los planes que vencen en 7 días (hasta 5 alias) y las solicitudes por aprobar; si no hay nada, no avisa.'],
@@ -399,7 +399,7 @@ document.getElementById('rpcs').innerHTML=RPCS.map(([a,b])=>`<tr><td data-l="Fun
 
 const PH=[
  ['Hecho','Base, Admin y jugador','RF-142 a RF-154, RF-156, RF-157, RF-159 a RF-164',['Planes, ventajas y suscripciones','Activar, renovar, cancelar y editar planes','Pestaña Plan, verificación y límites','Solicitudes de plan y perfil con pestañas'],0],
- ['Siguiente','Avisos de pago','RF-155',['Decidir qué avisos son de pago y desde qué plan','Una fila por aviso en notification_kind_plans'],0],
+ ['Hecho','Avisos de pago','RF-155',['El Admin elige desde Planes qué avisos son de pago y desde qué plan','Las tarjetas de plan muestran los avisos extra'],0],
  ['Después','Opcionales','RF-158',['Resumen diario al Admin','Ventajas nuevas de la lista de ideas'],1]];
 document.getElementById('phases').innerHTML=PH.map(([a,b,c,l,o])=>`<div class="phase${o?' opt':''}"><b>${a} · ${b}</b><small>${c}</small><ul>${li(l)}</ul></div>`).join('');
 
