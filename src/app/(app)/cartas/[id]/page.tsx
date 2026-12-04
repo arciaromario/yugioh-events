@@ -1,4 +1,4 @@
-import { ExternalLink, Maximize2 } from "lucide-react";
+import { BookOpen, ExternalLink, Maximize2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -98,6 +98,9 @@ export default async function CartaPage({ params }: { params: Promise<{ id: stri
         <AddToDeck cardId={card.id} isExtra={card.is_extra} decks={myDecks ?? []} />
 
         <div className="flex flex-wrap gap-x-5">
+          <Link href={`/recetas?carta=${card.id}`} className={linkClass}>
+            <BookOpen aria-hidden className="size-4" /> Recetas con esta carta
+          </Link>
           {card.archetype && (
             <Link href={`/cartas?arquetipo=${encodeURIComponent(card.archetype)}`} className={linkClass}>
               Más cartas de «{card.archetype}»
