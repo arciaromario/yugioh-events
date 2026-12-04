@@ -39,6 +39,10 @@ export interface Post {
   hidden_at: string | null;
   photos: PostPhoto[];
   liked: boolean;
+  /** Quien mira sigue al autor (para el «Seguir» de la cabecera, RF-122). */
+  author_followed: boolean;
+  /** Quien mira es el autor. */
+  mine: boolean;
 }
 
 export interface PostComment {
@@ -67,23 +71,30 @@ const SELECT = `id, caption, aspect, comments_enabled, likes_count, comments_cou
   author:profiles!posts_author_id_fkey(id, alias, avatar_url),
   photos:post_photos(position, path, thumb_path, width, height, alt)`;
 
-type Row = Omit<Post, "liked">;
+type Row = Omit<Post, "liked" | "author_followed" | "mine">;
 
 async function withLikes(supabase: SupabaseClient, rows: Row[], viewerId: string | null): Promise<Post[]> {
   const ids = rows.map((r) => r.id);
+  const authors = [...new Set(rows.map((r) => r.author.id))];
   const liked = new Set<string>();
-  const [likes, badges] = await Promise.all([
+  const [likes, badges, follows] = await Promise.all([
     viewerId && ids.length
       ? supabase.from("post_likes").select("post_id").eq("user_id", viewerId).in("post_id", ids).then((r) => r.data)
       : null,
-    loadBadges(supabase, rows.map((r) => r.author.id)),
+    loadBadges(supabase, authors),
+    viewerId && authors.length
+      ? supabase.from("follows").select("followee_id").eq("follower_id", viewerId).in("followee_id", authors).then((r) => r.data)
+      : null,
   ]);
   for (const l of likes ?? []) liked.add(l.post_id as string);
+  const followed = new Set((follows ?? []).map((f) => f.followee_id as string));
   return rows.map((r) => ({
     ...r,
     author: { ...r.author, badge: badges.get(r.author.id) },
     photos: [...r.photos].sort((a, b) => a.position - b.position),
     liked: liked.has(r.id),
+    author_followed: followed.has(r.author.id),
+    mine: r.author.id === viewerId,
   }));
 }
 

@@ -22,12 +22,14 @@ export async function loadPlayerRecord(supabase: SupabaseClient, playerId: strin
 export interface SocialState {
   followers: number;
   following: number;
+  /** Publicaciones visibles (RF-121). */
+  posts: number;
   iFollow: boolean;
   iBlocked: boolean;
 }
 
 export async function loadSocial(supabase: SupabaseClient, playerId: string, viewerId: string | null): Promise<SocialState> {
-  const [followers, following, mine, block] = await Promise.all([
+  const [followers, following, mine, block, posts] = await Promise.all([
     supabase.from("follows").select("*", { count: "exact", head: true }).eq("followee_id", playerId),
     supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", playerId),
     viewerId && viewerId !== playerId
@@ -36,10 +38,12 @@ export async function loadSocial(supabase: SupabaseClient, playerId: string, vie
     viewerId && viewerId !== playerId
       ? supabase.from("blocks").select("blocked_id").eq("blocker_id", viewerId).eq("blocked_id", playerId).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from("posts").select("id", { count: "exact", head: true }).eq("author_id", playerId).is("hidden_at", null),
   ]);
   return {
     followers: followers.count ?? 0,
     following: following.count ?? 0,
+    posts: posts.count ?? 0,
     iFollow: Boolean(mine.data),
     iBlocked: Boolean(block.data),
   };

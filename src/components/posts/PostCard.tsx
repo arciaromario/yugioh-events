@@ -3,8 +3,11 @@
 import { Heart, MessageCircle, Send } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { loadLikers } from "@/app/(app)/jugadores/actions";
 import { toggleLike } from "@/app/(app)/publicaciones/actions";
+import { PeopleSheet } from "@/components/PeopleSheet";
 import { Avatar } from "@/components/Avatar";
+import { FollowButton } from "@/components/FollowButton";
 import { PlanBadge } from "@/components/PlanBadge";
 import { Notice } from "@/components/ui";
 import { formatDateTime, formatRelative } from "@/lib/datetime";
@@ -22,6 +25,7 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
   const [like, setLike] = useState({ on: post.liked, n: post.likes_count });
   const [error, setError] = useState<string>();
   const [sharing, setSharing] = useState(false);
+  const [likers, setLikers] = useState(false);
   const [, start] = useTransition();
   const link = `/publicaciones/${post.id}`;
   const profile = `/jugadores/${encodeURIComponent(post.author.alias)}`;
@@ -49,6 +53,8 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
             </time>
           </span>
         </Link>
+        {/* «Seguir» solo si aún no le sigues; tras tocarlo se queda para poder deshacerlo. */}
+        {!post.mine && !post.author_followed && <FollowButton playerId={post.author.id} alias={post.author.alias} following={false} />}
         {headerAction}
       </header>
 
@@ -79,9 +85,10 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
       <Notice state={error ? { error } : undefined} />
 
       {like.n > 0 && (
-        <p className="-mt-2 text-sm font-semibold tabular-nums">
+        <button type="button" aria-haspopup="dialog" onClick={() => setLikers(true)}
+          className="-my-2 inline-flex min-h-11 items-center self-start text-sm font-semibold tabular-nums hover:underline">
           {like.n === 1 ? "1 me gusta" : `${like.n} me gusta`}
-        </p>
+        </button>
       )}
       {post.caption && (
         <p className={`text-sm whitespace-pre-line ${full ? "" : "line-clamp-3"}`}>
@@ -97,6 +104,8 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
         </Link>
       )}
 
+      <PeopleSheet open={likers} onClose={() => setLikers(false)} title="Me gusta"
+        empty="Nadie que puedas ver le ha dado me gusta." load={() => loadLikers(post.id)} />
       <ShareSheet postId={post.id} targets={shareTargets} open={sharing} onClose={() => setSharing(false)} />
     </article>
   );

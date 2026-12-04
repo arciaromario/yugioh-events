@@ -49,7 +49,8 @@ export function PlayerProfile({ data, isOwn, h2h, extras, badge }: {
     <div className="flex flex-col gap-8">
       <ProfileCover profile={p} badge={badge} />
       <div className="-mt-4 flex flex-col gap-4">
-        <SocialBar playerId={p.id} alias={p.alias} social={extras.social} isOwn={isOwn} />
+        <SocialBar playerId={p.id} alias={p.alias} social={extras.social} isOwn={isOwn}
+          postsHref={p.role === "admin" ? null : isOwn ? "/perfil/publicaciones" : `/jugadores/${encodeURIComponent(p.alias)}/publicaciones`} />
         {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
       </div>
 
