@@ -19,6 +19,7 @@ export default async function JugadoresPage({ searchParams }: { searchParams: Pr
     .from("profiles")
     .select("id, alias, display_name, avatar_url, elo, favorite_deck")
     .eq("is_active", true)
+    .neq("role", "admin") // el admin no juega (RF-114)
     .order("alias");
   if (term) query = query.ilike("alias", `%${term.replace(/[%_\\]/g, "\\$&")}%`);
   const { data } = await query.limit(100);

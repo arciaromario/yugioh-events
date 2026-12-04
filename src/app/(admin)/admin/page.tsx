@@ -72,11 +72,11 @@ export default async function AdminInicioPage() {
       title: `${m.p1.alias} vs ${m.p2?.alias ?? "—"}`, text: `${m.tournament.name}: en disputa`,
     })),
     ...duelDisputes.map((m) => ({
-      key: m.id, href: `/duelos/${m.challenge_id}`, tone: "danger" as const, icon: "duel" as const,
+      key: m.id, href: `/admin/duelos/${m.challenge_id}`, tone: "danger" as const, icon: "duel" as const,
       title: `${m.p1.alias} ${m.player1_games}-${m.player2_games} ${m.p2.alias}`, text: "Duelo amistoso en disputa",
     })),
     ...oneDevice.map((m) => ({
-      key: m.id, href: `/duelos/${m.challenge_id}`, tone: "gold" as const, icon: "device" as const,
+      key: m.id, href: `/admin/duelos/${m.challenge_id}`, tone: "gold" as const, icon: "device" as const,
       title: `${m.p1.alias} ${m.player1_games}-${m.player2_games} ${m.p2.alias}`,
       text: "Duelo con un solo móvil: falta que lo confirme el rival o un admin",
     })),

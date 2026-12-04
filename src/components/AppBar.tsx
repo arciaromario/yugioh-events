@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Bell, ClipboardList, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, Bell, ClipboardList, UserRound } from "lucide-react";
 import { LogoMark } from "./Logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -42,9 +42,8 @@ let navigatedInApp = false;
  * usuario, que abre su perfil o, a organizadores y admins, un menú con las áreas de
  * gestión (RF-64).
  */
-export function AppBar({ alias, avatarUrl, unread = 0, areas }: {
-  alias: string; avatarUrl: string | null; unread?: number;
-  areas: { organize: boolean; admin: boolean };
+export function AppBar({ alias, avatarUrl, unread = 0, canOrganize }: {
+  alias: string; avatarUrl: string | null; unread?: number; canOrganize: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -97,8 +96,8 @@ export function AppBar({ alias, avatarUrl, unread = 0, areas }: {
           )}
         </Link>
 
-        {areas.organize || areas.admin ? (
-          <AvatarMenu alias={alias} avatarUrl={avatarUrl} onProfile={onProfile} areas={areas} />
+        {canOrganize ? (
+          <AvatarMenu alias={alias} avatarUrl={avatarUrl} onProfile={onProfile} />
         ) : (
           <Link
             href="/perfil"
@@ -123,8 +122,9 @@ function AvatarRing({ alias, avatarUrl, on }: { alias: string; avatarUrl: string
 }
 
 /** Menú del avatar: perfil y las áreas de gestión que el rol permite (RF-64). */
-function AvatarMenu({ alias, avatarUrl, onProfile, areas }: {
-  alias: string; avatarUrl: string | null; onProfile: boolean; areas: { organize: boolean; admin: boolean };
+/** Menú del avatar del organizador: su perfil y su área (RF-64). El admin no usa esta app. */
+function AvatarMenu({ alias, avatarUrl, onProfile }: {
+  alias: string; avatarUrl: string | null; onProfile: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -146,8 +146,7 @@ function AvatarMenu({ alias, avatarUrl, onProfile, areas }: {
 
   const items = [
     { href: "/perfil", label: "Mi perfil", icon: UserRound },
-    ...(areas.organize ? [{ href: "/organizar", label: "Organizar torneos", icon: ClipboardList }] : []),
-    ...(areas.admin ? [{ href: "/admin", label: "Administración", icon: ShieldCheck }] : []),
+    { href: "/organizar", label: "Organizar torneos", icon: ClipboardList },
   ];
 
   return (

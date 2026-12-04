@@ -183,7 +183,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44) y a la extensión de cartas y decks (RF-45 a RF-57). Los IDs continúan desde RF-58 y los no funcionales desde RNF-15. Las tres fases están programadas (migraciones 20261226000000 y 20261226000001). <b>Probado</b> contra Supabase local: permisos, límites, RF-61, co-organizadores, traspaso, bitácora inmutable, temporadas y Elo con SQL, y con el navegador crear, publicar, editar e historial como Organizador, las pantallas de /admin y /organizar a 390 y 1024 px en claro y oscuro y la redirección de un Jugador. <b>Sin probar</b>: el flujo completo de un torneo jugado por un organizador en la interfaz y la auditoría con Impeccable (RNF-19, no estaba disponible). Integrada con los duelos amistosos de main: los duelos los sigue decidiendo un Admin que no juegue (RF-82) y las funciones de torneo no pueden tocarlos. Migraciones aplicadas en la nube el 3 de diciembre de 2026.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Esta extensión sigue a <a href="https://claude.ai/artifact/VJnqr7n13L1XbmrfAX2otp" style="color:var(--blue)">los requisitos del MVP</a> (RF-01 a RF-44) y a la extensión de cartas y decks (RF-45 a RF-57). Los IDs continúan desde RF-58 y los no funcionales desde RNF-15. Las tres fases están programadas (migraciones 20261226000000 y 20261226000001). <b>Probado</b> contra Supabase local: permisos, límites, RF-61, co-organizadores, traspaso, bitácora inmutable, temporadas y Elo con SQL, y con el navegador crear, publicar, editar e historial como Organizador, las pantallas de /admin y /organizar a 390 y 1024 px en claro y oscuro y la redirección de un Jugador. <b>Sin probar</b>: el flujo completo de un torneo jugado por un organizador en la interfaz y la auditoría con Impeccable (RNF-19, no estaba disponible). Integrada con los duelos amistosos de main: los duelos los sigue decidiendo un Admin que no juegue (RF-82) y las funciones de torneo no pueden tocarlos. Migraciones aplicadas en la nube el 3 de diciembre de 2026. <b>El Admin no juega</b> (RF-113, RF-114, migración 20261227000000): probado con SQL contra Supabase local (el Admin no se inscribe, no reta ni es retado, no crea torneos, no se hace Admin a quien tiene historial, los traspasos solo van a organizadores y el aviso de disputa lleva a /admin/duelos); <b>sin probar</b> en el navegador ni el envío real del correo de invitación. Esa migración aún no está aplicada en la nube.</div></footer>
 
 <script>
 {
@@ -202,52 +202,56 @@ document.getElementById('decs').innerHTML=DEC.map(([s,b,p])=>`<div class="dc"><s
 
 // Estado de implementación: done = hecho, part = parcial (lógica o BD lista, falta pantalla o una parte), todo = pendiente.
 const S={
- 'RF-58':['done','Valor organizer en user_role (player, organizer, admin). Las cuentas nuevas siguen siendo Jugador.'],
+ 'RF-58':['done','Valor organizer en user_role (player, organizer, admin). Las cuentas nuevas siguen siendo Jugador. El Admin es una cuenta aparte que no juega (RF-114).'],
  'RF-59':['done','admin_set_role y admin_set_active: nadie se cambia a sí mismo, siempre queda un Admin activo y cada cambio va a la bitácora.'],
  'RF-60':['done','can_manage_tournament() (Admin, dueño o co-organizador que siga activo y con rol) sustituye a require_admin en las 12 funciones de torneo; crear, publicar y editar pasan por RPC y se quitaron las políticas «admin …» de escritura.'],
- 'RF-61':['done','can_decide_match(): quien juega la partida no la fija, valida ni corrige. Último recurso: si no queda ningún otro Admin activo ni otro organizador del torneo, el Admin puede decidirla, y queda en el historial.'],
+ 'RF-61':['done','can_decide_match(): quien juega la partida no la fija, valida ni corrige. Como el Admin no juega, siempre puede decidirla.'],
  'RF-62':['done','La gestión exige rol y cuenta activa, así que quien los pierde deja de gestionar; los co-organizadores y los Admin siguen. Traspaso en Administración › Torneos (el dueño anterior queda como co-organizador).'],
  'RF-63':['done','/torneos/[id] es solo consulta y juego, con el botón «Gestionar torneo» para quien puede.'],
- 'RF-64':['done','Menú del avatar con Mi perfil, Organizar torneos y Administración según el rol. Sin FAB de gestión en la app de jugadores.'],
- 'RF-65':['done','/organizar: necesita atención, en juego, en preparación y terminados; un Admin ve todos.'],
- 'RF-66':['done','/organizar/nuevo con la RPC create_tournament: quien lo crea queda como dueño.'],
+ 'RF-64':['done','Menú del avatar con Mi perfil y, para organizadores, Organizar torneos. El Admin no usa la app de jugadores: su layout lo manda a /admin. Sin FAB de gestión en la app de jugadores.'],
+ 'RF-65':['done','/organizar: necesita atención, en juego, en preparación y terminados, con los torneos que organiza cada uno. El Admin ve todos en Administración › Torneos.'],
+ 'RF-66':['done','/organizar/nuevo con la RPC create_tournament, solo para organizadores: quien lo crea queda como dueño. El Admin no crea torneos.'],
  'RF-67':['done','/organizar/torneos/[id] con pestañas Resumen, Inscritos, Rondas, Ajustes e Historial.'],
- 'RF-68':['done','Pestaña Ajustes: el dueño o un Admin añade y quita co-organizadores con rol Organizador.'],
+ 'RF-68':['done','Pestaña Ajustes: el dueño o un Admin añade y quita co-organizadores; add_tournament_co solo acepta cuentas con rol Organizador.'],
  'RF-69':['done','Pestaña Historial, leída de audit_log, con el antes y el después.'],
  'RF-70':['done','organizer_max_open (3) y organizer_max_capacity (32) en Configuración; se comprueban al crear y editar.'],
- 'RF-71':['done','Grupo de rutas (admin) con su layout: menú lateral desde 1024 px y desplegable en el móvil. El middleware redirige a quien no es Admin.'],
- 'RF-72':['done','Cifras, avisos (disputas de más de 24 h, resultados atascados, pocos inscritos, cartas sin sincronizar, Elo que no cuadra, duelos amistosos en disputa) y torneos por estado.'],
- 'RF-73':['done','Buscador por alias, nombre o email, filtros y ficha con la cuenta (admin_user_accounts), torneos y Elo.'],
- 'RF-74':['done','Administración › Torneos con filtros, Gestionar, Pasar propiedad y Cancelar.'],
+ 'RF-71':['done','Grupo de rutas (admin) con su layout: menú lateral desde 1024 px y desplegable en el móvil, con Avisos y «Salir» en lugar de volver a la app. El middleware redirige a quien no es Admin; el Admin solo entra en /organizar para gestionar un torneo concreto.'],
+ 'RF-72':['done','Cifras, avisos (disputas de más de 24 h, resultados atascados, pocos inscritos, cartas sin sincronizar, Elo que no cuadra, duelos amistosos en disputa) y torneos por estado. Los duelos se deciden en /admin/duelos/[id].'],
+ 'RF-73':['done','Buscador por alias, nombre o email, filtros, ficha con la cuenta (admin_user_accounts), torneos y Elo, y botón «Invitar usuario» (RF-113).'],
+ 'RF-74':['done','Administración › Torneos con filtros, Gestionar, Pasar propiedad (solo a cuentas con rol Organizador) y Cancelar.'],
  'RF-75':['done','Administración › Configuración, con los límites de organizadores, los ajustes de duelos y el catálogo de cartas; se guarda con la RPC admin_update_settings.'],
  'RF-76':['done','Administración › Temporadas: crear, editar fechas y borrar.'],
  'RF-77':['done','Administración › Elo: recalcular y admin_elo_check(), que lista a quien no cuadra con su historial.'],
- 'RF-78':['done','audit_log con trigger que impide editar o borrar (también a service_role); Administración › Bitácora con filtro y páginas de 50.']};
+ 'RF-78':['done','audit_log con trigger que impide editar o borrar (también a service_role); Administración › Bitácora con filtro y páginas de 50.'],
+ 'RF-113':['done','/admin/usuarios/nuevo: inviteUserByEmail con la clave de servicio (solo en el servidor), rol con admin_set_role, user.invited en la bitácora y «Reenviar invitación» en la ficha si nunca ha entrado. Correo en supabase/templates/invite.html y ruta /auth/confirm.'],
+ 'RF-114':['done','Migración 20261227000000: triggers en registrations, challenges, matches y decks rechazan a un Admin; admin_set_role no hace Admin a quien ya tiene historial; is_organizer() y create_tournament solo para organizadores. Listas de jugadores, ranking y rivales sin admins. Avisos del Admin en Administración › Avisos.']};
 const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 
 // [id, texto, detalles, opcional]
 const M=[
  ['Roles y permisos',[
-  ['RF-58','Tres roles de cuenta que se suman: Jugador, Organizador y Admin. Todo usuario nuevo es Jugador.',['Organizador: juega y además crea y gestiona sus torneos.','Admin: gestiona la plataforma y puede entrar en cualquier torneo.']],
+  ['RF-58','Tres roles de cuenta que se suman: Jugador, Organizador y Admin. Todo usuario nuevo es Jugador.',['Organizador: juega y además crea y gestiona sus torneos.','Admin: solo administra la plataforma (usuarios, configuración, fallos) y puede entrar en cualquier torneo para arreglarlo. No juega ni organiza (RF-114).']],
   ['RF-59','Solo un Admin da o quita los roles Organizador y Admin. Nadie puede cambiarse el rol a sí mismo y siempre queda al menos un Admin activo. Cada cambio queda en la bitácora (RF-78).'],
   ['RF-60','Permiso por torneo: pueden gestionar un torneo su dueño (quien lo creó), sus co-organizadores y cualquier Admin. Se valida en Postgres con una única función que sustituye a require_admin() en todas las funciones de torneo y en las políticas RLS de escritura.'],
-  ['RF-61','Nadie decide su propia partida: un organizador que juega su torneo no puede fijar, validar ni corregir el resultado de una partida suya, ni resolver una disputa en la que es parte. Lo hace su rival al confirmar, otro organizador del torneo o un Admin.',['Si no hay nadie más que pueda hacerlo, lo resuelve un Admin; si ese Admin es quien juega y no hay otro Admin activo ni otro organizador del torneo, puede decidirla como último recurso y queda en el historial.']],
+  ['RF-61','Nadie decide su propia partida: un organizador que juega su torneo no puede fijar, validar ni corregir el resultado de una partida suya, ni resolver una disputa en la que es parte. Lo hace su rival al confirmar, otro organizador del torneo o un Admin.',['Si no hay nadie más que pueda hacerlo, lo resuelve un Admin, que nunca es parte porque no juega.']],
   ['RF-62','Si a un organizador le quitan el rol o se desactiva su cuenta, sus torneos siguen: los gestionan sus co-organizadores y los Admin, y un Admin puede pasar la propiedad a otro organizador.']]],
  ['App de jugadores',[
   ['RF-63','El detalle de un torneo en la app de jugadores es solo de consulta y de juego: info, inscritos, rondas, clasificación, reservar y reportar. Quien puede gestionarlo ve un único botón «Gestionar torneo» que abre su gestión.'],
-  ['RF-64','Las otras áreas se abren desde el menú del avatar en la barra superior: «Organizar torneos» para organizadores y admins, y «Administración» solo para admins. La barra inferior y los FAB de la app de jugadores no tienen acciones de gestión.']]],
+  ['RF-64','Las otras áreas se abren desde el menú del avatar en la barra superior: «Organizar torneos» para organizadores. El Admin no usa la app de jugadores: entra directamente en Administración. La barra inferior y los FAB de la app de jugadores no tienen acciones de gestión.']]],
  ['Organizar torneos',[
-  ['RF-65','Panel del organizador (/organizar): sus torneos por estado, con lo que pide acción arriba: disputas, resultados sin confirmar pasado el tiempo configurado, inscripciones cerradas con pocos jugadores y rondas listas para generar. Un Admin ve los de todos.'],
-  ['RF-66','Crear torneo desde el panel, con los formatos que define el Admin. Quien lo crea queda como dueño.'],
+  ['RF-65','Panel del organizador (/organizar): sus torneos por estado, con lo que pide acción arriba: disputas, resultados sin confirmar pasado el tiempo configurado, inscripciones cerradas con pocos jugadores y rondas listas para generar. El Admin los supervisa en Administración › Torneos.'],
+  ['RF-66','Crear torneo desde el panel, con los formatos que define el Admin. Solo los organizadores crean torneos; quien lo crea queda como dueño.'],
   ['RF-67','Pantalla de gestión de cada torneo con pestañas: Resumen (estado y siguiente paso, con su botón), Inscritos (inscribir, quitar, retirar, descalificar, lista de espera), Rondas y resultados (fijar, validar, corregir, disputas, volver a emparejar) y Ajustes (editar, estructura, co-organizadores, cancelar).',['Reúne lo que hoy hacen RF-11 a RF-20 y la resolución de disputas de RF-29.']],
   ['RF-68','Co-organizadores: el dueño (o un Admin) añade o quita co-organizadores entre los usuarios con rol Organizador. Gestionan el torneo igual que el dueño, salvo cancelarlo o cambiar a los co-organizadores.'],
   ['RF-69','Historial de cambios del torneo, visible para sus organizadores y los Admin: quién lo publicó, cerró inscripciones, generó cada ronda, corrigió un resultado (de qué a qué), retiró o descalificó a alguien y cuándo.'],
   ['RF-70','Límites para organizadores, configurables por el Admin: cuántos torneos sin terminar puede tener a la vez y el cupo máximo que puede poner. No se aplican a los Admin.',[],1]]],
  ['App de administración',[
-  ['RF-71','Área propia en /admin, con su layout: menú lateral en pantallas anchas y menú desplegable en el móvil, distinto de la barra inferior de jugadores, y enlace para volver a la app. Solo entran los Admin: el middleware redirige al resto y Postgres rechaza sus acciones.'],
+  ['RF-71','Área propia en /admin, con su layout: menú lateral en pantallas anchas y menú desplegable en el móvil, distinto de la barra inferior de jugadores, y salir de la sesión (el Admin no tiene app de jugadores a la que volver). Solo entran los Admin: el middleware redirige al resto y Postgres rechaza sus acciones.'],
   ['RF-72','Inicio de administración: usuarios activos y nuevos de la semana, torneos por estado, partidas confirmadas en 30 días y avisos de cualquier torneo (disputas sin resolver de más de 24 h, resultados atascados, sincronización de cartas fallida o atrasada), cada uno con enlace.'],
-  ['RF-73','Usuarios: buscador por alias o email, filtros por rol y estado, y ficha de cada usuario con su cuenta (email, método de acceso, alta y último acceso), sus torneos y su Elo. Acciones con confirmación: desactivar, reactivar y cambiar el rol entre Jugador, Organizador y Admin.'],
+  ['RF-73','Usuarios: buscador por alias o email, filtros por rol y estado, y ficha de cada usuario con su cuenta (email, método de acceso, alta y último acceso), sus torneos y su Elo. Acciones con confirmación: desactivar, reactivar y cambiar el rol entre Jugador, Organizador y Admin (solo se hace Admin a una cuenta sin historial de juego).'],
   ['RF-74','Supervisión de torneos: todos los torneos de todos los organizadores, con filtros por estado y organizador. El Admin entra en la gestión de cualquiera, pasa la propiedad a otro organizador o lo cancela.'],
+  ['RF-113','Invitar usuarios: el Admin escribe email, alias y rol, y la persona recibe un correo para elegir su contraseña. Si el enlace caduca, el Admin reenvía la invitación desde la ficha. Queda en la bitácora.'],
+  ['RF-114','El Admin no juega: no se inscribe en torneos, no reta ni es retado, no juega partidas ni tiene decks, no aparece en el ranking ni en las listas de jugadores, y no crea torneos ni es su dueño o co-organizador. Quien ya juega no se convierte en Admin: el Admin es una cuenta aparte.'],
   ['RF-75','Configuración: reglas de Elo y ranking, formatos de juego, tabla de rondas y top, plazos de confirmación, límites de organizadores (RF-70) y estado del catálogo de cartas con su botón de sincronizar.'],
   ['RF-76','Temporadas: crear, editar las fechas y borrar, fuera del Ranking.'],
   ['RF-77','Herramientas de Elo: recalcular todo el Elo y comprobar que el Elo de cada perfil coincide con su historial, señalando a quien no cuadre.'],
@@ -274,7 +278,7 @@ document.getElementById('filters').innerHTML=[['all',`Todos (${total})`],['done'
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 
-document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-58. Todos están programados. Los marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
+document.getElementById('rflead').innerHTML=`${total} requisitos en ${M.length} módulos, numerados desde RF-58 (RF-113 y RF-114 se añadieron después). Todos están programados. Los marcados como <span class="tag">opcional</span> pueden quedarse fuera de la primera versión.`;
 document.getElementById('stats').innerHTML=[[3,'áreas con su propia navegación'],[3,'roles: Jugador, Organizador, Admin'],[total,'requisitos nuevos'],[n.part,'ya existen en parte'],[13,'funciones de torneo a migrar a RPC con permiso por torneo']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
 const P=[

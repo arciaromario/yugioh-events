@@ -1,4 +1,5 @@
 import { LogOut, UserX } from "lucide-react";
+import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
 import { AndroidAppBanner } from "@/components/AndroidAppBanner";
 import { AppBar } from "@/components/AppBar";
@@ -14,6 +15,9 @@ import { canOrganize, isAdmin } from "@/lib/types";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ready = hasSupabaseEnv();
   const { supabase, profile } = ready ? await getSessionProfile() : { supabase: null, profile: null };
+
+  // El admin no juega (RF-114): su app es Administración.
+  if (isAdmin(profile)) redirect("/admin");
 
   // Avisos sin leer, para el contador de la campana.
   let unread = 0;
@@ -44,7 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       {profile && (
         <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} unread={unread}
-          areas={{ organize: canOrganize(profile), admin: isAdmin(profile) }} />
+          canOrganize={canOrganize(profile)} />
       )}
       {profile && <LiveRefresh userId={profile.id} />}
       {/* pb deja sitio para la barra inferior más un FAB (56 px + margen) */}

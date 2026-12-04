@@ -1,17 +1,18 @@
 "use client";
 
 import {
-  ArrowLeft, CalendarRange, ChevronDown, ClipboardList, Gauge, LayoutDashboard, Plus, ScrollText, Settings, ShieldCheck,
+  ArrowLeft, Bell, CalendarRange, ChevronDown, ClipboardList, Gauge, LayoutDashboard, LogOut, Plus, ScrollText, Settings,
   Trophy, UsersRound, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { signOut } from "@/app/actions";
 import { LogoMark } from "./Logo";
 
 export type Area = "organizar" | "admin";
 
-interface NavItem { href: string; label: string; icon: LucideIcon; exact?: boolean }
+interface NavItem { href: string; label: string; icon: LucideIcon; exact?: boolean; also?: string[] }
 
 /** Secciones de cada área de gestión (RF-65 a RF-78). */
 const NAV: Record<Area, { title: string; items: NavItem[] }> = {
@@ -27,36 +28,34 @@ const NAV: Record<Area, { title: string; items: NavItem[] }> = {
     items: [
       { href: "/admin", label: "Inicio", icon: LayoutDashboard, exact: true },
       { href: "/admin/usuarios", label: "Usuarios", icon: UsersRound },
-      { href: "/admin/torneos", label: "Torneos", icon: Trophy },
+      // La gestión de un torneo vive en /organizar/torneos/[id]: el admin entra ahí a arreglarlo.
+      { href: "/admin/torneos", label: "Torneos", icon: Trophy, also: ["/organizar/torneos"] },
       { href: "/admin/configuracion", label: "Configuración", icon: Settings },
       { href: "/admin/temporadas", label: "Temporadas", icon: CalendarRange },
       { href: "/admin/elo", label: "Elo", icon: Gauge },
       { href: "/admin/bitacora", label: "Bitácora", icon: ScrollText },
+      { href: "/admin/avisos", label: "Avisos", icon: Bell },
     ],
   },
 };
 
-const OTHER: Record<Area, NavItem> = {
-  organizar: { href: "/admin", label: "Administración", icon: ShieldCheck },
-  admin: { href: "/organizar", label: "Organizar torneos", icon: ClipboardList },
-};
-
+const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 const isActive = (path: string, item: NavItem) =>
-  item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`);
+  item.exact ? path === item.href : under(path, item.href) || (item.also ?? []).some((h) => under(path, h));
 
 /**
- * Armazón de las áreas de gestión (RF-71): barra superior con el nombre del área y la
- * vuelta a la app de jugadores, menú lateral en pantallas anchas y menú desplegable en
- * el móvil. Sin barra inferior: esa es de la app de jugadores.
+ * Armazón de las áreas de gestión (RF-71): barra superior con el nombre del área, menú
+ * lateral en pantallas anchas y menú desplegable en el móvil. Sin barra inferior: esa es
+ * de la app de jugadores. El organizador vuelve a la app; el admin no juega (RF-114), así
+ * que su área es toda su app y en su lugar tiene «Salir».
  */
-export function AreaShell({ area, canSwitch, children }: { area: Area; canSwitch: boolean; children: ReactNode }) {
+export function AreaShell({ area, children }: { area: Area; children: ReactNode }) {
   const path = usePathname();
   const { title, items } = NAV[area];
   const current = items.find((i) => isActive(path, i)) ?? items[0];
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const links = canSwitch ? [...items, OTHER[area]] : items;
 
   // Se cierra al navegar, con Escape (devolviendo el foco) y al tocar fuera.
   useEffect(() => setOpen(false), [path]);
@@ -73,12 +72,11 @@ export function AreaShell({ area, canSwitch, children }: { area: Area; canSwitch
 
   const navList = () => (
     <ul className="flex flex-col gap-1">
-      {links.map((item) => {
+      {items.map((item) => {
         const on = item === current;
         const Icon = item.icon;
-        const switcher = !items.includes(item);
         return (
-          <li key={item.href} className={switcher ? "mt-2 border-t border-line pt-2" : ""}>
+          <li key={item.href}>
             <Link
               href={item.href}
               aria-current={on ? "page" : undefined}
@@ -106,15 +104,26 @@ export function AreaShell({ area, canSwitch, children }: { area: Area; canSwitch
     >
       <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-2 lg:px-4">
-          <Link href="/torneos" className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand hover:bg-card">
-            <ArrowLeft aria-hidden className="size-5" />
-            <span>Volver a la app</span>
-          </Link>
-          <span aria-hidden className="mx-1 h-6 w-px bg-line" />
-          <span className="flex min-w-0 flex-1 items-center gap-2">
+          {area === "organizar" && (
+            <>
+              <Link href="/torneos" className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand hover:bg-card">
+                <ArrowLeft aria-hidden className="size-5" />
+                <span>Volver a la app</span>
+              </Link>
+              <span aria-hidden className="mx-1 h-6 w-px bg-line" />
+            </>
+          )}
+          <span className={`flex min-w-0 flex-1 items-center gap-2 ${area === "admin" ? "pl-2" : ""}`}>
             <LogoMark size={28} />
             <span className="truncate font-logo text-lg font-bold">{title}</span>
           </span>
+          {area === "admin" && (
+            <form action={signOut}>
+              <button className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-brand hover:bg-card">
+                <LogOut aria-hidden className="size-5" /> Salir
+              </button>
+            </form>
+          )}
         </div>
       </header>
 
