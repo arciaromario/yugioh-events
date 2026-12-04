@@ -1,5 +1,6 @@
 "use client";
 
+import { STICKY_TOP, tabClass } from "@/components/TabBar";
 import { ArrowLeftRight, ImagePlus, Minus, MoreHorizontal, Plus, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -76,19 +77,11 @@ export function DeckEditor({ deck, editable, archetypes }: { deck: Deck; editabl
 
       <LegalityPanel legality={legality} />
 
-      <div role="group" aria-label="Zona del deck" className="grid grid-cols-3 gap-2">
+      <div role="group" aria-label="Zona del deck" className={`sticky ${STICKY_TOP} z-10 -mx-4 grid grid-cols-3 border-b border-line bg-bg/95 text-sm font-semibold backdrop-blur`}>
         {(["main", "extra", "side"] as Zone[]).map((z) => (
-          <button
-            key={z}
-            type="button"
-            aria-pressed={zone === z}
-            onClick={() => setZone(z)}
-            className={`flex min-h-14 flex-col items-center justify-center rounded-xl border text-sm font-semibold transition-colors ${
-              zone === z ? "border-brand-solid bg-brand-solid text-on-brand" : "border-line bg-bg text-ink hover:border-brand"
-            }`}
-          >
+          <button key={z} type="button" aria-pressed={zone === z} onClick={() => setZone(z)} className={tabClass(zone === z)}>
             {ZONE_LABEL[z]}
-            <span className="font-display text-lg leading-none tabular-nums">{legality[z]}</span>
+            <span className="text-xs font-normal tabular-nums text-mute">{legality[z]}</span>
           </button>
         ))}
       </div>

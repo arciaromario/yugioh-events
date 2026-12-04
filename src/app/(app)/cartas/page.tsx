@@ -24,11 +24,9 @@ export default async function CartasPage({ searchParams }: { searchParams: Promi
     <>
       <PageHeader title="Cartas" />
       {showFolder && (
-        <div className="mb-3">
-          <CardsTabs active="buscar" counts={{ have: values.filter((h) => h.have).length, want: values.filter((h) => h.want).length, matches: 0 }} />
-        </div>
+        <CardsTabs active="buscar" className="mb-3" counts={{ have: values.filter((h) => h.have).length, want: values.filter((h) => h.want).length, matches: 0 }} />
       )}
-      <CardBrowser initialFilters={filters} initialPage={page} archetypes={facets.archetypes} catalogSize={sync} holdings={holdings} />
+      <CardBrowser initialFilters={filters} initialPage={page} archetypes={facets.archetypes} catalogSize={sync} holdings={holdings} belowTabs={showFolder} />
     </>
   );
 }

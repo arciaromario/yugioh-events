@@ -4,6 +4,7 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { Avatar } from "@/components/Avatar";
 import { Fab } from "@/components/Fab";
 import { StatusPill } from "@/components/StatusPill";
+import { TabBar } from "@/components/TabBar";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import { Card, Empty, PageHeader } from "@/components/ui";
 import { loadActivity } from "@/lib/social";
@@ -29,14 +30,8 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
   await supabase.rpc("close_expired_registrations");
 
   const nav = (active: string) => (
-    <nav aria-label="Filtrar torneos" className={`mb-4 grid ${organizer ? "grid-cols-4" : "grid-cols-3"} rounded-lg bg-card p-1 text-sm font-semibold`}>
-      {tabKeys.map((t) => (
-        <Link key={t} href={`/torneos?tab=${t}`} aria-current={t === active ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center rounded-md px-1 text-center ${t === active ? "bg-bg text-ink shadow-sm" : "text-mute"}`}>
-          {labels[t]}
-        </Link>
-      ))}
-    </nav>
+    <TabBar label="Filtrar torneos" flush className="mb-4" active={active}
+      tabs={tabKeys.map((t) => ({ key: t, label: labels[t], href: `/torneos?tab=${t}` }))} />
   );
   const fab = organizer && <Fab href="/torneos/nuevo" label="Nuevo torneo" icon={Plus} />;
 
