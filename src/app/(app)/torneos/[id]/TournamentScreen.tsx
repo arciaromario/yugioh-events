@@ -1,9 +1,11 @@
 import { Ban, History, Trophy } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { setRegistrationDeck } from "@/app/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AuditList } from "@/components/AuditList";
 import { Avatar } from "@/components/Avatar";
+import { DeckPicker } from "@/components/DeckPicker";
 import { FabAction } from "@/components/FabAction";
 import { RoundMatches } from "@/components/RoundMatches";
 import { StatusPill } from "@/components/StatusPill";
@@ -72,6 +74,13 @@ export async function TournamentScreen({ id, tabParam, base }: {
   const champion = finalStandings.find((r) => r.finalPosition === 1);
   const top = t.top_cut ?? 0;
   const href = (tab: string) => `${base}/${id}?tab=${tab}`;
+  // Deck con el que juego (RF-95): se elige mientras el torneo no ha empezado.
+  const pickDeck = Boolean(user && mine?.status === "confirmed" && ["published", "registration_closed"].includes(t.status));
+  const [myDecks, myDeck] = pickDeck ? await Promise.all([
+    supabase.from("decks").select("id, name").eq("owner_id", user!.id).order("updated_at", { ascending: false }).then(({ data }) => data ?? []),
+    supabase.from("registrations").select("deck_id").eq("tournament_id", t.id).eq("player_id", user!.id).maybeSingle()
+      .then(({ data }) => (data?.deck_id as string | null) ?? null),
+  ]) : [[], null];
 
   // Pestañas: Ronda 1…N del suizo, Top cut (todas sus fases), Clasificación e Info; quien
   // gestiona tiene además Ajustes e Historial, también antes de empezar.
@@ -213,6 +222,14 @@ export async function TournamentScreen({ id, tabParam, base }: {
           tournamentId={t.id} open={open}
           mine={mine?.status === "confirmed" || mine?.status === "waitlist" ? mine.status : undefined}
           spotsLeft={Math.max(0, t.capacity - confirmed.length)}
+        />
+      )}
+      {showInfo && pickDeck && (
+        <DeckPicker
+          label="Tu deck en este torneo"
+          hint="Los demás lo verán en la lista de inscritos y contará en el récord del deck."
+          decks={myDecks} current={myDeck}
+          save={setRegistrationDeck.bind(null, t.id)}
         />
       )}
 

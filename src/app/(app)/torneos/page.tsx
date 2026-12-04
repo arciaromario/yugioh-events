@@ -1,10 +1,12 @@
 import { Plus, Trophy } from "lucide-react";
 import Link from "next/link";
+import { ActivityFeed } from "@/components/ActivityFeed";
 import { Avatar } from "@/components/Avatar";
 import { Fab } from "@/components/Fab";
 import { StatusPill } from "@/components/StatusPill";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import { Card, Empty, PageHeader } from "@/components/ui";
+import { loadActivity } from "@/lib/social";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { canOrganize, type Tournament } from "@/lib/types";
 import { Organizo } from "./Organizo";
@@ -50,6 +52,8 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
   }
   const tab: Tab = raw && raw in TABS ? (raw as Tab) : "proximos";
 
+  // Actividad de los que sigo (RF-97), solo en la pestaña de inicio.
+  const activityP = tab === "proximos" ? loadActivity(supabase, 10) : Promise.resolve([]);
   const { data } = await supabase
     .from("tournaments")
     .select("*, registrations(count)")
@@ -76,6 +80,8 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
       results.set(r.tournament_id, e);
     }
   }
+
+  const activity = await activityP;
 
   return (
     <>
@@ -112,6 +118,7 @@ export default async function TorneosPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
+      {activity.length > 0 && <ActivityFeed items={activity} />}
       {fab}
     </>
   );

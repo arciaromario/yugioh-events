@@ -25,6 +25,12 @@ Sourcery revisa los pull requests de este repositorio. Tras abrir o subir un PR,
 
 `docs/notificaciones.html` es la fuente del artefacto https://claude.ai/artifact/4azuy83HuyUhihyMkaNVnh y lista cada aviso (`notifications.kind`): cuándo se envía, a quién, título, texto y enlace. Cuando añadas, cambies o quites un aviso, o el usuario proponga uno nuevo, actualiza su entrada (`done` o `todo` en el array `N`), vuelve a publicar el artefacto (`file_path: docs/notificaciones.html`, `url` con el enlace de arriba) y sigue los pasos de su sección «Añadir una notificación» (migración nueva, icono en `src/lib/notifications.ts`).
 
+## Catálogo de insignias (obligatorio)
+
+`docs/insignias.html` es la fuente del artefacto https://claude.ai/artifact/6HitCgJbqZsfXGGjSp2WyD y lista cada insignia (`achievements.key`): condición, icono de lucide, metal y cómo se calcula. Cuando añadas, cambies o quites una, o el usuario proponga una nueva, actualiza su entrada (`done` o `todo` en el array `B`), vuelve a publicar el artefacto y sigue los pasos de su sección «Añadir una insignia» (migración nueva con la fila y su condición en `award_achievements()`, icono en `src/lib/achievements.ts`).
+
+## Avisos de versión
+
 Cada despliegue en producción avisa a todos los jugadores (`app_released`, GitHub Action `aviso-version.yml`). En el mensaje de cada commit a `main` añade una línea `Novedades: …` en español, corta y pensada para los jugadores (qué pueden hacer ahora), o `[sin aviso]` si el cambio no les afecta (documentación, refactor, CI).
 
 ## Diseño: siempre con Impeccable (obligatorio)
@@ -47,6 +53,7 @@ El proyecto aún no tiene `PRODUCT.md` ni `DESIGN.md`; la referencia de diseño 
 | `bun run db:reset` | Reaplica las migraciones y `supabase/seed.sql` (borra los datos locales) |
 | `bun run db:status` | URL y claves locales (para `.env.local`) |
 | `npm test` | Vitest del dominio (`src/lib/domain`) |
+| `npm run e2e` | Pruebas de punta a punta con Playwright (`e2e/`) contra Supabase local; arranca la app sola. Con un Chromium ya instalado: `E2E_CHROMIUM=/ruta/al/chrome` |
 | `npm run lint` / `npm run typecheck` | Ejecutar antes de cada commit |
 
 Usuarios del seed: `admin@local.test` (Admin, solo administra: no juega), `kaiba@local.test` (Kaiba, organizador de los torneos del seed), `duke@local.test` (Duke, organizador), `yugi@local.test`, `joey@local.test`… contraseña `duelo1234`.

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Inter, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { cookies } from "next/headers";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -25,9 +27,11 @@ export const viewport: Viewport = {
   themeColor: "#5b34e6",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Tema elegido en Perfil → Opciones; sin elegir, el del sistema.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="es">
+    <html lang="es" data-theme={theme === "system" ? undefined : theme}>
       <body className={`${inter.variable} ${grotesk.variable} ${chakra.variable} font-sans antialiased`}>
         {children}
         <Analytics />

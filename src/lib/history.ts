@@ -77,6 +77,7 @@ export interface HeadToHead {
   losses: number;          // victorias de B
   gamesFor: number;        // juegos ganados por A
   gamesAgainst: number;    // juegos ganados por B
+  eloDiff: number;         // Elo que A ha ganado (o perdido) contra B (RF-94)
 }
 
 /** Balance y partidas entre dos jugadores, desde el punto de vista de A (RF-41). */
@@ -95,5 +96,6 @@ export async function loadHeadToHead(supabase: SupabaseClient, aId: string, bId:
     losses: matches.filter((m) => m.myGames < m.theirGames).length,
     gamesFor: matches.reduce((n, m) => n + m.myGames, 0),
     gamesAgainst: matches.reduce((n, m) => n + m.theirGames, 0),
+    eloDiff: matches.reduce((n, m) => n + (m.delta ?? 0), 0),
   };
 }

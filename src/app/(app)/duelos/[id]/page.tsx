@@ -9,6 +9,8 @@ import { expiresIn } from "@/lib/domain/duels";
 import { loadSummaries } from "@/lib/duelSummaries";
 import { eloRangeLabel, loadDuel, phaseOf, scoreFor, type DuelPlayer } from "@/lib/duels";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { DeckPicker } from "@/components/DeckPicker";
+import { setMatchDeck } from "../actions";
 import { DuelActions } from "../DuelActions";
 import { phaseLabel } from "../DuelRow";
 
@@ -38,6 +40,14 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
     ? (await loadSummaries(supabase, [d.match.id])).get(d.match.id)?.summary
     : undefined;
   const sessionBy = session ? (session.started_by === d.from.id ? d.from : d.to) : null;
+  // Deck de cada jugador (RF-95): el del reto hasta que hay partida; luego el que puso cada uno.
+  const [{ data: used }, { data: myDecks }] = await Promise.all([
+    d.match ? supabase.from("match_decks").select("player_id, deck:decks(id, name)").eq("match_id", d.match.id) : Promise.resolve({ data: [] }),
+    playing && d.match ? supabase.from("decks").select("id, name").eq("owner_id", me).order("name") : Promise.resolve({ data: [] }),
+  ]);
+  const deckOf = new Map(((used ?? []) as unknown as { player_id: string; deck: { id: string; name: string } }[]).map((u) => [u.player_id, u.deck]));
+  if (!d.match && d.deck) deckOf.set(d.from.id, d.deck);
+  const shownDecks = [d.from, d.to].filter((p): p is DuelPlayer => Boolean(p && deckOf.has(p.id) && !(playing && p.id === me && d.match)));
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,7 +95,7 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
         </Link>
       )}
 
-      {((d.message && (playing || phase === "open")) || d.deck) && (
+      {((d.message && (playing || phase === "open")) || shownDecks.length > 0) && (
         <div className="flex flex-col gap-3">
           {/* El mensaje del reto es para quien juega (o, en un reto abierto, para quien puede aceptarlo). */}
           {d.message && (playing || phase === "open") && (
@@ -94,13 +104,26 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
               <footer className="mt-1 text-xs text-mute">{d.from.alias}</footer>
             </blockquote>
           )}
-          {d.deck && (
-            <Link href={`/decks/${d.deck.id}`} className="flex min-h-11 items-center gap-2 text-sm hover:text-brand">
-              <Layers aria-hidden className="size-4 text-brand" />
-              <span>{d.from.alias} juega con <span className="font-semibold">{d.deck.name}</span></span>
-            </Link>
-          )}
+          {shownDecks.map((p) => {
+            const deck = deckOf.get(p.id)!;
+            return (
+              <Link key={p.id} href={`/decks/${deck.id}`} className="flex min-h-11 items-center gap-2 text-sm hover:text-brand">
+                <Layers aria-hidden className="size-4 text-brand" />
+                <span>{p.alias} {d.match?.status === "confirmed" ? "jugó" : "juega"} con <span className="font-semibold">{deck.name}</span></span>
+              </Link>
+            );
+          })}
         </div>
+      )}
+
+      {playing && d.match && (myDecks ?? []).length > 0 && (
+        <DeckPicker
+          label="Tu deck en este duelo"
+          hint="Cuenta para el récord de victorias y derrotas del deck."
+          decks={myDecks ?? []}
+          current={deckOf.get(me)?.id ?? null}
+          save={setMatchDeck.bind(null, d.id, d.match.id)}
+        />
       )}
 
       {(playing || phase === "open") && (

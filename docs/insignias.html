@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de insignias</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: catálogo vivo de insignias (RF-96), para decidir cuáles añadir y ver cuáles ya da la app
+   IDEA una vitrina de medallas: cada insignia es una pieza con su metal (bronce, plata, oro) y su icono
+   PICTURE la fila de medallas del perfil del jugador, con las bloqueadas en gris
+   COLOUR mismo sistema que requisitos.html y notificaciones.html: blanco, tinta, azul reverso de carta, oro
+   TYPE Space Grotesk + Inter
+   LAYOUT cabecera azul con la vitrina; catálogo filtrable por grupo y estado; cómo se ganan; cómo añadir una */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f16);--ink:light-dark(#14121a,#eceaf4);--mute:light-dark(#5a5868,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--blue:light-dark(#1d3fbf,#7d97ff);--blueBg:light-dark(#1d3fbf,#1a2766);--card:light-dark(#f5f6fb,#161827);--green:light-dark(#11743f,#5fd38d);--greenBg:light-dark(#e3f6ea,#10291b);--goldInk:light-dark(#8a6800,#e8b923);--goldBg:light-dark(#fff6d6,#2b2410);
+  --bronze:light-dark(#9a5a2b,#e3a26d);--bronzeBg:light-dark(#fbeee3,#2c1d12);--silver:light-dark(#5d6573,#c3cad6);--silverBg:light-dark(#eef0f4,#1f232c);--gold:light-dark(#8a6800,#e8b923)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:18px;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--blueBg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p{max-width:60ch;color:#dfe5ff;font-size:17px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid #e8b923;padding-top:8px}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px;color:#c9d2ff}
+.shelf{background:#0b0d1c;border:1px solid #3a4170;border-radius:20px;padding:20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
+.shelf figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.shelf figcaption{font-size:12.5px;line-height:1.25;color:#dfe5ff}
+.shelf .locked figcaption{color:#8f97c4}
+.medal{--m:var(--gold);--mb:var(--goldBg);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--mb);color:var(--m);box-shadow:inset 0 0 0 3px var(--m),inset 0 0 0 6px var(--mb),inset 0 0 0 7px color-mix(in srgb,var(--m) 45%,transparent);flex:none}
+.medal svg{width:28px;height:28px}
+.medal.bronce{--m:var(--bronze);--mb:var(--bronzeBg)}
+.medal.plata{--m:var(--silver);--mb:var(--silverBg)}
+.medal.oro{--m:var(--gold);--mb:var(--goldBg)}
+.shelf .medal.bronce{--m:#e3a26d;--mb:#2c1d12}.shelf .medal.plata{--m:#c3cad6;--mb:#1f232c}.shelf .medal.oro{--m:#e8b923;--mb:#2b2410}
+.shelf .locked .medal{--m:#5a6190;--mb:#161a33}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.filters button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 10px}
+.group{margin-top:28px}
+.group > h3{font-size:20px;margin-bottom:12px}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:16px}
+.bd{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.bd.todo{background:var(--card);border-style:dashed}
+.bd header{display:flex;gap:14px;align-items:center}
+.bd header div{flex:1}
+.bd code{font:600 13px "Space Grotesk",monospace;color:var(--blue);overflow-wrap:anywhere}
+.tier{font-size:12.5px;font-weight:700;text-transform:capitalize}
+.tier.bronce{color:var(--bronze)}.tier.plata{color:var(--silver)}.tier.oro{color:var(--goldInk)}
+.state{font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
+.state.done{background:var(--greenBg);color:var(--green)}
+.state.todo{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.cond{font-size:15px;margin:0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:14.5px}
+dt{color:var(--mute);font-weight:600}
+dd{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:28px}
+ol.how{margin:10px 0 0;padding-left:22px}
+ol.how li{margin:6px 0}
+.tiers{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+.tiers figure{margin:0;display:flex;align-items:center;gap:10px;font-size:14.5px}
+.fine{font-size:14.5px;color:var(--mute)}
+code{font-family:"Space Grotesk",ui-monospace,monospace}
+@media (max-width:820px){.hgrid{grid-template-columns:1fr}.shelf{grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 10px}}
+</style>
+<body>
+<header class="band hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>Catálogo de insignias</h1>
+      <p>Las insignias que se ganan jugando (RF-96 de la extensión de jugador). Las calcula Postgres al confirmar partidas, cerrar torneos, publicar recetas o recibir seguidores, y salen en el perfil del jugador. Una vez ganada, no se pierde.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="shelf" id="shelf" aria-label="Ejemplo de vitrina en el perfil"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <h2>Todas las insignias</h2>
+      <p class="lead">Cada una dice qué tiene que hacer el jugador, qué metal tiene y cómo la comprueba la base de datos. Las propuestas son ideas para decidir si se añaden.</p>
+      <div class="filters" role="group" aria-label="Filtrar por estado" id="filters"></div>
+      <div id="groups"></div>
+    </div>
+  </section>
+
+  <section class="band" style="background:var(--card)">
+    <div class="wrap two">
+      <div>
+        <h2>Metales</h2>
+        <p class="lead">El metal dice lo difícil que es. El color nunca va solo: el perfil escribe el nombre y el nivel junto a cada medalla.</p>
+        <div class="tiers" id="tiers"></div>
+        <h3 style="margin-top:22px">Cómo se ganan</h3>
+        <ul>
+          <li>La función <code>award_achievements(jugador)</code> revisa todas las condiciones y guarda en <code>player_achievements</code> las que falten. Es idempotente: llamarla dos veces no da dos insignias.</li>
+          <li>La llaman triggers: al guardar el Elo de una partida confirmada (los dos jugadores), al poner el puesto final de un torneo, al publicar una receta o cambiar sus copias o me gusta, al recibir un seguidor y al guardar o actualizar el resumen del gestor.</li>
+          <li>Cada insignia nueva manda el aviso <code>achievement_earned</code> con enlace al perfil.</li>
+          <li>Las partidas antiguas cuentan: al aplicar la migración se repasan todos los jugadores, sin aviso y sin salir en la actividad de sus seguidores.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Añadir una insignia</h2>
+        <ol class="how">
+          <li>Añádela aquí como <b>propuesta</b>: clave, nombre, icono de lucide, metal, condición y cómo se calcula.</li>
+          <li>Crea una <b>migración nueva</b> que inserte la fila en <code>achievements</code> (clave, nombre, descripción en pasado, objetivo en imperativo para las bloqueadas, icono, metal, grupo y orden) y añada su condición a <code>award_achievements()</code>.</li>
+          <li>Si depende de un dato que hoy no dispara nada, añade un trigger que llame a <code>award_achievements()</code>.</li>
+          <li>Añade el icono a <code>src/lib/achievements.ts</code> (mapa de nombre a componente de lucide).</li>
+          <li>Márcala como <b>implementada</b> aquí, actualiza <code>docs/extension-jugador.html</code> y vuelve a publicar los artefactos.</li>
+        </ol>
+        <p class="fine">Archivos: <code>docs/insignias.html</code>, <code>supabase/migrations/…_perfil_social.sql</code>, <code>src/lib/achievements.ts</code>, <code>src/components/Achievements.tsx</code>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const I = {"Swords": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></svg>", "Medal": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"></path><path d=\"M11 12 5.12 2.2\"></path><path d=\"m13 12 5.88-9.8\"></path><path d=\"M8 7h8\"></path><circle cx=\"12\" cy=\"17\" r=\"5\"></circle><path d=\"M12 18v-2h-.5\"></path></svg>", "Flame": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"></path></svg>", "Zap": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\"></path></svg>", "Mountain": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"></path></svg>", "TrendingUp": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 7h6v6\"></path><path d=\"m22 7-8.5 8.5-5-5L2 17\"></path></svg>", "Users": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle></svg>", "Calculator": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"></rect><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"></line><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"></line><path d=\"M16 10h.01\"></path><path d=\"M12 10h.01\"></path><path d=\"M8 10h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M8 18h.01\"></path></svg>", "Ticket": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"></path><path d=\"M13 5v2\"></path><path d=\"M13 17v2\"></path><path d=\"M13 11v2\"></path></svg>", "Award": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"></path><circle cx=\"12\" cy=\"8\" r=\"6\"></circle></svg>", "Trophy": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"></path><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"></path><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"></path><path d=\"M4 22h16\"></path><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"></path><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"></path></svg>", "Crown": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"></path><path d=\"M5 21h14\"></path></svg>", "Shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"></path></svg>", "BookOpen": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v16\"></path><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"></path></svg>", "Copy": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path></svg>", "Heart": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"></path></svg>", "UserPlus": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"></line><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"></line></svg>", "Undo2": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"></path><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"></path></svg>", "Lock": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path></svg>"};
+  // k clave, n nombre, i icono lucide, g grupo, t metal, s estado (done | todo), c condición, how cálculo
+  const B = [
+    {k:"primera_victoria", n:"Primera victoria", i:"Swords", g:"Partidas", t:"bronce", s:"done", c:"Gana tu primera partida, de torneo o duelo.", how:"Alguna fila de elo_history del jugador en una partida que ganó."},
+    {k:"victorias_10", n:"Curtido", i:"Medal", g:"Partidas", t:"bronce", s:"done", c:"Gana 10 partidas.", how:"Partidas confirmadas ganadas (torneos y duelos)."},
+    {k:"victorias_50", n:"Veterano", i:"Medal", g:"Partidas", t:"plata", s:"done", c:"Gana 50 partidas.", how:"Igual que Curtido, con 50."},
+    {k:"victorias_100", n:"Leyenda de la mesa", i:"Medal", g:"Partidas", t:"oro", s:"done", c:"Gana 100 partidas.", how:"Igual que Curtido, con 100."},
+    {k:"racha_5", n:"En racha", i:"Flame", g:"Partidas", t:"bronce", s:"done", c:"Gana 5 partidas seguidas.", how:"La racha más larga de victorias en el orden de confirmación."},
+    {k:"racha_10", n:"Imparable", i:"Zap", g:"Partidas", t:"oro", s:"done", c:"Gana 10 partidas seguidas.", how:"Igual que En racha, con 10."},
+    {k:"matagigantes", n:"Matagigantes", i:"Mountain", g:"Partidas", t:"plata", s:"done", c:"Gana a un rival que tenía 200 de Elo más que tú.", how:"Elo de antes de la partida (elo_before) de los dos jugadores en elo_history."},
+    {k:"elo_1600", n:"Élite", i:"TrendingUp", g:"Partidas", t:"plata", s:"done", c:"Llega a 1600 de Elo.", how:"peak_elo del perfil ≥ 1600."},
+    {k:"elo_1700", n:"Gran maestro", i:"TrendingUp", g:"Partidas", t:"oro", s:"done", c:"Llega a 1700 de Elo.", how:"peak_elo del perfil ≥ 1700."},
+    {k:"rivales_5", n:"Duelista social", i:"Users", g:"Duelos", t:"bronce", s:"done", c:"Juega duelos confirmados contra 5 rivales distintos.", how:"Rivales distintos en matches con challenge_id y estado confirmado."},
+    {k:"gestor_10", n:"Mesa digital", i:"Calculator", g:"Duelos", t:"bronce", s:"done", c:"Termina 10 duelos con el gestor de duelo.", how:"Partidas del jugador con resumen guardado en duel_summaries."},
+    {k:"remontada", n:"Remontada", i:"Undo2", g:"Duelos", t:"plata", s:"done", c:"Gana una partida con el gestor yendo 3000 LP o más por detrás.", how:"has_comeback() lee los puntos de LP del resumen del gestor (duel_summaries.summary) de las partidas confirmadas: en alguna partida que ganó, el rival llegó a tener 3000 LP más. Migración 20261231000000_insignia_remontada.sql."},
+    {k:"primer_torneo", n:"Debut", i:"Ticket", g:"Torneos", t:"bronce", s:"done", c:"Termina tu primer torneo.", how:"Alguna inscripción con final_position."},
+    {k:"top", n:"Al top", i:"Award", g:"Torneos", t:"plata", s:"done", c:"Entra al top de un torneo.", how:"Inscripción con final_position dentro del corte del top del torneo."},
+    {k:"campeon", n:"Campeón", i:"Trophy", g:"Torneos", t:"oro", s:"done", c:"Gana un torneo.", how:"Inscripción con final_position = 1."},
+    {k:"tricampeon", n:"Dinastía", i:"Crown", g:"Torneos", t:"oro", s:"done", c:"Gana 3 torneos.", how:"Tres inscripciones con final_position = 1."},
+    {k:"invicto", n:"Invicto", i:"Shield", g:"Torneos", t:"oro", s:"done", c:"Gana un torneo sin perder ninguna partida.", how:"Campeón sin ninguna partida perdida en ese torneo."},
+    {k:"primera_receta", n:"Chef", i:"BookOpen", g:"Recetas", t:"bronce", s:"done", c:"Publica tu primera receta.", how:"Alguna receta del jugador en recipes."},
+    {k:"receta_copiada_10", n:"Receta de culto", i:"Copy", g:"Recetas", t:"plata", s:"done", c:"Una receta tuya se copia 10 veces.", how:"recipes.copies ≥ 10."},
+    {k:"receta_likes_10", n:"Favorita del público", i:"Heart", g:"Recetas", t:"plata", s:"done", c:"Una receta tuya llega a 10 me gusta.", how:"10 filas en recipe_likes para una receta del jugador."},
+    {k:"seguidores_5", n:"Popular", i:"UserPlus", g:"Social", t:"bronce", s:"done", c:"Te siguen 5 jugadores.", how:"5 filas en follows con el jugador como seguido."},
+  ];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const medal = (b, cls="") => `<span class="medal ${b.t} ${cls}">${I[b.i]||I.Lock}</span>`;
+  const done = B.filter(b=>b.s==="done").length;
+  document.getElementById("stats").innerHTML = [[B.length,"insignias"],[done,"implementadas"],[B.length-done,"propuestas"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  const sample = ["campeon","racha_5","matagigantes","primera_receta","victorias_50","top","seguidores_5","invicto"];
+  document.getElementById("shelf").innerHTML = sample.map((k,i)=>{const b=B.find(x=>x.k===k);return `<figure class="${i>4?"locked":""}">${medal(b)}<figcaption>${esc(b.n)}${i>4?"<br>bloqueada":""}</figcaption></figure>`}).join("");
+  document.getElementById("tiers").innerHTML = [["bronce","Bronce: lo normal al empezar"],["plata","Plata: cuesta un tiempo"],["oro","Oro: pocas veces en una temporada"]].map(([t,l])=>`<figure>${medal({t,i:"Medal"})}<span>${l}</span></figure>`).join("");
+  const F = [["all","Todas"],["done","Implementadas"],["todo","Propuestas"]];
+  let f = "all";
+  const draw = () => {
+    document.getElementById("filters").innerHTML = F.map(([k,l])=>`<button type="button" aria-pressed="${f===k}" data-f="${k}">${l} <span>(${k==="all"?B.length:B.filter(b=>b.s===k).length})</span></button>`).join("");
+    const groups = [...new Set(B.map(b=>b.g))];
+    document.getElementById("groups").innerHTML = groups.map(g=>{
+      const list = B.filter(b=>b.g===g && (f==="all"||b.s===f));
+      if(!list.length) return "";
+      return `<section class="group"><h3>${esc(g)}</h3><div class="cat">${list.map(b=>`<article class="bd ${b.s}">
+        <header>${medal(b)}<div><h3>${esc(b.n)}</h3><span class="tier ${b.t}">${b.t}</span> · <code>${esc(b.k)}</code></div><span class="state ${b.s}">${b.s==="done"?"Implementada":"Propuesta"}</span></header>
+        <p class="cond">${esc(b.c)}</p>
+        <dl><dt>Cálculo</dt><dd>${esc(b.how)}</dd><dt>Icono</dt><dd><code>${esc(b.i)}</code></dd></dl>
+      </article>`).join("")}</div></section>`;
+    }).join("");
+    document.querySelectorAll("#filters button").forEach(btn=>btn.onclick=()=>{f=btn.dataset.f;draw();document.querySelector(`#filters [data-f="${f}"]`).focus()});
+  };
+  draw();
+</script>
+</body>
+</html>
