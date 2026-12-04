@@ -98,9 +98,72 @@ h2 {
   opacity: 1;
 }
 
-/* Foco visible con teclado en todos los controles (WCAG 2.4.7). */
-:focus-visible {
+/* Foco visible con teclado en todos los controles (WCAG 2.4.7). Los campos (.field)
+   llevan su propio anillo al enfocarse, también con el dedo. */
+:focus-visible:not(.field) {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/*
+  Campos de texto, número, fecha, select y textarea (inputClass en ui.tsx). Van en
+  la capa components para que las utilidades de cada formulario (py-2, text-center…)
+  puedan ajustarlos. Borde con contraste ≥ 3:1 sobre el fondo (WCAG 1.4.11).
+*/
+@layer components {
+  .field {
+    --field-border: color-mix(in srgb, var(--mute) 60%, var(--line));
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--field-border);
+    border-radius: 0.75rem;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 1rem; /* 16 px: iPhone no hace zoom al enfocar */
+    font-weight: 400;
+    line-height: 1.5;
+    transition: border-color 150ms, box-shadow 150ms, background-color 150ms;
+  }
+  label > .field {
+    margin-top: 0.375rem;
+  }
+  .field:hover:not(:disabled, :focus) {
+    border-color: var(--ink);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+  .field[aria-invalid="true"],
+  .field:user-invalid {
+    border-color: var(--danger);
+  }
+  .field[aria-invalid="true"]:focus,
+  .field:user-invalid:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent);
+  }
+  .field:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  textarea.field {
+    resize: vertical;
+  }
+  /* Flecha propia, igual en todos los navegadores. */
+  select.field {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8899' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1.125rem;
+  }
+  /* iPhone centra la fecha y la hora; aquí van alineadas como el resto. */
+  .field::-webkit-date-and-time-value {
+    text-align: left;
+  }
 }
