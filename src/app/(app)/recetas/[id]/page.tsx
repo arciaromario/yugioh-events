@@ -12,10 +12,12 @@ import { MAX_DECKS } from "@/lib/decks";
 import { diffVersions } from "@/lib/domain/recipes";
 import { loadCardsById, loadRecipe, loadRecipeCards } from "@/lib/recipes";
 import type { WLD } from "@/lib/social";
+import { loadRecipeMissing } from "@/lib/collection";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { setRecipePublished } from "../actions";
 import { CopyRecipe, RecipeToggles } from "./RecipeClient";
 import { Guide, RecipeCards, RecipeCover, RecipeStats, VersionHistory } from "./RecipeParts";
+import { RecipeMissing } from "./RecipeMissing";
 
 /**
  * Una receta (RF-86 a RF-90, RF-92): guía, cartas, estadísticas, versiones y las
@@ -26,7 +28,7 @@ export default async function RecipePage({ params, searchParams }: {
   searchParams: Promise<{ v?: string }>;
 }) {
   const [{ id }, { v }] = await Promise.all([params, searchParams]);
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user, profile } = await getSessionProfile();
   const recipe = await loadRecipe(supabase, id);
   if (!recipe) notFound();
 
@@ -35,11 +37,13 @@ export default async function RecipePage({ params, searchParams }: {
   const isCurrent = viewing === recipe.version;
   const mine = recipe.author_id === user?.id;
 
-  const [cardsBy, oldLegality, myDecks, record] = await Promise.all([
+  const [cardsBy, oldLegality, myDecks, record, toBuild] = await Promise.all([
     loadRecipeCards(supabase, recipe.id, viewing > 1 ? [viewing, viewing - 1] : [viewing]),
     isCurrent ? null : supabase.rpc("recipe_legality", { p_recipe: recipe.id, p_version: viewing }).then(({ data }) => data as Legality | null),
     user ? supabase.from("decks").select("id, name").eq("owner_id", user.id).order("updated_at", { ascending: false }).then(({ data }) => data ?? []) : [],
     supabase.rpc("recipe_record", { p_recipe: recipe.id }).then(({ data }) => data as (WLD & { decks: number }) | null),
+    // Qué me falta según mi carpeta (RF-100): solo de la versión actual; un admin no juega.
+    user && isCurrent && profile?.role !== "admin" ? loadRecipeMissing(supabase, recipe.id) : [],
   ]);
   const entries = cardsBy.get(viewing) ?? [];
   const prev = viewing > 1 ? cardsBy.get(viewing - 1) ?? [] : null;
@@ -109,6 +113,14 @@ export default async function RecipePage({ params, searchParams }: {
       />
 
       <LegalityPanel legality={legality} />
+
+      {toBuild.length > 0 && (
+        <RecipeMissing
+          recipeId={recipe.id}
+          rows={toBuild}
+          cards={cards}
+        />
+      )}
 
       {recipe.guide && <Guide text={recipe.guide} />}
 

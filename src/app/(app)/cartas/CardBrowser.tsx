@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BanBadge } from "@/components/BanBadge";
 import { Empty, Notice, buttonClass, inputClass } from "@/components/ui";
 import { CARD_PAGE_SIZE, SORTS, cardImage, displayName, statValue, typeLine, type Card, type CardKind } from "@/lib/cards";
+import type { Holding } from "@/lib/collection";
 import { searchCards, type CardFilters, type CardPage } from "./actions";
 import { FilterSheet } from "./FilterSheet";
 import { clearPanelFilters, countPanelFilters, filtersToSearch, withKind } from "./filters";
@@ -19,9 +20,11 @@ interface Props {
   initialPage: CardPage;
   archetypes: string[];
   catalogSize: number;
+  /** Mi carpeta (RF-99): marca en cada carta cuántas tengo o busco. */
+  holdings?: Record<number, Holding>;
 }
 
-export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSize }: Props) {
+export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSize, holdings = {} }: Props) {
   const [filters, setFilters] = useState<CardFilters>(initialFilters);
   const [cards, setCards] = useState<Card[]>(initialPage.cards);
   const [total, setTotal] = useState(initialPage.total);
@@ -179,7 +182,7 @@ export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSi
           aria-busy={loading}
           className={`grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6 ${loading ? "opacity-60" : ""} transition-opacity`}
         >
-          {cards.map((card, i) => <CardTile key={card.id} card={card} eager={i < 6} />)}
+          {cards.map((card, i) => <CardTile key={card.id} card={card} eager={i < 6} holding={holdings[card.id]} />)}
         </ul>
       )}
 
@@ -206,7 +209,7 @@ export function CardBrowser({ initialFilters, initialPage, archetypes, catalogSi
   );
 }
 
-function CardTile({ card, eager }: { card: Card; eager: boolean }) {
+function CardTile({ card, eager, holding }: { card: Card; eager: boolean; holding?: Holding }) {
   const imageId = card.image_ids[0];
   const atk = statValue(card.atk);
   return (
@@ -226,6 +229,12 @@ function CardTile({ card, eager }: { card: Card; eager: boolean }) {
             <ImageOff aria-hidden className="absolute inset-0 m-auto size-8 text-mute" />
           )}
           <BanBadge status={card.ban_tcg} className="absolute left-1 top-1 shadow-sm" />
+          {(holding?.have || holding?.want) ? (
+            <span className="absolute inset-x-1 bottom-1 flex flex-wrap gap-1">
+              {holding.have > 0 && <span className="rounded bg-bg/95 px-1.5 py-1 text-[11px] font-bold leading-none text-ok shadow-sm ring-1 ring-line tabular-nums">Tengo {holding.have}</span>}
+              {holding.want > 0 && <span className="rounded bg-bg/95 px-1.5 py-1 text-[11px] font-bold leading-none text-brand shadow-sm ring-1 ring-line tabular-nums">Busco {holding.want}</span>}
+            </span>
+          ) : null}
         </span>
         <span className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-brand">{displayName(card)}</span>
         <span className="-mt-1 truncate text-xs text-mute">
