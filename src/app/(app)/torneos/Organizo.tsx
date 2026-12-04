@@ -1,22 +1,23 @@
 import { AlertTriangle, ChevronRight, CircleArrowRight, ClipboardList, Clock, Plus } from "lucide-react";
 import Link from "next/link";
-import { Fab } from "@/components/Fab";
 import { StatusPill } from "@/components/StatusPill";
-import { AreaHeader, Empty, buttonClass } from "@/components/ui";
+import { Empty, buttonClass } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { ACTIVE, loadManagedTournaments, loadOpenMatches, nextStep, statusLine, type ManagedTournament, type OpenMatch } from "@/lib/manage";
 import { loadSettings } from "@/lib/settings";
-import { getSessionProfile } from "@/lib/supabase/server";
+import type { getSessionProfile } from "@/lib/supabase/server";
+
+type Supabase = Awaited<ReturnType<typeof getSessionProfile>>["supabase"];
 
 /**
- * Panel del organizador (RF-65): sus torneos por estado, con lo que pide acción arriba.
- * El admin no llega aquí: supervisa todos los torneos desde Administración (RF-74).
+ * Pestaña «Organizo» de Torneos (RF-65): los torneos que organiza, como dueño o
+ * co-organizador, por estado y con lo que pide acción arriba. Cada uno se gestiona en
+ * su propia página. El admin supervisa todos desde Administración (RF-74).
  */
-export default async function OrganizarPage() {
-  const { supabase, profile } = await getSessionProfile();
+export async function Organizo({ supabase, userId }: { supabase: Supabase; userId: string }) {
   const [settings, tournaments] = await Promise.all([
     loadSettings(supabase),
-    loadManagedTournaments(supabase, { userId: profile!.id, onlyMine: true }),
+    loadManagedTournaments(supabase, { userId, onlyMine: true }),
   ]);
   const active = tournaments.filter((t) => (ACTIVE as readonly string[]).includes(t.status));
   const done = tournaments.filter((t) => !(ACTIVE as readonly string[]).includes(t.status)).slice(0, 10);
@@ -33,14 +34,10 @@ export default async function OrganizarPage() {
 
   return (
     <>
-      <AreaHeader title="Mis torneos">
-        Los torneos que organizas, como dueño o co-organizador.
-      </AreaHeader>
-
       {tournaments.length === 0 ? (
         <Empty icon={ClipboardList} title="Aún no organizas ningún torneo"
-          action={<Link href="/organizar/nuevo" className={buttonClass()}><Plus aria-hidden className="size-4" /> Crear el primero</Link>}>
-          Crea un torneo, publícalo para abrir las reservas y llévalo desde aquí ronda a ronda.
+          action={<Link href="/torneos/nuevo" className={buttonClass()}><Plus aria-hidden className="size-4" /> Crear el primero</Link>}>
+          Crea un torneo, publícalo para abrir las reservas y llévalo ronda a ronda desde su página.
         </Empty>
       ) : (
         <div className="flex flex-col gap-8">
@@ -56,7 +53,7 @@ export default async function OrganizarPage() {
                 {overdue.map((m) => <MatchItem key={m.id} m={m} tone="gold" label={`Sin confirmar hace más de ${settings.confirm_timeout_minutes} min`} />)}
                 {steps.map(({ t, step }) => (
                   <li key={t.id}>
-                    <Link href={`/organizar/torneos/${t.id}`}
+                    <Link href={`/torneos/${t.id}`}
                       className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-2 ${step!.urgent ? "border-danger/40 bg-danger/5" : "border-line bg-card hover:border-brand"}`}>
                       {step!.urgent
                         ? <AlertTriangle aria-hidden className="size-5 shrink-0 text-danger" />
@@ -73,13 +70,11 @@ export default async function OrganizarPage() {
             )}
           </section>
 
-          <TournamentList id="sec-juego" title="En juego" items={playing} me={profile!.id} empty="Ningún torneo en juego ahora mismo." />
-          <TournamentList id="sec-prep" title="En preparación" items={preparing} me={profile!.id} empty="Nada en preparación. Crea un torneo nuevo." />
-          {done.length > 0 && <TournamentList id="sec-hechos" title="Terminados" items={done} me={profile!.id} />}
+          <TournamentList id="sec-juego" title="En juego" items={playing} me={userId} empty="Ningún torneo en juego ahora mismo." />
+          <TournamentList id="sec-prep" title="En preparación" items={preparing} me={userId} empty="Nada en preparación. Crea un torneo nuevo." />
+          {done.length > 0 && <TournamentList id="sec-hechos" title="Terminados" items={done} me={userId} />}
         </div>
       )}
-
-      <Fab href="/organizar/nuevo" label="Nuevo torneo" icon={Plus} />
     </>
   );
 }
@@ -98,7 +93,7 @@ function TournamentList({ id, title, items, me, empty }: {
         <ul className="divide-y divide-line rounded-xl border border-line">
           {items.map((t) => (
             <li key={t.id}>
-              <Link href={`/organizar/torneos/${t.id}`} className="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-card">
+              <Link href={`/torneos/${t.id}`} className="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-card">
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="truncate font-semibold">{t.name}</span>
@@ -128,7 +123,7 @@ function MatchItem({ m, tone, label }: { m: OpenMatch; tone: keyof typeof TONE; 
   const Icon = tone === "danger" ? AlertTriangle : Clock;
   return (
     <li>
-      <Link href={`/organizar/torneos/${m.tournament.id}?tab=rondas`} className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-2 ${TONE[tone].box}`}>
+      <Link href={`/torneos/${m.tournament.id}`} className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-2 ${TONE[tone].box}`}>
         <Icon aria-hidden className={`size-5 shrink-0 ${TONE[tone].text}`} />
         <span className="min-w-0 flex-1 text-sm">
           <span className="block truncate font-semibold">

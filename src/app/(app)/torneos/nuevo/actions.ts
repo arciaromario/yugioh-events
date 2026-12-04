@@ -27,6 +27,5 @@ export async function createTournament(_: ActionState, form: FormData): Promise<
   });
   if (error) return { error: error.message || "No se pudo crear el torneo." };
   revalidatePath("/torneos");
-  revalidatePath("/organizar");
-  redirect(`/organizar/torneos/${data}`);
+  redirect(`/torneos/${data}`);
 }

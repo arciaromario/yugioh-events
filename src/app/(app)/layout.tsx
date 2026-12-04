@@ -11,7 +11,7 @@ import { SetupNotice } from "@/components/SetupNotice";
 import { buttonClass } from "@/components/ui";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { canOrganize, isAdmin } from "@/lib/types";
+import { isAdmin } from "@/lib/types";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ready = hasSupabaseEnv();
@@ -48,8 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       {profile && (
-        <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} unread={unread}
-          canOrganize={canOrganize(profile)} />
+        <AppBar alias={profile.alias} avatarUrl={profile.avatar_url} unread={unread} />
       )}
       {profile && <LiveRefresh userId={profile.id} />}
       {/* pb deja sitio para la barra inferior más un FAB (56 px + margen) */}

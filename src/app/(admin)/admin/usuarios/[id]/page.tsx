@@ -106,7 +106,7 @@ function TournamentLinks({ items }: { items: { t: { id: string; name: string; st
     <ul className="divide-y divide-line rounded-xl border border-line">
       {items.map(({ t, note }) => (
         <li key={t.id}>
-          <Link href={`/organizar/torneos/${t.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-card">
+          <Link href={`/admin/torneos/${t.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-card">
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{t.name}</span>
               <span className="text-xs text-mute">{formatDateTime(t.starts_at)}{note ? ` · ${note}` : ""}</span>

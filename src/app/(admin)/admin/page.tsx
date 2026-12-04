@@ -64,11 +64,11 @@ export default async function AdminInicioPage() {
   type Alert = { key: string; href: string; tone: "danger" | "gold"; title: string; text: string; icon?: "duel" | "device" };
   const alerts: Alert[] = [
     ...oldDisputes.map((m) => ({
-      key: m.id, href: `/organizar/torneos/${m.tournament.id}?tab=rondas`, tone: "danger" as const,
+      key: m.id, href: `/admin/torneos/${m.tournament.id}`, tone: "danger" as const,
       title: `${m.p1.alias} vs ${m.p2?.alias ?? "—"}`, text: `${m.tournament.name}: disputa sin resolver (reportada hace más de 24 h)`,
     })),
     ...disputes.map((m) => ({
-      key: m.id, href: `/organizar/torneos/${m.tournament.id}?tab=rondas`, tone: "gold" as const,
+      key: m.id, href: `/admin/torneos/${m.tournament.id}`, tone: "gold" as const,
       title: `${m.p1.alias} vs ${m.p2?.alias ?? "—"}`, text: `${m.tournament.name}: en disputa`,
     })),
     ...duelDisputes.map((m) => ({
@@ -81,12 +81,12 @@ export default async function AdminInicioPage() {
       text: "Duelo con un solo móvil: falta que lo confirme el rival o un admin",
     })),
     ...stuck.map((m) => ({
-      key: m.id, href: `/organizar/torneos/${m.tournament.id}?tab=rondas`, tone: "gold" as const,
+      key: m.id, href: `/admin/torneos/${m.tournament.id}`, tone: "gold" as const,
       title: `${m.p1.alias} ${m.player1_games}-${m.player2_games} ${m.p2?.alias ?? ""}`,
       text: `${m.tournament.name}: sin confirmar hace más de ${settings.confirm_timeout_minutes} min`,
     })),
     ...fewPlayers.map((t) => ({
-      key: t.id, href: `/organizar/torneos/${t.id}`, tone: "danger" as const,
+      key: t.id, href: `/admin/torneos/${t.id}`, tone: "danger" as const,
       title: t.name, text: `Inscripciones cerradas con ${t.registrations[0]?.count ?? 0} jugadores`,
     })),
     ...(syncStale ? [{
