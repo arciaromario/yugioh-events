@@ -1,7 +1,4 @@
-import {
-  CalendarRange, Flag, Gauge, Images, LayoutDashboard, Layers, Menu, ScrollText, Settings, Swords, TrendingUp, Trophy, UsersRound,
-  type LucideIcon,
-} from "lucide-react";
+import { BadgeCheck, CalendarRange, Flag, Gauge, Images, Layers, LayoutDashboard, Menu, ScrollText, Settings, Swords, TrendingUp, Trophy, UsersRound, type LucideIcon } from "lucide-react";
 
 /**
  * Configuración de la barra inferior (sin "use client": la pueden importar también
@@ -42,6 +39,7 @@ export const PLAYER_NAV: NavConfig = {
 
 /** Secciones del panel de administración que no caben en la barra: van en «Más». */
 export const ADMIN_MORE: NavTab[] = [
+  { href: "/admin/suscripciones", label: "Suscripciones", icon: BadgeCheck },
   { href: "/admin/denuncias", label: "Denuncias", icon: Flag },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
   { href: "/admin/temporadas", label: "Temporadas", icon: CalendarRange },

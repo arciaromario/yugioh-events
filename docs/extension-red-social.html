@@ -273,7 +273,7 @@ const DECS=[
  ['Visibilidad','Solo para jugadores con sesión','No hay nada público en internet. Los bloqueos funcionan en los dos sentidos: ninguno de los dos ve al otro.'],
  ['Comentarios','Con respuestas, un solo nivel','Hasta 500 caracteres. El autor puede desactivarlos en su publicación y borrar los que reciba.'],
  ['Moderación','Denunciar y ocultar','Cualquiera denuncia una publicación o un comentario, y el Admin la oculta o la borra desde su panel.'],
- ['Límites','Contra el spam, en Postgres','20 publicaciones al día, 60 comentarios por hora y 30 reenvíos por hora por jugador. Por ahora fijos en Postgres; cambiarlos desde Configuración queda pendiente.'],
+ ['Límites','Contra el spam y según el plan','Publicar, fotos por publicación y publicaciones al día dependen del plan (docs/extension-suscripciones.html: gratis no publica, Experto 4 fotos y 5 al día, Legendario 10 y 20). Para todos, 60 comentarios por hora y 30 reenvíos por hora. Los del plan se cambian en Administración → Suscripciones → Planes; comentarios y reenvíos siguen fijos en Postgres.'],
  ['Editar','Texto sí, fotos no','El texto se puede editar (se marca «editado»). Para cambiar las fotos hay que borrar la publicación y subirla otra vez.']];
 document.getElementById('decs').innerHTML=DECS.map(([s,b,p])=>`<div class="dc"><small>${s}</small><b>${b}</b><p>${p}</p></div>`).join('');
 

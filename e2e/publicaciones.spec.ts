@@ -9,8 +9,10 @@ let authorId: string | undefined;
 // Deja los datos como estaban: la publicación (con sus me gusta, comentarios y avisos),
 // sus fotos del bucket y el seguimiento que creó la prueba.
 let createdFollow = false;
+let subscriptionId: string | undefined;
 test.afterAll(async () => {
   const s = db();
+  if (subscriptionId) await s.from("subscriptions").delete().eq("id", subscriptionId);
   if (postId && authorId) {
     await s.from("notifications").delete().like("url", `/publicaciones/${postId}%`);
     await s.from("posts").delete().eq("id", postId);
@@ -31,6 +33,13 @@ test("publicar fotos, que un seguidor la vea, le dé me gusta y comente, y el au
     await s.from("follows").insert({ follower_id: joeyId, followee_id: authorId });
     createdFollow = true;
   }
+  // Publicar es de los planes de pago (RF-153): Yugi tiene Duelista Experto mientras dura la prueba.
+  const { data: sub, error } = await s.from("subscriptions").insert({
+    user_id: authorId, plan_key: "experto", starts_at: new Date(Date.now() - 60_000).toISOString(),
+    ends_at: new Date(Date.now() + 3_600_000).toISOString(), note: "E2E publicaciones",
+  }).select("id").single();
+  expect(error).toBeNull();
+  subscriptionId = sub!.id;
 
   // Yugi publica dos fotos en vertical.
   const yugi = await (await browser.newContext()).newPage();
@@ -38,7 +47,7 @@ test("publicar fotos, que un seguidor la vea, le dé me gusta y comente, y el au
   await yugi.goto("/publicaciones/nueva");
   const foto = path.join(__dirname, "fixtures", "foto.jpg");
   await yugi.locator('input[type="file"]').setInputFiles([foto, foto]);
-  await expect(yugi.getByText("2 de 10")).toBeVisible();
+  await expect(yugi.getByText("2 de 4")).toBeVisible();
   await yugi.getByText("Vertical 4:5").click();
   await yugi.getByLabel(/Pie de foto/).fill(CAPTION);
   await yugi.getByRole("button", { name: "Publicar" }).click();

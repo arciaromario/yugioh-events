@@ -1,19 +1,20 @@
-import { Layers, Plus } from "lucide-react";
+import { BadgeCheck, Layers, Plus } from "lucide-react";
+import Link from "next/link";
 import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { DecksTabs, RecipeSummaryCard } from "@/components/RecipeSummaryCard";
 import { Fab } from "@/components/Fab";
-import { Empty, PageHeader } from "@/components/ui";
-import { MAX_DECKS, loadDeckSummaries } from "@/lib/decks";
+import { Empty, PageHeader, linkClass } from "@/components/ui";
+import { loadDeckLimit, loadDeckSummaries } from "@/lib/decks";
 import { loadAuthorRecipes } from "@/lib/recipes";
 import { getSessionProfile } from "@/lib/supabase/server";
 
-/** Mis decks (RF-51): hasta 3 por jugador, y las recetas que he publicado (RF-86). */
+/** Mis decks (RF-51): tantos como permita el plan (RF-154), y las recetas que he publicado (RF-86). */
 export default async function DecksPage() {
   const { supabase, user } = await getSessionProfile();
-  const [decks, recipes] = user
-    ? await Promise.all([loadDeckSummaries(supabase, user.id), loadAuthorRecipes(supabase, user.id)])
-    : [[], []];
-  const full = decks.length >= MAX_DECKS;
+  const [decks, recipes, limit] = user
+    ? await Promise.all([loadDeckSummaries(supabase, user.id), loadAuthorRecipes(supabase, user.id), loadDeckLimit(supabase)])
+    : [[], [], 3];
+  const full = limit !== null && decks.length >= limit;
 
   return (
     <>
@@ -23,7 +24,7 @@ export default async function DecksPage() {
         {decks.length === 0 ? (
           <Empty icon={Layers} title="Aún no tienes decks">
             Crea uno, añade cartas desde el buscador y la app te dirá si es legal con la banlist TCG.
-            Puedes tener hasta {MAX_DECKS}.
+            {limit === null ? "Tu plan no tiene límite de decks." : `Tu plan permite ${limit}.`}
           </Empty>
         ) : (
           <>
@@ -31,10 +32,17 @@ export default async function DecksPage() {
               {decks.map((d) => <li key={d.id}><DeckSummaryCard deck={d} /></li>)}
             </ul>
             <p className="text-sm text-mute">
-              {full
-                ? `Tienes ${MAX_DECKS} de ${MAX_DECKS} decks. Borra uno para crear otro.`
-                : `${decks.length} de ${MAX_DECKS} decks.`}
+              {limit === null
+                ? `${decks.length} decks · sin límite con tu plan.`
+                : full
+                  ? `Tienes ${decks.length} de ${limit} decks. Borra uno o mejora tu plan para crear otro.`
+                  : `${decks.length} de ${limit} decks.`}
             </p>
+            {full && (
+              <Link href="/perfil/plan" className={`${linkClass} -mt-2 self-start`}>
+                <BadgeCheck aria-hidden className="size-4" /> Ver planes con más decks
+              </Link>
+            )}
           </>
         )}
         {recipes.length > 0 && (

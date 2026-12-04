@@ -124,18 +124,17 @@ footer{font-size:14px;color:var(--mute)}
       <h1>Extensión: suscripciones</h1>
       <p>Planes de pago para saber qué jugadores pagan y darles ventajas: publicar fotos, tener más de 3 decks, recibir ciertos avisos y lo que decidamos después. El cobro se hace fuera de la app (efectivo, transferencia…) y el Admin activa el plan con su fecha de fin. Cuando vence, no se borra nada: lo creado se conserva y solo deja de poder crear por encima del límite.</p>
       <div class="stats" id="stats"></div>
-      <p class="note">Propuesta para revisar. Aún no hay nada programado. Hoy nadie en producción pasa de 3 decks (el máximo es 1), así que el límite no le quita nada a nadie.</p>
+      <p class="note">Programado con la migración <code>20270104000000_suscripciones</code>: reglas probadas en SQL en local y una prueba de punta a punta en el navegador. Hoy nadie en producción pasa de 3 decks (el máximo es 1), así que el límite no le quita nada a nadie. Falta decidir qué avisos son de pago.</p>
     </div>
-    <div class="phone" aria-label="Así se vería la pantalla Mi plan de un jugador con el plan Básico">
+    <div class="phone" aria-label="Así se ve la pantalla Mi plan de un jugador con el plan Duelista Experto">
       <div class="ph-bar">Mi plan <span>Perfil</span></div>
-      <div class="plan"><small>Tu plan</small><b>Básico</b><span class="pill">Activo</span><p>Hasta el 4 de marzo de 2027 · quedan 90 días</p></div>
+      <div class="plan"><small>Tu plan</small><b>Duelista Experto</b><span class="pill">Activo</span><p>Hasta el 4 de marzo de 2027 · quedan 90 días</p></div>
       <div class="tier">
-        <span class="h">Ventaja</span><span class="h">Gratis</span><span class="h">Básico</span><span class="h">Pro</span>
+        <span class="h">Ventaja</span><span class="h">Duelista</span><span class="h">Experto</span><span class="h">Legendario</span>
         <span>Publicar fotos</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
         <span>Fotos por publicación</span><span>—</span><span>4</span><span>10</span>
         <span>Decks</span><span>3</span><span>10</span><span>Sin límite</span>
-        <span>Avisos extra</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
-        <span>Distintivo en el perfil</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
+        <span>Organizar torneos</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
       </div>
       <div class="cta">Cómo renovar</div>
     </div>
@@ -145,15 +144,15 @@ footer{font-size:14px;color:var(--mute)}
 <section class="band">
   <div class="wrap">
     <h2>Decidido</h2>
-    <p class="lead">Lo que ya contestaste.</p>
+    <p class="lead">Lo que contestaste.</p>
     <div class="decs" id="decs"></div>
   </div>
 </section>
 
 <section class="band" style="background:var(--card)">
   <div class="wrap">
-    <h2>Preguntas abiertas</h2>
-    <p class="lead">Necesito estas respuestas antes de programar. Cada una lleva una opción recomendada.</p>
+    <h2>Pregunta abierta</h2>
+    <p class="lead">Lo demás ya está decidido.</p>
     <div class="ask" id="ask"></div>
   </div>
 </section>
@@ -161,8 +160,8 @@ footer{font-size:14px;color:var(--mute)}
 <section class="band">
   <div class="wrap">
     <h2>Ventajas por plan</h2>
-    <p class="lead">Propuesta inicial. Todo se podrá cambiar desde Administración → Configuración → Planes: activar o quitar una ventaja de un plan, o cambiar un número, sin desplegar. «—» significa que no aplica.</p>
-    <div class="scroll"><table class="matrix stack"><thead><tr><th>Ventaja</th><th>Gratis</th><th>Básico</th><th>Pro</th><th>Clave</th></tr></thead><tbody id="matrix"></tbody></table></div>
+    <p class="lead">Valores iniciales (precios provisionales: 3 $ y 6 $ al mes). Todo se puede cambiar desde Administración → Configuración → Planes: activar o quitar una ventaja de un plan, o cambiar un número, sin desplegar. «—» significa que no aplica.</p>
+    <div class="scroll"><table class="matrix stack"><thead><tr><th>Ventaja</th><th>Duelista (gratis)</th><th>Duelista Experto</th><th>Duelista Legendario</th><th>Clave</th></tr></thead><tbody id="matrix"></tbody></table></div>
     <h3>Ideas para más adelante</h3>
     <p class="lead">Candidatas a ventaja de pago. Las marcamos cuando decidas.</p>
     <ul id="ideas"></ul>
@@ -175,7 +174,7 @@ footer{font-size:14px;color:var(--mute)}
 <section class="band" style="background:var(--card)">
   <div class="wrap">
     <h2>Avisos según el plan</h2>
-    <p class="lead">Propuesta: los avisos de torneos y duelos siempre llegan a todos, porque sin ellos no se puede jugar. Los avisos marcados «Plan» solo se crean para quien tiene la ventaja «Avisos extra». Si no la tiene, el aviso no se guarda, así que al suscribirse no le aparecen los antiguos.</p>
+    <p class="lead">Pendiente de que decidas. Esta es solo una propuesta: los avisos de torneos y duelos siempre llegan a todos, porque sin ellos no se puede jugar. Un aviso de pago no se guarda para quien no tiene el plan mínimo, así que al suscribirse no le aparecen los antiguos. Hoy todos los avisos llegan a todos.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>kind</th><th>Qué avisa</th><th>Propuesta</th></tr></thead><tbody id="kinds"></tbody></table></div>
     <h3>Avisos nuevos del propio sistema</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>kind</th><th>Cuándo y a quién</th><th>Título y texto</th></tr></thead><tbody id="avisos"></tbody></table></div>
@@ -235,30 +234,28 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 
 const DECS=[
- ['Cobro','Manual, lo activa el Admin','Te pagan como acordéis y activas el plan desde Administración → Usuarios con fecha de fin, importe y nota. Sin pasarela ni comisiones. Se puede añadir pago online después sin rehacer el modelo.'],
- ['Al vencer','Se conserva, en solo lectura','No se borra ni se oculta nada. Las publicaciones siguen visibles y los decks de más se pueden ver, editar y usar en torneos, pero no crear otros nuevos por encima del límite ni publicar hasta renovar.'],
- ['Planes','Varios niveles','Gratis más los planes de pago que quieras (propuesta: Básico y Pro). Cada plan tiene su orden. Si un jugador tuviera dos activos, vale el más alto.'],
- ['Límites','Configurables desde Admin','Una tabla de ventajas por plan editable en Configuración, con historial en la bitácora. Así añadimos o cambiamos ventajas sin desplegar.']];
+ ['Cobro','Manual, lo activa el Admin','Te pagan como acordéis y activas el plan desde Administración → Usuarios con duración (1, 3, 6 o 12 meses o hasta una fecha), importe y nota. Renovar suma desde el fin actual. Sin pasarela ni comisiones.'],
+ ['Planes','Duelista, Duelista Experto y Duelista Legendario','Duelista es el gratuito. Experto (3 $ al mes) y Legendario (6 $ al mes) son de pago; los precios son provisionales y los cambias en Planes.'],
+ ['Al vencer','Se conserva, en solo lectura','No se borra ni se oculta nada. Las publicaciones siguen visibles y los decks de más se pueden ver, editar y usar, pero no crear otros por encima del límite ni publicar hasta renovar.'],
+ ['Gracia','3 días','Tras la fecha de fin conserva las ventajas 3 días (configurable). Avisos 7 días antes, el último día y al vencer.'],
+ ['Verificación','Visible para todos, del color del plan','Una insignia de verificado junto al alias en el perfil, el ranking, las publicaciones y los comentarios: morada en Experto y dorada en Legendario. No se puede ocultar.'],
+ ['Organizadores','Necesitan un plan de pago','Para crear torneos hace falta el rol Organizador y un plan con «Organizar torneos». Los torneos que ya organiza los sigue gestionando aunque le venza.'],
+ ['Red social','Ver, comentar y dar me gusta es gratis','Solo publicar es de pago, para que quien publica tenga público.'],
+ ['Límites','Configurables desde Admin','Administración → Suscripciones → Planes: nombre, precio, descripción y ventajas de cada plan, con historial en la bitácora.']];
 document.getElementById('decs').innerHTML=DECS.map(([s,b,p])=>`<div class="dc"><small>${s}</small><b>${b}</b><p>${p}</p></div>`).join('');
 
 const ASK=[
- ['Planes','¿Cómo se llaman, cuánto cuestan y cuánto duran?','El precio es solo informativo (no se cobra en la app). El Admin elige la duración al activar.',['<b>Recomendada:</b> Gratis, Básico y Pro, con precio mensual y duraciones de 1, 3, 6 y 12 meses.','Otros nombres más «Yu-Gi-Oh!» (por ejemplo Duelista y Campeón) o un solo nivel de pago para empezar.']],
- ['Avisos','¿Qué avisos son de pago?','La tabla «Avisos según el plan» lleva una propuesta. Dime cuáles cambiarías.',['<b>Recomendada:</b> de pago los sociales de menor importancia (me gusta, nuevo seguidor, reenvíos, retos abiertos, insignias) y los avisos nuevos que vayamos creando. Siempre gratis todo lo de torneos y duelos, y los comentarios.','Solo de pago los avisos nuevos que se creen a partir de ahora.']],
- ['Publicar','¿Sin plan se puede comentar y dar me gusta?','Publicar sería de pago. Falta decidir el resto de la red social.',['<b>Recomendada:</b> sí. Todos ven, comentan, dan me gusta y reenvían, así hay público para quien publica.','No: toda la red social es de pago.']],
- ['Visible','¿Los demás ven quién tiene plan?','Un distintivo junto al alias en el perfil, el ranking y las publicaciones.',['<b>Recomendada:</b> sí, como ventaja del plan, y que cada jugador pueda ocultarlo en Opciones.','No, el plan es privado (solo lo ven el jugador y el Admin).']],
- ['Gracia','¿Hay días de gracia al vencer?','Para que no pierda las ventajas el mismo día si te paga con retraso.',['<b>Recomendada:</b> 3 días de gracia, configurables, con aviso 7 días y 1 día antes de vencer.','Sin gracia: vence a la hora exacta.']],
- ['Organizadores','¿Organizar torneos depende del plan?','Hoy lo da el rol Organizador, que asigna el Admin.',['<b>Recomendada:</b> no, sigue siendo un rol aparte. Organizar beneficia a todo el grupo.','Sí: el plan Pro incluye organizar torneos.']]];
+ ['Avisos','¿Qué avisos son de pago y para qué plan?','Pendiente: dijiste que lo dirías más adelante. Todo está preparado: basta una fila en notification_kind_plans con el aviso y el plan mínimo.',['La tabla «Avisos según el plan» lleva una propuesta para empezar.','Recomiendo que los de torneos y duelos sigan siendo de todos.']]];
 document.getElementById('ask').innerHTML=ASK.map(([s,b,p,o])=>`<div class="q"><small>${s}</small><b>${b}</b><p>${p}</p><ul>${li(o)}</ul></div>`).join('');
 
 // [ventaja, gratis, básico, pro, clave, nota]
 const MX=[
- ['Publicar fotos','No','Sí','Sí','posts.publish','Lo publicado antes se conserva al vencer.'],
+ ['Publicar fotos','No','Sí','Sí','posts.publish','Ver, comentar y dar me gusta es para todos. Lo publicado antes se conserva al vencer.'],
  ['Fotos por publicación','—','4','10','posts.max_photos',''],
- ['Publicaciones al día','—','5','20','posts.per_day','Hoy es 20 para todos (antispam).'],
+ ['Publicaciones al día','—','5','20','posts.per_day','Antes era 20 para todos.'],
  ['Decks','3','10','Sin límite','decks.max','Se cuentan todos los decks del jugador.'],
- ['Recetas publicadas','1','5','Sin límite','recipes.max',''],
- ['Avisos extra','No','Sí','Sí','notifications.extra','Ver la tabla de avisos.'],
- ['Distintivo en el perfil','No','Sí','Sí','profile.badge','Color según el plan.']];
+ ['Organizar torneos','No','Sí','Sí','tournaments.organize','Además hace falta el rol Organizador.'],
+ ['Verificación junto al alias','—','Morada','Dorada','plans.color','Es el color del plan, no una ventaja editable.']];
 const cell=v=>v==='Sí'?'<span class="y">Sí</span>':v==='No'?'<span class="n">No</span>':esc(v);
 document.getElementById('matrix').innerHTML=MX.map(([a,g,b,p,k,n])=>`<tr><td data-l="Ventaja">${esc(a)}${n?`<span class="why" style="display:block;font-size:13px;color:var(--mute)">${esc(n)}</span>`:''}</td><td data-l="Gratis">${cell(g)}</td><td data-l="Básico">${cell(b)}</td><td data-l="Pro">${cell(p)}</td><td data-l="Clave"><code>${k}</code></td></tr>`).join('');
 
@@ -282,7 +279,7 @@ const K=[
  ['challenge_received · accepted · declined · cancelled · expired','Retos de duelo dirigidos a ti','g'],['duel_reported · confirmed · disputed · resolved · cancelled','Resultados de duelos','g'],
  ['open_challenge','Alguien publica un reto abierto','p'],['new_follower','Nuevo seguidor','p'],['post_liked','Me gusta en tu publicación','p'],['post_shared','Te reenvían una publicación','p'],
  ['post_commented · comment_replied','Comentarios y respuestas','g'],['achievement_earned','Insignia ganada','p'],['recipe_illegal','Tu receta deja de ser legal','g'],['app_released','Versión nueva de la app','g']];
-document.getElementById('kinds').innerHTML=K.map(([a,b,c])=>`<tr><td data-l="kind"><code>${esc(a)}</code></td><td data-l="Qué avisa">${esc(b)}</td><td data-l="Propuesta">${c==='p'?'<b>Plan</b> (Avisos extra)':'Todos'}</td></tr>`).join('');
+document.getElementById('kinds').innerHTML=K.map(([a,b,c])=>`<tr><td data-l="kind"><code>${esc(a)}</code></td><td data-l="Qué avisa">${esc(b)}</td><td data-l="Propuesta">${c==='p'?'<b>De pago</b> (propuesta)':'Todos'}</td></tr>`).join('');
 
 const AV=[
  ['subscription_activated','El Admin activa o renueva tu plan. Al jugador.','«Ya tienes el plan Pro» · «Hasta el 4 de marzo. Mira lo que incluye.»'],
@@ -294,69 +291,103 @@ document.getElementById('avisos').innerHTML=AV.map(([a,b,c])=>`<tr><td data-l="k
 // [id, texto, opcional]
 const M=[
  ['Planes y ventajas',[
-  ['RF-142','Planes configurables: nombre, descripción, precio informativo, orden y si está activo. «Gratis» es el plan de quien no tiene ninguno.'],
-  ['RF-143','Tabla de ventajas por plan (sí/no o un número, sin límite si está vacío), editable por el Admin en Configuración → Planes, con cada cambio en la bitácora.'],
-  ['RF-144','Una sola función en Postgres decide qué permite el plan de cada jugador, y la usan las RPC, los triggers y las políticas. La interfaz solo lo refleja.']]],
+  ['RF-142','Planes configurables: nombre, descripción, precio informativo, orden, color y si se ofrece. «Duelista» es el plan gratuito de quien no tiene ninguno.'],
+  ['RF-143','Tabla de ventajas por plan (sí/no o un número; vacío = sin límite), editable por el Admin en Suscripciones → Planes, con cada cambio en la bitácora.'],
+  ['RF-144','Una sola función en Postgres (private.entitlement) decide qué permite el plan de cada jugador, y la usan las RPC y los triggers. La interfaz solo lo refleja.']]],
  ['Gestión del Admin',[
-  ['RF-145','En la ficha del usuario, sección Suscripción: activar un plan con duración (1, 3, 6 o 12 meses o hasta una fecha), importe pagado y nota; renovar (suma desde la fecha de fin actual), cambiar de plan y cancelar.'],
-  ['RF-146','Historial de suscripciones de cada jugador (quién la activó, fechas, importe, nota). Todo queda en la bitácora.'],
-  ['RF-147','Pantalla Suscripciones en Administración: activas, que vencen en 7 días y vencidas, con búsqueda y lo cobrado por mes.'],
-  ['RF-148','Texto «Cómo pagar» configurable (por ejemplo, a quién pagar y cómo), que ven los jugadores en la web.']]],
+  ['RF-145','En la ficha del usuario, sección Suscripción: activar un plan con duración (1, 3, 6 o 12 meses o hasta una fecha), importe pagado y nota; renovar (suma desde el fin actual), cambiar de plan y cancelar.'],
+  ['RF-146','Historial de suscripciones de cada jugador (fechas, importe, nota, estado). Activar, cancelar y editar planes queda en la bitácora.'],
+  ['RF-147','Pantalla Suscripciones en Administración: en vigor, que vencen en 7 días o en gracia, y lo cobrado por mes.'],
+  ['RF-148','Texto «Cómo pagar» configurable, que ven los jugadores en la web.']]],
  ['Jugador',[
-  ['RF-149','Pantalla Mi plan desde el perfil: plan actual, fecha de fin, días que quedan, lo que incluye y comparativa con los demás planes.'],
-  ['RF-150','Al chocar con un límite (cuarto deck, publicar sin plan) se explica qué plan lo permite, con enlace a Mi plan, en lugar de un error genérico.'],
+  ['RF-149','Pantalla Mi plan desde el perfil: plan actual, fecha de fin, días que quedan o días de gracia, y comparativa con los demás planes.'],
+  ['RF-150','Al chocar con un límite (decks, publicar, crear torneos) se explica qué plan lo permite, con enlace a Mi plan.'],
   ['RF-151','Al vencer se conserva todo: lo creado sigue visible y usable; solo se impide crear por encima del límite.'],
-  ['RF-152','Distintivo del plan junto al alias en perfil, ranking y publicaciones, que el jugador puede ocultar.',1]]],
+  ['RF-152','Verificación del color del plan junto al alias en perfil, ranking, publicaciones y comentarios, visible para todos.']]],
  ['Ventajas iniciales',[
   ['RF-153','Publicar fotos solo con la ventaja posts.publish; fotos por publicación y publicaciones al día según el plan.'],
-  ['RF-154','Número máximo de decks y de recetas según el plan, comprobado en Postgres al crear o importar.'],
-  ['RF-155','Avisos extra: los kinds marcados como de pago solo se crean para quien tiene la ventaja. Se marcan en una tabla que edita el Admin.']]],
+  ['RF-154','Número máximo de decks según el plan, comprobado en Postgres al crear, importar o copiar una receta.'],
+  ['RF-155','Avisos de pago: un aviso marcado con un plan mínimo solo se crea para quien lo tiene.'],
+  ['RF-160','Crear torneos pide el rol Organizador y un plan con tournaments.organize. Los torneos que ya organiza los sigue gestionando.']]],
  ['Avisos y vencimiento',[
-  ['RF-156','Avisos subscription_activated, subscription_expiring (7 días y 1 día antes) y subscription_expired, en una categoría nueva «Suscripción» que no se puede desactivar.'],
-  ['RF-157','Días de gracia configurables tras la fecha de fin.'],
+  ['RF-156','Avisos subscription_activated, subscription_expiring (7 días antes y el último día) y subscription_expired, que no se pueden silenciar.'],
+  ['RF-157','Días de gracia configurables tras la fecha de fin (3 por defecto).'],
   ['RF-158','Resumen diario al Admin con los planes que vencen en 7 días.',1]]],
  ['Android',[
-  ['RF-159','En la app de Google Play no se muestran instrucciones de pago ni llamadas a suscribirse (política de Play); sí el plan y sus ventajas.']]]];
+  ['RF-159','En la app de Google Play no se muestra cómo pagar; sí el plan y sus ventajas.']]]];
+
+const S={
+ 'RF-142':['done','Tablas plans y plan_features; editables en Administración → Suscripciones → Planes (nombre, precio, descripción y ventajas).'],
+ 'RF-143':['done','Formulario por plan con casillas y números; admin_update_plan guarda antes y después en la bitácora.'],
+ 'RF-144':['done','private.plan_of y private.entitlement; las usan create_post, create_tournament, max_decks y los triggers.'],
+ 'RF-145':['done','Sección Suscripción en /admin/usuarios/[id] con admin_grant_subscription; al jugador le llega subscription_activated.'],
+ 'RF-146':['done','Historial con estado (en vigor, programada, vencida, cancelada) y cancelar con confirmación; filtro «Suscripciones y planes» en la bitácora.'],
+ 'RF-147':['done','/admin/suscripciones (en Más): vencen pronto o en gracia, en vigor y cobrado por mes.'],
+ 'RF-148':['done','«Cómo pagar» y días de gracia en Planes → Cobro y vencimiento.'],
+ 'RF-149':['done','/perfil/plan con el botón «Mi plan» en tu perfil.'],
+ 'RF-150':['done','Nueva publicación, Nuevo torneo y Mis decks explican qué plan hace falta y enlazan a Mi plan; los errores de Postgres dicen lo mismo.'],
+ 'RF-151':['done','Solo se comprueba al crear: nada se borra ni se oculta al vencer.'],
+ 'RF-152':['done','BadgeCheck morado (Experto) o dorado (Legendario) con plan_badges(), que solo expone el plan.'],
+ 'RF-153':['done','create_post comprueba publicar, fotos y publicaciones al día; el editor limita las fotos al plan.'],
+ 'RF-154':['done','max_decks() y el trigger de decks usan el plan (antes, 3 fijos).'],
+ 'RF-155':['part','Trigger notifications_plan_filter y tabla notification_kind_plans listos. Falta que decidas qué avisos son de pago.'],
+ 'RF-156':['done','pg_cron cada hora (send_subscription_notices) y aviso al activar.'],
+ 'RF-157':['done','app_settings.subscription_grace_days, 3 por defecto.'],
+ 'RF-158':['todo',''],
+ 'RF-159':['done','«Cómo pagar» va dentro de WebOnly: no se muestra si la web se abrió desde la app Android.'],
+ 'RF-160':['done','create_tournament lo comprueba; Nuevo torneo muestra el aviso si falta el plan.']};
 
 const all=M.flatMap(([,r])=>r);
-const opt=all.filter(r=>r[2]).length;
-document.getElementById('stats').innerHTML=[[3,'planes propuestos'],[7,'ventajas iniciales'],[all.length,'requisitos nuevos'],[0,'pasarelas de pago']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-142 a RF-159. ${opt} son <span class="tag">opcional</span>. Todos pendientes hasta que apruebes el plan.`;
-document.getElementById('filters').remove();
-document.getElementById('rfs').innerHTML=M.map(([t,rs])=>`<div class="mod"><h3>${t}<small>${rs[0][0]} a ${rs[rs.length-1][0]}</small></h3>${rs.map(([id,tx,op])=>`<div class="rf"><code>${id}</code><span class="state todo">Pendiente</span><div>${esc(tx)}${op?'<span class="tag">opcional</span>':''}</div></div>`).join('')}</div>`).join('');
+const st=id=>(S[id]||['todo'])[0];
+const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
+const n={done:0,part:0,todo:0};all.forEach(r=>n[st(r[0])]++);
+document.getElementById('stats').innerHTML=[[3,'planes'],[5,'ventajas configurables'],[n.done,`de ${all.length} requisitos hechos`],[0,'pasarelas de pago']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-142 a RF-160. ${n.done} hechos, ${n.part} parcial y ${n.todo} pendiente (<span class="tag">opcional</span>).`;
+let filter='all';
+function render(){
+  document.getElementById('rfs').innerHTML=M.map(([t,rs])=>{
+    const shown=rs.filter(r=>filter==='all'||st(r[0])===filter);
+    if(!shown.length)return '';
+    return `<div class="mod"><h3>${t}<small>${rs[0][0]} a ${rs[rs.length-1][0]}</small></h3>${shown.map(([id,tx,op])=>{const [s2,why]=S[id]||['todo'];return `<div class="rf"><code>${id}</code><span class="state ${s2}">${LABEL[s2]}</span><div>${esc(tx)}${op?'<span class="tag">opcional</span>':''}${why?`<span class="why">${esc(why)}</span>`:''}</div></div>`}).join('')}</div>`;
+  }).join('');
+  document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+}
+document.getElementById('filters').innerHTML=[['all',`Todos (${all.length})`],['done',`Hechos (${n.done})`],['part',`Parciales (${n.part})`],['todo',`Pendientes (${n.todo})`]].map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
+render();
 
 const SCR=[
- ['Mi plan','/perfil/plan',['Plan, vencimiento y días que quedan (RF-149)','Comparativa de planes','«Cómo pagar», solo en la web (RF-148, RF-159)']],
- ['Ficha de usuario','/admin/usuarios/[id]',['Sección Suscripción: activar, renovar, cambiar, cancelar (RF-145)','Historial con importes (RF-146)']],
- ['Suscripciones','/admin/suscripciones',['Activas, vencen pronto, vencidas (RF-147)','Cobrado por mes']],
- ['Planes','/admin/configuracion/planes',['Planes y su orden (RF-142)','Matriz de ventajas editable (RF-143)','Avisos de pago (RF-155)']],
- ['Límites en la app','decks, publicaciones…',['Mensaje con el plan que lo permite (RF-150)','FAB «Publicar» lleva a Mi plan si no tienes la ventaja']]];
+ ['Mi plan','/perfil/plan',['Plan, vencimiento y días que quedan o de gracia (RF-149)','Comparativa de planes','«Cómo activar o renovar», solo en la web (RF-148, RF-159)']],
+ ['Ficha de usuario','/admin/usuarios/[id]',['Sección Suscripción: activar, renovar, cambiar (RF-145)','Historial con importes y cancelar (RF-146)']],
+ ['Suscripciones','/admin/suscripciones',['Vencen pronto o en gracia, en vigor (RF-147)','Cobrado por mes']],
+ ['Planes','/admin/suscripciones/planes',['Nombre, precio y descripción (RF-142)','Ventajas de cada plan (RF-143)','Cómo pagar y días de gracia']],
+ ['Límites en la app','decks, publicaciones, torneos',['Mensaje con el plan que lo permite (RF-150)','Verificación junto al alias (RF-152)']]];
 document.getElementById('screens').innerHTML=SCR.map(([t,r,l])=>`<div class="scr"><b>${t}</b><code>${r}</code><ul>${li(l)}</ul></div>`).join('');
 
 const MODEL=[
- ['plans','key, name, description, price_text, sort, is_active','«free» existe siempre y no se puede borrar.'],
- ['features','key, name, kind (flag · limit), description','Catálogo de ventajas; las nuevas llegan por migración.'],
+ ['plans','key, name, description, price_text, sort, color (brand · gold), is_active','free, experto y legendario. «free» no tiene color ni verificación.'],
+ ['features','key, name, kind (flag · limit), description, sort','posts.publish, posts.max_photos, posts.per_day, decks.max, tournaments.organize. Las nuevas llegan por migración.'],
  ['plan_features','plan_key, feature_key, value (int, null = sin límite)','En flag: 1 sí, 0 no. Lo edita el Admin.'],
- ['subscriptions','id, user_id, plan_key, starts_at, ends_at, amount, note, created_by, cancelled_at, created_at','Historial completo; renovar añade una fila. Solo el Admin escribe; el jugador lee las suyas.'],
- ['notification_kinds_paid','kind','Kinds que solo reciben quienes tienen notifications.extra.'],
+ ['subscriptions','id, user_id, plan_key, starts_at, ends_at, amount, note, created_by, created_at, cancelled_at, notice_week_at, notice_day_at, notice_expired_at','Historial completo; renovar añade una fila. Solo el Admin escribe (por RPC); el jugador lee las suyas.'],
+ ['notification_kind_plans','kind, min_plan','Avisos que solo recibe quien tiene ese plan o uno superior. Vacía hasta que decidas.'],
  ['app_settings','+ subscription_grace_days, payment_instructions','Gracia y texto «Cómo pagar».']];
 document.getElementById('model').innerHTML=MODEL.map(([a,b,c])=>`<tr><td data-l="Tabla"><code>${a}</code></td><td data-l="Columnas">${esc(b)}</td><td data-l="Notas">${esc(c)}</td></tr>`).join('');
 
 const RPCS=[
- ['private.plan_of(user)','El plan activo más alto (contando la gracia) o «free».'],
- ['private.entitlement(user, feature)','El valor de la ventaja para ese jugador. La usan los triggers de decks, recetas y avisos y create_post.'],
- ['my_plan()','Plan, fin y ventajas del jugador con sesión, para la interfaz.'],
- ['admin_grant_subscription(user, plan, months | until, amount, note)','Activa o renueva (desde el fin actual si sigue activo) y avisa al jugador.'],
- ['admin_cancel_subscription(id) · admin_update_plan_features(...)','Cancelar y editar la matriz, con bitácora.'],
- ['Trigger en decks y recipes','Antes de insertar, cuenta los del jugador y compara con su límite.'],
- ['Trigger en notifications','Descarta los kinds de pago si el destinatario no tiene la ventaja.']];
+ ['private.plan_of(user)','El plan vigente más alto (contando la gracia) o «free».'],
+ ['private.entitlement(user, feature)','El valor de la ventaja: 0 si no la tiene, 2147483647 si no tiene límite.'],
+ ['my_plan() · plan_badges(users)','Plan y fechas del jugador con sesión; plan de cada jugador para la verificación (sin importes ni fechas).'],
+ ['admin_grant_subscription(user, plan, months, until, amount, note)','Activa o renueva (desde el fin actual si sigue en vigor) y avisa al jugador.'],
+ ['admin_cancel_subscription(id) · admin_update_plan(...) · admin_update_subscription_settings(...)','Cancelar, editar un plan y el cobro, con bitácora.'],
+ ['max_decks() y enforce_deck_limit','El límite de decks sale del plan.'],
+ ['create_post · create_tournament','Comprueban publicar, fotos, publicaciones al día y organizar.'],
+ ['notifications_plan_filter · send_subscription_notices','Descarta avisos de pago y avisa de vencimientos (pg_cron cada hora).']];
 document.getElementById('rpcs').innerHTML=RPCS.map(([a,b])=>`<tr><td data-l="Función"><code>${esc(a)}</code></td><td data-l="Qué hace">${esc(b)}</td></tr>`).join('');
 
 const PH=[
- ['Fase 1','Base y Admin','RF-142 a RF-146, RF-149',['Migración: planes, ventajas, suscripciones','Activar, renovar y cancelar desde la ficha','Pantalla Mi plan'],0],
- ['Fase 2','Ventajas','RF-150, RF-151, RF-153 a RF-155, RF-159',['Publicar y decks según el plan','Avisos de pago','Mensajes de límite y Android sin llamadas a pagar'],0],
- ['Fase 3','Vencimientos y panel','RF-147, RF-148, RF-156, RF-157',['Avisos de vencimiento con pg_cron','Pantalla Suscripciones','Planes editables en Configuración'],0],
- ['Después','Opcionales','RF-152, RF-158',['Distintivo en el perfil','Resumen al Admin','Ventajas nuevas de la lista de ideas'],1]];
+ ['Hecho','Base, Admin y jugador','RF-142 a RF-154, RF-156, RF-157, RF-159, RF-160',['Planes, ventajas y suscripciones','Activar, renovar, cancelar y editar planes','Mi plan, verificación y límites'],0],
+ ['Siguiente','Avisos de pago','RF-155',['Decidir qué avisos son de pago y desde qué plan','Una fila por aviso en notification_kind_plans'],0],
+ ['Después','Opcionales','RF-158',['Resumen diario al Admin','Ventajas nuevas de la lista de ideas'],1]];
 document.getElementById('phases').innerHTML=PH.map(([a,b,c,l,o])=>`<div class="phase${o?' opt':''}"><b>${a} · ${b}</b><small>${c}</small><ul>${li(l)}</ul></div>`).join('');
 
 document.getElementById('risks').innerHTML=[

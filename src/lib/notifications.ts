@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, Bell, BookX, CalendarClock, CheckCheck, ClipboardCheck, Heart, Medal, Megaphone, MessageCircle, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Ban, Bell, BookX, CalendarClock, CalendarX, CheckCheck, ClipboardCheck, Heart, Medal, Megaphone, MessageCircle, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -36,6 +36,10 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   post_commented: { icon: MessageCircle, tone: "brand" },
   comment_replied: { icon: Reply, tone: "brand" },
   post_shared: { icon: Send, tone: "brand" },
+  // Suscripciones (docs/extension-suscripciones.html). Sin categoría: no se silencian.
+  subscription_activated: { icon: BadgeCheck, tone: "ok" },
+  subscription_expiring: { icon: CalendarClock, tone: "gold" },
+  subscription_expired: { icon: CalendarX, tone: "danger" },
 };
 
 /**

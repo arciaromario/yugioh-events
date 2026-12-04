@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toggleLike } from "@/app/(app)/publicaciones/actions";
 import { Avatar } from "@/components/Avatar";
+import { PlanBadge } from "@/components/PlanBadge";
 import { Notice } from "@/components/ui";
 import { formatDateTime, formatRelative } from "@/lib/datetime";
 import type { Post } from "@/lib/posts";
@@ -42,7 +43,7 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
         <Link href={profile} className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
           <Avatar alias={post.author.alias} url={post.author.avatar_url} size={36} />
           <span className="min-w-0">
-            <span id={`p-${post.id}`} className="block truncate font-semibold">{post.author.alias}</span>
+            <span id={`p-${post.id}`} className="flex items-center gap-1 font-semibold"><span className="truncate">{post.author.alias}</span><PlanBadge badge={post.author.badge} /></span>
             <time dateTime={post.created_at} title={formatDateTime(post.created_at)} className="block text-xs text-mute">
               {formatRelative(post.created_at)}{post.edited_at && " · editada"}
             </time>

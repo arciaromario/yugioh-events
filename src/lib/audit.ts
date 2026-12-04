@@ -38,6 +38,7 @@ const FIELD: Record<string, string> = {
   provisional_games: "partidas provisionales", ranking_min_matches: "mínimo para el ranking",
   confirm_timeout_minutes: "aviso de resultados sin confirmar", game_formats: "formatos de juego",
   format_table: "tabla de rondas y top", organizer_max_open: "torneos abiertos por organizador",
+  subscription_grace_days: "días de gracia de los planes",
   organizer_max_capacity: "cupo máximo de organizadores",
   duel_weekly_cap: "duelos con Elo por semana", challenge_ttl_hours: "horas para responder un reto",
   max_pending_challenges: "retos sin respuesta",
@@ -85,6 +86,10 @@ export function describeAudit(e: AuditEntry, names: Map<string, string>): string
     case "season.updated": return `Editó la temporada «${(d.to as { name?: string })?.name ?? ""}»`;
     case "season.deleted": return `Borró la temporada «${d.name}»`;
     case "elo.recalculated": return "Recalculó todo el Elo";
+    case "subscription.granted":
+      return `Activó el plan ${d.plan} a ${who("user")} hasta el ${typeof d.ends_at === "string" ? formatDateTime(d.ends_at) : "—"}${d.amount != null ? ` (${d.amount})` : ""}`;
+    case "subscription.cancelled": return `Canceló el plan ${d.plan} de ${who("user")}`;
+    case "plan.updated": return `Editó el plan ${d.plan}`;
     default: return e.action;
   }
 }

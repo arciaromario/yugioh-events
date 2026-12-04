@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadBadges, type PlanColor } from "./plans";
 
 /**
  * Publicaciones de fotos (RF-115 a RF-139, docs/extension-red-social.html). Las fotos
@@ -22,9 +23,12 @@ export interface PostPhoto {
   alt: string | null;
 }
 
+/** Autor con la verificación de su plan, si tiene uno de pago (RF-152). */
+export interface PostAuthor { id: string; alias: string; avatar_url: string | null; badge?: { name: string; color: PlanColor } }
+
 export interface Post {
   id: string;
-  author: { id: string; alias: string; avatar_url: string | null };
+  author: PostAuthor;
   caption: string | null;
   aspect: PostAspect;
   comments_enabled: boolean;
@@ -43,7 +47,7 @@ export interface PostComment {
   body: string;
   created_at: string;
   deleted: boolean;
-  author: { id: string; alias: string; avatar_url: string | null };
+  author: PostAuthor;
 }
 
 /** Publicaciones del perfil: la miniatura de la primera foto. */
@@ -68,11 +72,19 @@ type Row = Omit<Post, "liked">;
 async function withLikes(supabase: SupabaseClient, rows: Row[], viewerId: string | null): Promise<Post[]> {
   const ids = rows.map((r) => r.id);
   const liked = new Set<string>();
-  if (viewerId && ids.length) {
-    const { data } = await supabase.from("post_likes").select("post_id").eq("user_id", viewerId).in("post_id", ids);
-    for (const l of data ?? []) liked.add(l.post_id as string);
-  }
-  return rows.map((r) => ({ ...r, photos: [...r.photos].sort((a, b) => a.position - b.position), liked: liked.has(r.id) }));
+  const [likes, badges] = await Promise.all([
+    viewerId && ids.length
+      ? supabase.from("post_likes").select("post_id").eq("user_id", viewerId).in("post_id", ids).then((r) => r.data)
+      : null,
+    loadBadges(supabase, rows.map((r) => r.author.id)),
+  ]);
+  for (const l of likes ?? []) liked.add(l.post_id as string);
+  return rows.map((r) => ({
+    ...r,
+    author: { ...r.author, badge: badges.get(r.author.id) },
+    photos: [...r.photos].sort((a, b) => a.position - b.position),
+    liked: liked.has(r.id),
+  }));
 }
 
 export type FeedPost = Post & { followed: boolean };
@@ -135,8 +147,11 @@ export async function loadComments(supabase: SupabaseClient, postId: string): Pr
   const { data } = await supabase.from("post_comments")
     .select("id, parent_id, body, created_at, deleted_at, author:profiles!post_comments_author_id_fkey(id, alias, avatar_url)")
     .eq("post_id", postId).order("created_at").limit(500);
-  return ((data ?? []) as unknown as (Omit<PostComment, "deleted"> & { deleted_at: string | null })[])
-    .map(({ deleted_at, ...c }) => ({ ...c, deleted: deleted_at !== null, body: deleted_at ? "" : c.body }));
+  const rows = (data ?? []) as unknown as (Omit<PostComment, "deleted"> & { deleted_at: string | null })[];
+  const badges = await loadBadges(supabase, rows.map((c) => c.author.id));
+  return rows.map(({ deleted_at, ...c }) => ({
+    ...c, author: { ...c.author, badge: badges.get(c.author.id) }, deleted: deleted_at !== null, body: deleted_at ? "" : c.body,
+  }));
 }
 
 /** Jugadores a los que puedes reenviar una publicación: los que sigues (RF-134). */

@@ -24,7 +24,15 @@ export interface Deck extends DeckSummary {
   entries: DeckEntry[];
 }
 
-export const MAX_DECKS = 3;
+/**
+ * Decks que permite tu plan (RF-154): Postgres decide con max_decks(); null = sin límite.
+ * Sin sesión o si falla, se queda en el mínimo del plan gratuito.
+ */
+export async function loadDeckLimit(supabase: SupabaseClient): Promise<number | null> {
+  const { data } = await supabase.rpc("max_decks");
+  const n = typeof data === "number" ? data : 3;
+  return n >= 2147483647 ? null : n;
+}
 
 const CARD_FIELDS = "id, name, name_es, kind, frame_type, race, level, link_rating, atk, def, ban_tcg, image_ids, is_extra";
 

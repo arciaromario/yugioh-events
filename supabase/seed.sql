@@ -125,6 +125,12 @@ insert into public.tournament_staff (tournament_id, user_id, kind, added_by)
 select id, created_by, 'owner', created_by from public.tournaments where created_by is not null;
 update public.profiles set role = 'organizer' where alias = 'Duke';
 
+-- Planes de prueba (RF-145): organizar torneos pide un plan de pago. Kaiba es Legendario y
+-- Duke, Experto; el resto juega con el plan gratuito.
+insert into public.subscriptions (user_id, plan_key, starts_at, ends_at, note)
+select id, case alias when 'Kaiba' then 'legendario' else 'experto' end, now() - interval '1 day', now() + interval '1 year', 'Seed'
+from public.profiles where alias in ('Kaiba', 'Duke');
+
 -- ───────────────────────── Cartas de prueba ─────────────────────────
 -- Unas pocas para probar la interfaz sin red. El catálogo completo se carga con
 -- `bun run cards:sync` (ver scripts/sync-cards.ts).

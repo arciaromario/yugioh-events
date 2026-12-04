@@ -7,7 +7,7 @@ import { createPost, type NewPhoto } from "@/app/(app)/publicaciones/actions";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import { cropToBlob, decodeImage, uploadMessage } from "@/lib/image";
-import { ASPECT_RATIO, CAPTION_MAX, MAX_PHOTOS, type PostAspect } from "@/lib/posts";
+import { ASPECT_RATIO, CAPTION_MAX, type PostAspect } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/client";
 
 const WIDTH = 1080;          // ancho de la foto publicada
@@ -23,7 +23,7 @@ interface Picked { key: string; file: File; preview: string; alt: string }
  * se recorta y se reduce en el móvil (1080 px y una miniatura de 360 px) y se sube a
  * Storage; después se crea la publicación. Si algo falla, se borra lo subido.
  */
-export function Composer({ userId }: { userId: string }) {
+export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: number }) {
   const router = useRouter();
   const ids = useId();
   const [photos, setPhotos] = useState<Picked[]>([]);
@@ -40,7 +40,7 @@ export function Composer({ userId }: { userId: string }) {
   const count = useRef(0);
   count.current = photos.length;
   async function add(file: File) {
-    if (count.current >= MAX_PHOTOS) throw new Error(`Una publicación admite hasta ${MAX_PHOTOS} fotos; sobran las demás.`);
+    if (count.current >= maxPhotos) throw new Error(`Tu plan admite hasta ${maxPhotos} fotos por publicación; sobran las demás.`);
     count.current += 1;
     setError(undefined);
     setPhotos((list) => [...list, { key: crypto.randomUUID(), file, preview: URL.createObjectURL(file), alt: "" }]);
@@ -97,14 +97,14 @@ export function Composer({ userId }: { userId: string }) {
   }
 
   const busy = progress !== null;
-  const full = photos.length >= MAX_PHOTOS;
+  const full = photos.length >= maxPhotos;
 
   return (
     <div className="flex flex-col gap-6">
       {photos.length > 0 && (
         <section aria-labelledby={`${ids}-fotos`} className="flex flex-col gap-3">
           <h2 id={`${ids}-fotos`} className="font-display text-lg font-bold">
-            Fotos <span className="text-sm font-normal text-mute tabular-nums">{photos.length} de {MAX_PHOTOS}</span>
+            Fotos <span className="text-sm font-normal text-mute tabular-nums">{photos.length} de {maxPhotos}</span>
           </h2>
           <ol className="flex flex-col gap-3">
             {photos.map((p, i) => (
@@ -149,7 +149,7 @@ export function Composer({ userId }: { userId: string }) {
           accept={ACCEPT}
           maxSizeMb={40}
           label={photos.length ? "Añadir más fotos" : "Elige tus fotos"}
-          hint={`Hasta ${MAX_PHOTOS} fotos en JPG, PNG, WebP o HEIC. Sin vídeos.`}
+          hint={`Hasta ${maxPhotos} fotos en JPG, PNG, WebP o HEIC. Sin vídeos.`}
           preview={photos.length ? undefined : (
             <span className="flex size-16 items-center justify-center rounded-full bg-card text-mute">
               <ImagePlus aria-hidden className="size-7" />

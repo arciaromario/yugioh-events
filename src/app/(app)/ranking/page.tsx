@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { TabBar } from "@/components/TabBar";
 import { Empty, PageHeader, linkClass } from "@/components/ui";
+import { PlanBadge } from "@/components/PlanBadge";
 import { formatDate } from "@/lib/datetime";
+import { loadBadges, type PlanBadges } from "@/lib/plans";
 import { loadHistoricRanking, loadSeasonRanking, type RankingRow, type Season } from "@/lib/ranking";
 import { getSessionProfile } from "@/lib/supabase/server";
 
@@ -15,6 +17,7 @@ export default async function RankingPage({ searchParams }: { searchParams: Prom
   const seasons = (seasonData ?? []) as Season[];
   const season = seasons.find((s) => s.id === temporada);
   const rows = season ? await loadSeasonRanking(supabase, season) : await loadHistoricRanking(supabase);
+  const badges = await loadBadges(supabase, rows.map((r) => r.player.id));
 
   const tabs = [
     { key: "historico", label: "Histórico", href: "/ranking" },
@@ -38,14 +41,14 @@ export default async function RankingPage({ searchParams }: { searchParams: Prom
         <Empty>{season ? "Nadie tiene todavía las partidas mínimas en esta temporada." : "Aún nadie tiene las partidas mínimas para entrar al ranking."}</Empty>
       ) : (
         <ol className="divide-y divide-line rounded-xl border border-line">
-          {rows.map((r) => <Row key={r.player.id} r={r} />)}
+          {rows.map((r) => <Row key={r.player.id} r={r} badges={badges} />)}
         </ol>
       )}
     </div>
   );
 }
 
-function Row({ r }: { r: RankingRow }) {
+function Row({ r, badges }: { r: RankingRow; badges: PlanBadges }) {
   const rate = Math.round((r.wins / Math.max(1, r.matches)) * 100);
   return (
     <li>
@@ -54,7 +57,7 @@ function Row({ r }: { r: RankingRow }) {
         <span className={`font-display text-lg font-bold tabular-nums ${r.position <= 3 ? "text-gold" : "text-mute"}`}>{r.position}</span>
         <Avatar alias={r.player.alias} url={r.player.avatar_url} />
         <span className="min-w-0">
-          <span className="block truncate font-semibold">{r.player.alias}</span>
+          <span className="flex items-center gap-1 font-semibold"><span className="truncate">{r.player.alias}</span><PlanBadge badge={badges.get(r.player.id)} /></span>
           <span className="flex flex-wrap gap-x-2 text-xs text-mute">
             <span className="whitespace-nowrap">{r.matches} partidas</span>
             <span className="whitespace-nowrap">{rate}% victorias</span>

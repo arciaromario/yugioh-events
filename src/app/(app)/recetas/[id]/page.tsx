@@ -8,7 +8,7 @@ import { YdkExport } from "@/components/YdkExport";
 import { buttonClass, linkClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
 import type { Legality } from "@/lib/decks";
-import { MAX_DECKS } from "@/lib/decks";
+import { loadDeckLimit } from "@/lib/decks";
 import { diffVersions } from "@/lib/domain/recipes";
 import { loadCardsById, loadRecipe, loadRecipeCards } from "@/lib/recipes";
 import type { WLD } from "@/lib/social";
@@ -37,13 +37,14 @@ export default async function RecipePage({ params, searchParams }: {
   const isCurrent = viewing === recipe.version;
   const mine = recipe.author_id === user?.id;
 
-  const [cardsBy, oldLegality, myDecks, record, toBuild] = await Promise.all([
+  const [cardsBy, oldLegality, myDecks, record, toBuild, deckLimit] = await Promise.all([
     loadRecipeCards(supabase, recipe.id, viewing > 1 ? [viewing, viewing - 1] : [viewing]),
     isCurrent ? null : supabase.rpc("recipe_legality", { p_recipe: recipe.id, p_version: viewing }).then(({ data }) => data as Legality | null),
     user ? supabase.from("decks").select("id, name").eq("owner_id", user.id).order("updated_at", { ascending: false }).then(({ data }) => data ?? []) : [],
     supabase.rpc("recipe_record", { p_recipe: recipe.id }).then(({ data }) => data as (WLD & { decks: number }) | null),
     // Qué me falta según mi carpeta (RF-100): solo de la versión actual; un admin no juega.
     user && isCurrent && profile?.role !== "admin" ? loadRecipeMissing(supabase, recipe.id) : [],
+    loadDeckLimit(supabase),
   ]);
   const entries = cardsBy.get(viewing) ?? [];
   const prev = viewing > 1 ? cardsBy.get(viewing - 1) ?? [] : null;
@@ -145,7 +146,7 @@ export default async function RecipePage({ params, searchParams }: {
         <CopyRecipe
           recipeId={recipe.id}
           version={viewing}
-          full={myDecks.length >= MAX_DECKS}
+          full={deckLimit !== null && myDecks.length >= deckLimit}
           decks={myDecks}
           name={recipe.title}
           entries={entries.map(({ card_id, zone, quantity }) => ({ card_id, zone, quantity }))}

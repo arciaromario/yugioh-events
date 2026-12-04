@@ -61,7 +61,7 @@ export function RecipeToggles({ recipeId, likes, liked, favorite, canLike }: {
 }
 
 /**
- * «Copiar a mis decks» (RF-89). Si ya tienes 3 decks, abre un panel para sustituir el
+ * «Copiar a mis decks» (RF-89). Si ya tienes los decks que permite tu plan, abre un panel para sustituir el
  * contenido de uno de ellos o descargar el .ydk.
  */
 export function CopyRecipe({ recipeId, version, full, decks, name, entries }: {
@@ -102,7 +102,7 @@ export function CopyRecipe({ recipeId, version, full, decks, name, entries }: {
         {open ? (
           <div role="dialog" aria-modal="false" aria-labelledby={`${id}-t`}
             className="pointer-events-auto flex max-h-[70dvh] w-full flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-bg p-4 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)]">
-            <h2 id={`${id}-t`} className="font-display text-lg font-bold">Ya tienes 3 decks</h2>
+            <h2 id={`${id}-t`} className="font-display text-lg font-bold">Ya tienes los decks de tu plan</h2>
             <p className="text-sm text-mute">Elige uno para sustituir sus cartas por las de esta receta. Se pierden las que tenía.</p>
             <fieldset className="flex flex-col gap-1">
               <legend className="sr-only">Deck que se sustituye</legend>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { addComment, deleteComment } from "@/app/(app)/publicaciones/actions";
 import { Avatar } from "@/components/Avatar";
+import { PlanBadge } from "@/components/PlanBadge";
 import { Notice, inputClass } from "@/components/ui";
 import { formatDateTime, formatRelative } from "@/lib/datetime";
 import { COMMENT_MAX, type PostComment } from "@/lib/posts";
@@ -96,7 +97,7 @@ function CommentRow({ c, postId, viewerId, canModerate, small, onReply, onReport
       </Link>
       <div className="min-w-0 flex-1">
         <p className="text-sm whitespace-pre-line break-words">
-          <Link href={profile} className="font-semibold">{c.author.alias}</Link> {c.body}
+          <Link href={profile} className="font-semibold">{c.author.alias}</Link>{c.author.badge && <> <PlanBadge badge={c.author.badge} /></>} {c.body}
         </p>
         <div className="-ml-2 flex flex-wrap items-center text-xs text-mute">
           <time dateTime={c.created_at} title={formatDateTime(c.created_at)} className="px-2">{formatRelative(c.created_at)}</time>

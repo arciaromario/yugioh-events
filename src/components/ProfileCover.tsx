@@ -1,5 +1,7 @@
 import { Layers } from "lucide-react";
 import { colorFor } from "@/components/Avatar";
+import { PlanBadge } from "@/components/PlanBadge";
+import type { PlanColor } from "@/lib/plans";
 
 /**
  * Sangrado: en móvil la portada va de borde a borde y empieza justo bajo la app bar
@@ -35,12 +37,17 @@ export function CoverArt({ alias, url }: { alias: string; url: string | null }) 
 }
 
 /** Alias, nombre y deck sobre la portada. */
-export function CoverIdentity({ alias, displayName, deck, as: Heading = "h1" }: {
+export function CoverIdentity({ alias, displayName, deck, badge, as: Heading = "h1" }: {
   alias: string; displayName?: string | null; deck?: string | null; as?: "h1" | "p";
+  /** Verificación del plan (RF-152), sobre un círculo del fondo para que se lea encima de la foto. */
+  badge?: { name: string; color: PlanColor } | null;
 }) {
   return (
     <div className="relative px-4 pb-5">
-      <Heading className="font-logo text-4xl font-bold tracking-tight [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">{alias}</Heading>
+      <Heading className="flex items-center gap-2 font-logo text-4xl font-bold tracking-tight [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]">
+        <span className="min-w-0 break-words">{alias}</span>
+        {badge && <span className="flex shrink-0 rounded-full bg-bg p-0.5"><PlanBadge badge={badge} size="lg" /></span>}
+      </Heading>
       {displayName && <p className="text-white/90">{displayName}</p>}
       {deck && (
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm backdrop-blur-sm">
