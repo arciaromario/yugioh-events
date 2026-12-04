@@ -34,3 +34,13 @@ export function endOfTodayIso(now = new Date(), timeZone = APP_TIME_ZONE): strin
   for (let i = 0; i < 2; i++) end = midnightWall - (wallClock(end, timeZone) - end);
   return new Date(Math.max(end, now.getTime() + 3_600_000)).toISOString();
 }
+
+/** «ahora», «hace 5 min», «hace 3 h», «hace 2 d»; a partir de una semana, la fecha. */
+export function formatRelative(iso: string, now = Date.now()): string {
+  const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  if (s < 60) return "ahora";
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  if (s < 7 * 86400) return `hace ${Math.floor(s / 86400)} d`;
+  return formatDate(iso);
+}

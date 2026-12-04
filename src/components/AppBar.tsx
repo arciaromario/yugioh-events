@@ -9,15 +9,20 @@ import { Avatar } from "@/components/Avatar";
 
 /** Sección de cada ruta y, en las pantallas secundarias, a dónde vuelve la flecha. */
 const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string }[] = [
+  { match: /^\/publicaciones$/, title: "Publicaciones" },
+  { match: /^\/publicaciones\/nueva$/, title: "Nueva publicación", parent: () => "/publicaciones" },
+  { match: /^\/publicaciones\/[^/]+\/editar$/, title: "Editar publicación", parent: (p) => p.replace(/\/editar$/, "") },
+  { match: /^\/publicaciones\/[^/]+$/, title: "Publicación", parent: () => "/publicaciones" },
   { match: /^\/torneos$/, title: "Torneos" },
   { match: /^\/torneos\/nuevo$/, title: "Nuevo torneo", parent: () => "/torneos?tab=organizo" },
   { match: /^\/torneos\/[^/]+$/, title: "Torneo", parent: () => "/torneos" },
   { match: /^\/ranking$/, title: "Ranking" },
   { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },
   { match: /^\/jugadores\/[^/]+\/partidas$/, title: "Partidas", parent: (p) => p.replace(/\/partidas$/, "") },
+  { match: /^\/jugadores\/[^/]+\/publicaciones$/, title: "Publicaciones", parent: (p) => p.replace(/\/publicaciones$/, "") },
   { match: /^\/jugadores\/[^/]+\/cara-a-cara$/, title: "Cara a cara", parent: (p) => p.replace(/\/cara-a-cara$/, "") },
   { match: /^\/jugadores\/[^/]+$/, title: "Jugador", parent: () => "/jugadores" },
-  { match: /^\/cartas$/, title: "Cartas" },
+  { match: /^\/cartas$/, title: "Cartas", parent: () => "/decks" },
   { match: /^\/cartas\/[^/]+$/, title: "Carta", parent: () => "/cartas" },
   { match: /^\/decks$/, title: "Mis decks" },
   { match: /^\/decks\/nuevo$/, title: "Nuevo deck", parent: () => "/decks" },

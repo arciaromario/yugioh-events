@@ -115,7 +115,7 @@ footer{font-size:14px;color:var(--mute)}
       <h1>Extensión: red social de fotos</h1>
       <p>Una red social pequeña dentro de la app, al estilo de Instagram pero más ligera. Cada jugador sube publicaciones de una a diez fotos con un texto. Sus amigos las ven en Publicaciones, les dan me gusta, comentan y se las reenvían. No hay vídeos, historias ni mensajes privados. Seguir a alguien ya existe (RF-97). Esta fase le añade las fotos, un feed con las publicaciones de la gente que sigues y el historial de publicaciones en cada perfil.</p>
       <div class="stats" id="stats"></div>
-      <p class="note">Es solo el plan: nada de esto está programado todavía. Las decisiones de abajo son la propuesta por defecto, y las cuatro preguntas en azul hay que contestarlas antes de empezar.</p>
+      <p class="note">Programadas las fases 1 a 4 (migración <code>20270102000000_publicaciones</code>): publicar, perfil, feed, me gusta, comentarios, reenviar, avisos, denuncias y límites. Probado en local con SQL y con una prueba de punta a punta en el navegador. Las cuatro preguntas están contestadas (abajo, con la opción elegida).</p>
     </div>
     <div class="phone" aria-label="Así se vería una publicación en el feed y la cuadrícula del perfil">
       <div class="ph-bar">Publicaciones <span>Siguiendo · 12</span></div>
@@ -149,8 +149,8 @@ footer{font-size:14px;color:var(--mute)}
 
 <section class="band">
   <div class="wrap">
-    <h2>Preguntas por contestar</h2>
-    <p class="lead">Cambian lo que se programa. Cada una lleva la opción que recomiendo.</p>
+    <h2>Preguntas contestadas</h2>
+    <p class="lead">Se eligieron las cuatro opciones recomendadas el 4 de diciembre de 2026.</p>
     <div class="ask" id="ask"></div>
   </div>
 </section>
@@ -260,27 +260,45 @@ const tones=[["#1d3fbf","#e8b923"],["#3a2e8c","#f4efe2"],["#b3261e","#e8b923"],[
 document.getElementById('grid3').innerHTML=tones.map(([a,b],i)=>`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="${a}"/><rect x="${16+(i%3)*3}" y="${12+(i%2)*4}" width="24" height="34" rx="3" fill="${b}" transform="rotate(${i%2?8:-8} 30 30)"/>${i===1?'<rect x="45" y="7" width="8" height="8" rx="1" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M43 13V5h8" fill="none" stroke="#fff" stroke-width="1.5"/>':''}</svg>`).join('');
 
 const ASK=[
- ['Navegación','¿Dónde va Publicaciones?','La barra inferior ya tiene cinco huecos (Torneos · Ranking · Jugar · Cartas · Decks).',['<b>Recomendada:</b> Publicaciones ocupa el hueco de Cartas y el buscador de cartas pasa a Decks (es donde más se usa: al montar un deck). Queda Publicaciones · Torneos · Jugar · Ranking · Decks.','Que sustituya a Ranking, que pasaría al perfil.','Seis pestañas: no cabe bien a 360 px.']],
- ['Reenviar','¿Qué es exactamente reenviar?','No hay mensajes privados, así que propongo dos cosas sencillas.',['<b>Recomendada:</b> mandarla a uno o varios jugadores (les llega como aviso y abre la publicación) y además «Copiar enlace» para pasarla por WhatsApp. El enlace pide iniciar sesión.','Volver a publicarla en tu propio perfil, como un retuit (más trabajo y más ruido en el feed).']],
- ['Seguir','¿Hace falta aprobar a quién te sigue?','Ahora, en RF-97, cualquiera puede seguir a cualquiera.',['<b>Recomendada:</b> sin aprobación. Es un grupo de amigos y todo es visible solo con sesión iniciada. Para alguien molesto está bloquear.','Cuentas privadas con solicitud de seguimiento (otra tabla, otra pantalla y otro aviso).']],
- ['Reels','¿Hace falta un modo a pantalla completa?','Sin vídeo, un «reel» sería ver las fotos a pantalla completa pasando con el dedo hacia arriba.',['<b>Recomendada:</b> dejarlo como opcional (RF-140) para después del feed normal, que ya permite deslizar entre las fotos de cada publicación.','Hacerlo ya, en lugar del feed en lista.']]];
+ ['Navegación','¿Dónde va Publicaciones?','Decidido: Publicaciones ocupa el hueco de Cartas (la pestaña se llama «Fotos» porque «Publicaciones» no cabe en cinco huecos a 390 px) y el buscador de cartas se abre desde la pestaña Cartas de Decks. Barra: Fotos · Torneos · Jugar · Ranking · Decks.',['<b>Recomendada:</b> Publicaciones ocupa el hueco de Cartas y el buscador de cartas pasa a Decks (es donde más se usa: al montar un deck). Queda Publicaciones · Torneos · Jugar · Ranking · Decks.','Que sustituya a Ranking, que pasaría al perfil.','Seis pestañas: no cabe bien a 360 px.']],
+ ['Reenviar','¿Qué es exactamente reenviar?','Decidido: enviar a jugadores que sigues (les llega un aviso) y «Copiar enlace»; sin repost.',['<b>Recomendada:</b> mandarla a uno o varios jugadores (les llega como aviso y abre la publicación) y además «Copiar enlace» para pasarla por WhatsApp. El enlace pide iniciar sesión.','Volver a publicarla en tu propio perfil, como un retuit (más trabajo y más ruido en el feed).']],
+ ['Seguir','¿Hace falta aprobar a quién te sigue?','Decidido: sin aprobación, como en RF-97.',['<b>Recomendada:</b> sin aprobación. Es un grupo de amigos y todo es visible solo con sesión iniciada. Para alguien molesto está bloquear.','Cuentas privadas con solicitud de seguimiento (otra tabla, otra pantalla y otro aviso).']],
+ ['Reels','¿Hace falta un modo a pantalla completa?','Decidido: opcional, para después (RF-140).',['<b>Recomendada:</b> dejarlo como opcional (RF-140) para después del feed normal, que ya permite deslizar entre las fotos de cada publicación.','Hacerlo ya, en lugar del feed en lista.']]];
 document.getElementById('ask').innerHTML=ASK.map(([s,b,p,o])=>`<div class="q"><small>${s}</small><b>${b}</b><p>${p}</p><ul>${o.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
 const DECS=[
  ['Contenido','Solo fotos, de 1 a 10','JPG, PNG, WebP o HEIC desde la cámara o la galería. Ni vídeos ni GIF animados: se rechazan en la app y en Storage.'],
- ['Formato','Cuadrado, vertical u original','Se recorta en el móvil a 1:1 o 4:5 (o se deja tal cual), y todas las fotos de una publicación usan el mismo formato.'],
+ ['Formato','Cuadrado o vertical','Se recorta al centro en el móvil a 1:1 o 4:5, y todas las fotos de una publicación usan el mismo formato. El formato original queda para más adelante.'],
  ['Feed','Cronológico, sin algoritmo','Las publicaciones de la gente que sigues y las tuyas, de la más nueva a la más antigua, de 10 en 10.'],
  ['Visibilidad','Solo para jugadores con sesión','No hay nada público en internet. Los bloqueos funcionan en los dos sentidos: ninguno de los dos ve al otro.'],
  ['Comentarios','Con respuestas, un solo nivel','Hasta 500 caracteres. El autor puede desactivarlos en su publicación y borrar los que reciba.'],
  ['Moderación','Denunciar y ocultar','Cualquiera denuncia una publicación o un comentario, y el Admin la oculta o la borra desde su panel.'],
- ['Límites','Contra el spam, en Postgres','20 publicaciones al día, 60 comentarios por hora y 30 reenvíos por hora por jugador. Se pueden cambiar en Configuración.'],
+ ['Límites','Contra el spam, en Postgres','20 publicaciones al día, 60 comentarios por hora y 30 reenvíos por hora por jugador. Por ahora fijos en Postgres; cambiarlos desde Configuración queda pendiente.'],
  ['Editar','Texto sí, fotos no','El texto se puede editar (se marca «editado»). Para cambiar las fotos hay que borrar la publicación y subirla otra vez.']];
 document.getElementById('decs').innerHTML=DECS.map(([s,b,p])=>`<div class="dc"><small>${s}</small><b>${b}</b><p>${p}</p></div>`).join('');
 
 // Estado: done = hecho, part = parcial (algo ya existe), todo = pendiente.
 const S={
- 'RF-122':['part','Ya existen la tabla follows, el botón Seguir y el aviso new_follower (RF-97). Faltan las listas de seguidores y seguidos con buscador.'],
- 'RF-123':['part','Ya existe la tabla blocks (RF-98). Falta aplicarla a las publicaciones, los me gusta, los comentarios y los reenvíos.']};
+ 'RF-115':['done','Nueva publicación (/publicaciones/nueva): elegir varias fotos a la vez (o arrastrarlas), ordenarlas con flechas (no arrastrando), quitar y describir cada una.'],
+ 'RF-116':['done','La app solo acepta JPG, PNG, WebP o HEIC; el bucket posts solo admite WebP y JPEG de hasta 2 MB.'],
+ 'RF-117':['part','Recorte al centro a 1:1 o 4:5, 1080 px de ancho, WebP (o JPEG en Safari) por debajo de 1,9 MB y miniatura cuadrada de 360 px; se ve «Subiendo foto 2 de 5…» y, si algo falla, se borra lo subido. Falta el formato original.'],
+ 'RF-118':['done','Editar el texto (queda «editada») y los comentarios desde el menú «…»; borrar con confirmación, que borra también las fotos del bucket.'],
+ 'RF-120':['done','Sección Publicaciones en el perfil con las 9 más recientes en cuadrícula de 3 columnas (icono en las de varias fotos) y «Ver las N publicaciones» (/jugadores/[alias]/publicaciones).'],
+ 'RF-121':['part','Seguidores y seguidos ya salen en el perfil (RF-97). Faltan el número de publicaciones en la cabecera y las listas al tocar los contadores.'],
+ 'RF-122':['part','Seguir desde el perfil (RF-97). Faltan seguir desde una publicación y las listas de seguidores y seguidos con buscador.'],
+ 'RF-123':['done','Las políticas de lectura ocultan publicaciones, me gusta y comentarios con bloqueo de por medio (con una función en el esquema private, que la API no expone, para no delatar quién bloquea), y las funciones rechazan me gusta, comentarios, respuestas y reenvíos.'],
+ 'RF-124':['part','Feed cronológico de 10 en 10 con «Ver más antiguas». Faltan el scroll infinito y el aviso «Hay publicaciones nuevas».'],
+ 'RF-125':['done','Autor con enlace, carrusel con puntos y «2/5», me gusta, comentar, reenviar, número de me gusta, texto recortado a 3 líneas con «Ver más» y «Ver los N comentarios».'],
+ 'RF-126':['part','Sin publicaciones de gente que sigues, el feed invita a buscar jugadores y muestra «Descubre» con lo último de quien no sigues. Falta proponer jugadores concretos (rivales, ranking).'],
+ 'RF-127':['done','/publicaciones/[id] con todas las fotos, el texto y los comentarios; los avisos llevan a ella (y a #c-id del comentario).'],
+ 'RF-128':['done','Corazón (optimista, con aria-pressed) y doble toque en la foto. Un me gusta por jugador (clave primaria).'],
+ 'RF-130':['done','Comentar y responder (un nivel: responder a una respuesta cuelga del comentario original), hasta 500 caracteres.'],
+ 'RF-131':['done','Borran su autor, el autor de la publicación y el admin. Con respuestas queda «Comentario eliminado».'],
+ 'RF-134':['done','Hoja «Reenviar» con los jugadores que sigues; a cada uno le llega el aviso post_shared. Sin buscador por ahora.'],
+ 'RF-135':['done','«Copiar enlace» y, en el móvil, «Compartir…» con el menú del sistema.'],
+ 'RF-136':['part','Avisos post_liked (agrupado mientras no se lee), post_commented, comment_replied y post_shared en la categoría Social. Falta la mención (RF-133, opcional).'],
+ 'RF-137':['done','Denunciar desde el menú «…» o en cada comentario, con motivo. Administración → Más → Denuncias: ocultar, borrar el comentario o descartar, y volver a mostrar; queda en la bitácora.'],
+ 'RF-138':['part','Límites en Postgres: 20 publicaciones al día, 60 comentarios y 30 reenvíos por hora. Falta poder cambiarlos en Configuración.']};
 // [id, texto, sublista, opcional]
 const M=[
  ['Publicar',[
@@ -326,7 +344,7 @@ const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 const n={done:0,part:0,todo:0};all.forEach(r=>n[st(r[0])]++);
 const opt=all.filter(r=>r[3]).length;
 document.getElementById('stats').innerHTML=[[all.length,'requisitos nuevos'],[all.length-opt,'en la primera versión'],[4,'fases'],[0,'vídeos']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-115 a RF-141. ${opt} son <span class="tag">opcional</span> y pueden quedar fuera de la primera versión. Ninguno está probado todavía: los dos parciales se apoyan en lo que ya existe.`;
+document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-115 a RF-141. ${opt} son <span class="tag">opcional</span> y pueden quedar fuera de la primera versión. Probados en local: las funciones en SQL (publicar, me gusta agrupado, comentar y responder, reenviar, bloqueos, denunciar, ocultar y borrar) y una prueba de punta a punta en el navegador (<code>e2e/publicaciones.spec.ts</code>: publicar dos fotos, que un seguidor la vea, le dé me gusta y comente, avisos, perfil y borrar). Revisado en claro y oscuro a 390 px. Migración aplicada en la nube el 4 de diciembre de 2026; faltan las pruebas en producción.`;
 let filter='all';
 function render(){
   document.getElementById('rfs').innerHTML=M.map(([t,rs])=>{
@@ -336,7 +354,7 @@ function render(){
   }).join('');
   document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
 }
-document.getElementById('filters').innerHTML=[['all',`Todos (${all.length})`],['part',`Parciales (${n.part})`],['todo',`Pendientes (${n.todo})`]].map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
+document.getElementById('filters').innerHTML=[['all',`Todos (${all.length})`],['done',`Hechos (${n.done})`],['part',`Parciales (${n.part})`],['todo',`Pendientes (${n.todo})`]].map(([f,l])=>`<button type="button" data-f="${f}">${l}</button>`).join('');
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render();});
 render();
 

@@ -1,5 +1,5 @@
 import {
-  CalendarRange, Gauge, LayoutDashboard, Layers, Menu, ScrollText, Search, Settings, Swords, TrendingUp, Trophy, UsersRound,
+  CalendarRange, Flag, Gauge, Images, LayoutDashboard, Layers, Menu, ScrollText, Settings, Swords, TrendingUp, Trophy, UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,16 +30,19 @@ export type NavConfig = {
 
 export const PLAYER_NAV: NavConfig = {
   tabs: [
+    // «Fotos» en la barra (no cabe «Publicaciones» en cinco huecos a 390 px); la sección se titula Publicaciones.
+    { href: "/publicaciones", label: "Fotos", icon: Images },
     { href: "/torneos", label: "Torneos", icon: Trophy },
     { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },
-    { href: "/cartas", label: "Cartas", icon: Search },
-    { href: "/decks", label: "Decks", icon: Layers, also: ["/recetas"] },
+    // El buscador de cartas vive dentro de Decks (pestaña «Cartas»).
+    { href: "/decks", label: "Decks", icon: Layers, also: ["/recetas", "/cartas"] },
   ],
   primary: { href: "/duelos", label: "Jugar", icon: Swords, also: ["/mi-partida"] },
 };
 
 /** Secciones del panel de administración que no caben en la barra: van en «Más». */
 export const ADMIN_MORE: NavTab[] = [
+  { href: "/admin/denuncias", label: "Denuncias", icon: Flag },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
   { href: "/admin/temporadas", label: "Temporadas", icon: CalendarRange },
   { href: "/admin/elo", label: "Elo", icon: Gauge },

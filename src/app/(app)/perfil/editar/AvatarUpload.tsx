@@ -6,65 +6,24 @@ import { useState } from "react";
 import { COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { Notice } from "@/components/ui";
+import { cropToBlob, decodeImage, uploadMessage } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
 
 const SIZE = 1024; // la foto se usa como portada a todo el ancho
 const MAX_BYTES = 900 * 1024; // el bucket admite 1 MB; dejamos margen
 const PATH = "avatar"; // sin extensión: el tipo real va en el contentType
 
-/** Decodifica la foto. Si createImageBitmap falla (fotos enormes en iOS), prueba con <img>. */
-async function decode(file: File): Promise<{ source: CanvasImageSource; width: number; height: number; close: () => void }> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
-  } catch {
-    const url = URL.createObjectURL(file);
-    try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      return { source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
-    } catch {
-      URL.revokeObjectURL(url);
-      throw new Error("No se pudo leer la imagen. Prueba con otra foto en JPG o PNG.");
-    }
-  }
-}
-
-const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
-  new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
-
 /**
  * Recorta al centro y reduce a 1024×1024. Intenta WebP y, si el navegador no lo genera
  * (Safari devuelve PNG, que pesa más de 1 MB), usa JPEG. Baja la calidad hasta que quepa.
  */
 async function toSquareImage(file: File): Promise<Blob> {
-  const img = await decode(file);
-  const side = Math.min(img.width, img.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = SIZE;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff"; // fondo para PNG transparentes convertidos a JPEG
-  ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.drawImage(img.source, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
-  img.close();
-
-  const webp = await toBlob(canvas, "image/webp", 0.85);
-  if (webp?.type === "image/webp" && webp.size <= MAX_BYTES) return webp;
-  for (const quality of [0.85, 0.75, 0.6, 0.45]) {
-    const jpeg = await toBlob(canvas, "image/jpeg", quality);
-    if (jpeg && jpeg.size <= MAX_BYTES) return jpeg;
+  const img = await decodeImage(file);
+  try {
+    return (await cropToBlob(img, 1, SIZE, MAX_BYTES)).blob;
+  } finally {
+    img.close();
   }
-  throw new Error("La foto sigue pesando demasiado incluso comprimida. Prueba con otra.");
-}
-
-/** Traduce el error de Storage a un mensaje útil. */
-function uploadMessage(err: { message?: string; statusCode?: string | number } & object): string {
-  const text = `${err.statusCode ?? ""} ${err.message ?? ""}`.toLowerCase();
-  if (text.includes("413") || text.includes("too large") || text.includes("exceeded")) return "La foto pesa demasiado para subirla. Prueba con otra.";
-  if (text.includes("mime") || text.includes("415")) return "Ese formato de imagen no se admite. Prueba con una foto en JPG o PNG.";
-  if (text.includes("fetch") || text.includes("network")) return "No hay conexión. Revisa tu red e inténtalo de nuevo.";
-  return "No se pudo subir la foto. Inténtalo de nuevo.";
 }
 
 /** Subida de avatar a Supabase Storage (RF-06). */

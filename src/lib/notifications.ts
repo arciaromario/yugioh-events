@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, Bell, BookX, CalendarClock, CheckCheck, ClipboardCheck, Medal, Megaphone, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Bell, BookX, CalendarClock, CheckCheck, ClipboardCheck, Heart, Medal, Megaphone, MessageCircle, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -31,18 +31,23 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   // Perfil social (docs/insignias.html)
   achievement_earned: { icon: Medal, tone: "gold" },
   new_follower: { icon: UserPlus, tone: "brand" },
+  // Publicaciones (docs/extension-red-social.html)
+  post_liked: { icon: Heart, tone: "danger" },
+  post_commented: { icon: MessageCircle, tone: "brand" },
+  comment_replied: { icon: Reply, tone: "brand" },
+  post_shared: { icon: Send, tone: "brand" },
 };
 
 /**
  * Categorías que cada jugador puede silenciar en el móvil (Perfil → Opciones). Deben
- * coincidir con notification_category() en Postgres (migraciones 20261230000000 y 20261231000001).
+ * coincidir con notification_category() en Postgres (migraciones 20261230000000, 20261231000001 y 20270102000000).
  */
 export const PUSH_CATEGORIES = [
   { key: "partidas", label: "Mis partidas", hint: "Emparejamientos y resultados que reporta tu rival." },
   { key: "torneos", label: "Mis torneos", hint: "Recordatorio antes de empezar, plaza libre y cancelaciones." },
   { key: "duelos", label: "Duelos", hint: "Retos, respuestas y resultados de duelos amistosos." },
   { key: "recetas", label: "Recetas", hint: "Si la banlist deja ilegal una receta tuya." },
-  { key: "social", label: "Social", hint: "Insignias que ganas y jugadores que empiezan a seguirte." },
+  { key: "social", label: "Social", hint: "Insignias, nuevos seguidores y me gusta, comentarios y reenvíos de tus publicaciones." },
   { key: "novedades", label: "Novedades de la app", hint: "Cuando sale una versión nueva." },
 ] as const;
 export type PushCategory = (typeof PUSH_CATEGORIES)[number]["key"];

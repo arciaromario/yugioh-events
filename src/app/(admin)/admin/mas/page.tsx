@@ -4,6 +4,7 @@ import { ADMIN_MORE } from "@/components/nav";
 import { AreaHeader } from "@/components/ui";
 
 const HINT: Record<string, string> = {
+  "/admin/denuncias": "Publicaciones y comentarios que los jugadores han denunciado.",
   "/admin/configuracion": "Elo, formatos, rondas, límites de organizadores, duelos y cartas.",
   "/admin/temporadas": "Crear, cambiar las fechas y borrar temporadas.",
   "/admin/elo": "Recalcular el Elo y ver a quien no le cuadra con su historial.",

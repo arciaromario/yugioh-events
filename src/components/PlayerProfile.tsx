@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ChevronRight, Flame, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Flame, ImagePlus, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import type { ReactNode } from "react";
@@ -7,6 +7,8 @@ import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { EloChart } from "@/components/EloChart";
 import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
 import { SocialBar } from "@/components/SocialBar";
+import { PostGrid } from "@/components/posts/PostGrid";
+import type { PostThumb } from "@/lib/posts";
 import { buttonClass, linkClass } from "@/components/ui";
 import type { Achievement } from "@/lib/achievements";
 import type { CollectionSummary } from "@/lib/collection";
@@ -30,12 +32,14 @@ export interface ProfileExtras {
  * Perfil del jugador, solo lectura (RF-08). Lo comparten /perfil y /jugadores/[alias].
  * La edición está en su propia pantalla (/perfil/editar).
  */
-export function PlayerProfile({ data, isOwn, h2h, extras }: {
+export function PlayerProfile({ data, isOwn, h2h, extras, posts }: {
   data: PlayerProfileData;
   isOwn: boolean;
   /** Tu balance contra este jugador (solo en perfiles ajenos), con el Elo que le has ganado. */
   h2h?: { wins: number; draws: number; losses: number; eloDiff: number } | null;
   extras: ProfileExtras;
+  /** Sus publicaciones de fotos (RF-120): las más recientes y cuántas tiene. */
+  posts?: { thumbs: PostThumb[]; total: number };
 }) {
   const { profile: p, stats: s, elo, tournaments, matches, decks } = data;
   const played = s.wins + s.draws + s.losses;
@@ -77,6 +81,29 @@ export function PlayerProfile({ data, isOwn, h2h, extras }: {
           </span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
         </Link>
+      )}
+
+      {/* Publicaciones (RF-120) */}
+      {posts && (posts.total > 0 || isOwn) && (
+        <Section id="publicaciones" title="Publicaciones">
+          {posts.total === 0 ? (
+            <p className="text-sm text-mute">
+              Aún no has publicado fotos.{" "}
+              <Link href="/publicaciones/nueva" className="inline-flex items-center gap-1 font-semibold text-brand">
+                <ImagePlus aria-hidden className="size-4" /> Publica la primera
+              </Link>
+            </p>
+          ) : (
+            <>
+              <PostGrid thumbs={posts.thumbs.slice(0, 9)} label={`Publicaciones de ${p.alias}`} />
+              {posts.total > 9 && (
+                <Link href={`/jugadores/${encodeURIComponent(p.alias)}/publicaciones`} className={`${linkClass} -mt-1`}>
+                  Ver las {posts.total} publicaciones <ChevronRight aria-hidden className="size-4" />
+                </Link>
+              )}
+            </>
+          )}
+        </Section>
       )}
 
       {/* Elo */}

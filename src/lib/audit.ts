@@ -51,6 +51,10 @@ export function describeAudit(e: AuditEntry, names: Map<string, string>): string
   const who = (k: string) => (typeof d[k] === "string" ? names.get(d[k] as string) ?? "un usuario borrado" : "alguien");
   const changed = () => Object.keys(d).map((k) => FIELD[k] ?? k).join(", ");
   switch (e.action) {
+    case "post.hidden": return "Ocultó una publicación denunciada";
+    case "post.unhidden": return "Volvió a mostrar una publicación oculta";
+    case "comment.removed": return "Borró un comentario denunciado";
+    case "report.dismissed": return "Descartó una denuncia";
     case "tournament.created": return d.published ? "Creó y publicó el torneo" : "Creó el torneo como borrador";
     case "tournament.published": return "Publicó el torneo: reservas abiertas";
     case "tournament.updated": return `Editó el torneo (${changed()})`;

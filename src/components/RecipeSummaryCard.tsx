@@ -7,11 +7,12 @@ import { cardImage } from "@/lib/cards";
 import type { RecipeSummary } from "@/lib/recipes";
 
 /** Pestañas «Mis decks» | «Recetas» de la sección Decks. */
-export function DecksTabs({ active }: { active: "decks" | "recetas" }) {
+export function DecksTabs({ active }: { active: "decks" | "recetas" | "cartas" }) {
   return (
     <TabBar label="Decks" active={active} tabs={[
       { key: "decks", label: "Mis decks", href: "/decks" },
       { key: "recetas", label: "Recetas", href: "/recetas" },
+      { key: "cartas", label: "Cartas", href: "/cartas" },
     ]} />
   );
 }

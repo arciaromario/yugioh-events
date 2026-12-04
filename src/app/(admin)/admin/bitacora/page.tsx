@@ -13,6 +13,7 @@ const KINDS: { value: string; label: string; prefixes: string[] }[] = [
   { value: "configuracion", label: "Configuración", prefixes: ["settings."] },
   { value: "elo", label: "Elo", prefixes: ["elo."] },
   { value: "temporadas", label: "Temporadas", prefixes: ["season."] },
+  { value: "moderacion", label: "Moderación de publicaciones", prefixes: ["post.", "comment.", "report."] },
   { value: "traspasos", label: "Traspasos de torneos", prefixes: ["tournament.transferred"] },
   { value: "torneos", label: "Cambios en torneos", prefixes: ["tournament.", "registration.", "round.", "match.", "player.", "staff.", "structure.", "swiss."] },
 ];

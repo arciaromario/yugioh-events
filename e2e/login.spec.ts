@@ -14,7 +14,7 @@ test("un jugador entra y ve los torneos y la barra inferior", async ({ page }) =
   await login(page, "yugi@local.test");
   await expect(page).toHaveURL(/\/torneos/);
   const nav = page.getByRole("navigation", { name: "Principal" });
-  for (const tab of ["Torneos", "Ranking", "Jugar", "Cartas", "Decks"]) {
+  for (const tab of ["Fotos", "Torneos", "Ranking", "Jugar", "Decks"]) {
     await expect(nav.getByRole("link", { name: tab })).toBeVisible();
   }
 });

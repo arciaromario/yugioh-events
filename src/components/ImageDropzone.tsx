@@ -36,6 +36,8 @@ export interface ImageDropzoneProps {
    * `children` va encima (p. ej. el alias). Usa `className` para el tamaño y el sangrado.
    */
   variant?: "row" | "cover";
+  /** Permite elegir o soltar varias imágenes; `onFile` se llama con cada una, en orden. */
+  multiple?: boolean;
   className?: string;
   children?: ReactNode;
 }
@@ -51,6 +53,7 @@ export function ImageDropzone({
   maxSizeMb = 10,
   disabled = false,
   variant = "row",
+  multiple = false,
   className = "",
   children,
 }: ImageDropzoneProps) {
@@ -62,20 +65,19 @@ export function ImageDropzone({
   const [error, setError] = useState<string | null>(null);
   const inactive = disabled || busy;
 
-  async function handle(file: File | undefined) {
-    if (!file || inactive) return;
+  async function handle(list: FileList | null | undefined) {
+    const files = Array.from(list ?? []).slice(0, multiple ? undefined : 1);
+    if (!files.length || inactive) return;
     setError(null);
-    if (!accept.includes(typeOf(file))) {
-      setError(`Formato no admitido. Usa ${formats(accept)}.`);
-      return;
-    }
-    if (file.size > maxSizeMb * MB) {
-      setError(`La imagen pesa ${(file.size / MB).toFixed(1)} MB. El máximo es ${maxSizeMb} MB.`);
-      return;
-    }
     setBusy(true);
     try {
-      await onFile(file);
+      for (const file of files) {
+        if (!accept.includes(typeOf(file))) throw new Error(`Formato no admitido. Usa ${formats(accept)}.`);
+        if (file.size > maxSizeMb * MB) {
+          throw new Error(`La imagen pesa ${(file.size / MB).toFixed(1)} MB. El máximo es ${maxSizeMb} MB.`);
+        }
+        await onFile(file);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo subir la imagen. Inténtalo de nuevo.");
     } finally {
@@ -97,7 +99,7 @@ export function ImageDropzone({
     e.preventDefault();
     depth.current = 0;
     setDragging(false);
-    void handle(e.dataTransfer.files[0]);
+    void handle(e.dataTransfer.files);
   };
 
   const state = busy ? "busy" : dragging ? "dragging" : "idle";
@@ -114,15 +116,16 @@ export function ImageDropzone({
       id={id}
       type="file"
       accept={accept.join(",")}
+      multiple={multiple}
       disabled={inactive}
       className="sr-only"
-      onChange={(e) => void handle(e.target.files?.[0])}
+      onChange={(e) => void handle(e.target.files)}
     />
   );
   const instruction = (
     <>
       <span className="[@media(pointer:fine)]:hidden">Toca para elegir de tu galería o cámara.</span>
-      <span className="hidden [@media(pointer:fine)]:inline">Haz clic o arrastra una imagen aquí.</span>
+      <span className="hidden [@media(pointer:fine)]:inline">Haz clic o arrastra {multiple ? "las imágenes" : "una imagen"} aquí.</span>
     </>
   );
 
@@ -201,7 +204,7 @@ export function ImageDropzone({
 
         <span className="min-w-0">
           <span className="block font-semibold text-brand">
-            {busy ? "Subiendo…" : dragging ? "Suelta la imagen aquí" : label}
+            {busy ? "Subiendo…" : dragging ? (multiple ? "Suelta las imágenes aquí" : "Suelta la imagen aquí") : label}
           </span>
           <span className="block text-sm text-mute">
             {dragging ? "Se subirá al soltarla." : instruction}
