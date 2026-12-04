@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   Award, BookOpen, Calculator, Copy, Crown, Flame, Heart, Medal, Mountain, Shield, Swords, Ticket, TrendingUp, Trophy,
-  UserPlus, Users, Zap, type LucideIcon,
+  Undo2, UserPlus, Users, Zap, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -10,7 +10,7 @@ import {
  */
 export const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
   Award, BookOpen, Calculator, Copy, Crown, Flame, Heart, Medal, Mountain, Shield, Swords, Ticket, TrendingUp, Trophy,
-  UserPlus, Users, Zap,
+  Undo2, UserPlus, Users, Zap,
 };
 
 export type Tier = "bronce" | "plata" | "oro";
