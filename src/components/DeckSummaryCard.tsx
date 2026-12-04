@@ -14,6 +14,30 @@ export function LegalBadge({ legality, className = "" }: { legality: Legality; c
   );
 }
 
+/** Legalidad con los motivos, si no es legal (RF-53). */
+export function LegalityPanel({ legality }: { legality: Legality }) {
+  if (legality.legal) {
+    return (
+      <p className="flex items-center gap-2 rounded-xl border border-ok/40 bg-ok/5 px-3 py-2 text-sm">
+        <LegalBadge legality={legality} /> <span className="text-mute">Cumple los tamaños y la banlist TCG.</span>
+      </p>
+    );
+  }
+  return (
+    <div className="rounded-xl border border-danger/40 bg-danger/5 px-3 py-2.5">
+      <p className="flex items-center justify-between gap-2">
+        <LegalBadge legality={legality} className="text-sm" />
+        <span className="text-xs text-mute tabular-nums">
+          {legality.reasons.length} {legality.reasons.length === 1 ? "cosa que arreglar" : "cosas que arreglar"}
+        </span>
+      </p>
+      <ul className="mt-1.5 flex flex-col gap-1 pl-5 text-sm marker:text-danger list-disc">
+        {legality.reasons.map((r) => <li key={r}>{r}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 /** Fila de un deck en una lista: portada, nombre, tamaños y legalidad. */
 export function DeckSummaryCard({ deck }: { deck: DeckSummary }) {
   return (

@@ -33,7 +33,7 @@ export const PLAYER_NAV: NavConfig = {
     { href: "/torneos", label: "Torneos", icon: Trophy },
     { href: "/ranking", label: "Ranking", icon: TrendingUp, also: ["/jugadores"] },
     { href: "/cartas", label: "Cartas", icon: Search },
-    { href: "/decks", label: "Decks", icon: Layers },
+    { href: "/decks", label: "Decks", icon: Layers, also: ["/recetas"] },
   ],
   primary: { href: "/duelos", label: "Jugar", icon: Swords, also: ["/mi-partida"] },
 };
