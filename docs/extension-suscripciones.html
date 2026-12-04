@@ -320,7 +320,7 @@ const M=[
   ['RF-162','El Admin ve las solicitudes pendientes en Suscripciones y las aprueba (con el importe cobrado; si es otro plan, sustituye al actual desde hoy) o las rechaza con un motivo que ve el jugador. Queda en la bitácora.'],
   ['RF-163','Avisos plan_requested (al Admin, al pedir) y plan_request_rejected (al jugador, al rechazar). Al aprobar llega el de plan activado.']]],
  ['Perfil con pestañas',[
-  ['RF-164','Tu perfil se organiza en pestañas: Perfil, Publicaciones, Plan, Editar y Opciones. El de otro jugador: Perfil y Publicaciones. El Admin no tiene Publicaciones ni Plan.']]]];
+  ['RF-164','Tu perfil se organiza en pestañas: Perfil, Publicaciones, Plan, Editar y Opciones. El de otro jugador: Perfil y Publicaciones. El Admin no tiene Publicaciones ni Plan. Las pestañas se quedan fijas bajo la barra superior.']]]];
 
 const S={
  'RF-142':['done','Tablas plans y plan_features; editables en Administración → Suscripciones → Planes (nombre, precio, descripción y ventajas).'],
@@ -345,7 +345,7 @@ const S={
  'RF-161':['done','Tabla plan_requests, request_plan() y cancel_plan_request(); formulario en /perfil/plan dentro de WebOnly. Probado en SQL y de punta a punta.'],
  'RF-162':['done','admin_resolve_plan_request() con admin_grant_subscription; sección Solicitudes arriba en /admin/suscripciones. Probado de punta a punta (Joey pide y el Admin aprueba).'],
  'RF-163':['done','plan_requested al Admin y plan_request_rejected al jugador, con su icono.'],
- 'RF-164':['done','ProfileTabs en /perfil/layout y /jugadores/[alias]/layout; los botones Editar, Opciones y Mi plan pasan a ser pestañas.']};
+ 'RF-164':['done','ProfileTabs en /perfil/layout y /jugadores/[alias]/layout; los botones Editar, Opciones y Mi plan pasan a ser pestañas. Las pestañas se quedan fijas bajo la barra superior al desplazar.']};
 
 const all=M.flatMap(([,r])=>r);
 const st=id=>(S[id]||['todo'])[0];
