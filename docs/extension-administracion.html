@@ -223,7 +223,7 @@ const S={
  'RF-76':['done','Administración › Temporadas: crear, editar fechas y borrar.'],
  'RF-77':['done','Administración › Elo: recalcular y admin_elo_check(), que lista a quien no cuadra con su historial.'],
  'RF-78':['done','audit_log con trigger que impide editar o borrar (también a service_role); Administración › Bitácora con filtro y páginas de 50.'],
- 'RF-113':['done','/admin/usuarios/nuevo: inviteUserByEmail con la clave de servicio (solo en el servidor), rol con admin_set_role, user.invited en la bitácora y «Reenviar invitación» en la ficha si nunca ha entrado. Correo en supabase/templates/invite.html y ruta /auth/confirm.'],
+ 'RF-113':['part','/admin/usuarios/nuevo llama a la Edge Function invite-user (supabase/functions), que comprueba que quien llama es Admin activo e invita con la clave de servicio que Supabase pone dentro de la función: no hay ninguna clave en Vercel. Después, rol con admin_set_role, user.invited en la bitácora y «Reenviar invitación» en la ficha si nunca ha entrado. Correo en supabase/templates/invite.html y ruta /auth/confirm. Función desplegada en la nube y probada en local (rechaza sin sesión, a un jugador y enlaces ajenos; invita y reenvía); falta en la nube pegar la plantilla del correo y permitir /auth/confirm en las URL de redirección, y probar un envío real.'],
  'RF-114':['done','Migración 20261228000000: triggers en registrations, challenges, matches y decks rechazan a un Admin; admin_set_role no hace Admin a quien ya tiene historial; is_organizer() y create_tournament solo para organizadores. Listas de jugadores, ranking y rivales sin admins. Avisos del Admin en Administración › Avisos.']};
 const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 
