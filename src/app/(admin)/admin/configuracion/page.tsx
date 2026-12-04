@@ -4,16 +4,18 @@ import { formatDateTime } from "@/lib/datetime";
 import { loadSettings } from "@/lib/settings";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { SettingsForm } from "./SettingsForm";
+import { StorageUsage } from "./StorageUsage";
 
 /** Acción de GitHub que sincroniza el catálogo de cartas (RF-45, RF-50). */
 const SYNC_WORKFLOW = "https://github.com/arciaromario/yugioh-events/actions/workflows/sync-cards.yml";
 
-/** Configuración de la app (RF-44, RF-75): formatos, Elo, resultados, límites de organizadores, estructura y catálogo de cartas. */
+/** Configuración de la app (RF-44, RF-75, RF-138, RF-139): espacio de las fotos, formatos, Elo, resultados, límites, estructura y catálogo de cartas. */
 export default async function ConfiguracionPage() {
   const { supabase } = await getSessionProfile();
-  const [settings, { data: sync }] = await Promise.all([
+  const [settings, { data: sync }, { data: usage }] = await Promise.all([
     loadSettings(supabase),
     supabase.from("card_sync").select("*").eq("id", 1).maybeSingle(),
+    supabase.rpc("admin_storage_usage").maybeSingle<{ bytes: number; files: number }>(),
   ]);
   const numbers = new Intl.NumberFormat("es");
 
@@ -21,6 +23,7 @@ export default async function ConfiguracionPage() {
     <>
       <AreaHeader title="Configuración">Cada cambio queda en la bitácora con el valor anterior y el nuevo.</AreaHeader>
       <div className="flex max-w-2xl flex-col gap-6">
+      <StorageUsage bytes={Number(usage?.bytes ?? 0)} files={usage?.files ?? 0} limitMb={settings.storage_limit_mb} />
       <SettingsForm settings={settings} />
       <section aria-labelledby="sec-cartas" className="flex flex-col gap-3">
         <div>

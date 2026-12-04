@@ -43,6 +43,15 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   if (!(duels.challenge_ttl_hours >= 1 && duels.challenge_ttl_hours <= 336)) return { error: "Las horas para responder un reto van de 1 a 336 (dos semanas)." };
   if (!(duels.max_pending_challenges >= 1 && duels.max_pending_challenges <= 50)) return { error: "Los retos sin respuesta van de 1 a 50." };
 
+  const posts = {
+    comments_per_hour: int(form, "comments_per_hour"),
+    shares_per_hour: int(form, "shares_per_hour"),
+    storage_limit_mb: int(form, "storage_limit_mb"),
+  };
+  if (!(posts.comments_per_hour >= 1 && posts.comments_per_hour <= 1000)) return { error: "Los comentarios por hora van de 1 a 1000." };
+  if (!(posts.shares_per_hour >= 1 && posts.shares_per_hour <= 500)) return { error: "Los reenvíos por hora van de 1 a 500." };
+  if (!(posts.storage_limit_mb >= 100 && posts.storage_limit_mb <= 1048576)) return { error: "El espacio del plan va de 100 MB a 1 TB." };
+
   const maxes = form.getAll("row_max"), rounds = form.getAll("row_rounds"), tops = form.getAll("row_top");
   const table: FormatRow[] = maxes.map((m, i) => ({
     max: Number(m), rounds: Number(rounds[i]), top: Number(tops[i]) as (typeof TOP_SIZES)[number],
@@ -51,7 +60,7 @@ export async function updateSettings(_: ActionState, form: FormData): Promise<Ac
   if (tableError) return { error: tableError };
 
   // La RPC comprueba que es admin y deja en la bitácora qué cambió (RF-78).
-  const { error } = await supabase.rpc("admin_update_settings", { p_settings: { ...elo, ...duels, game_formats: formats, format_table: table } });
+  const { error } = await supabase.rpc("admin_update_settings", { p_settings: { ...elo, ...duels, ...posts, game_formats: formats, format_table: table } });
   if (error) return { error: error.message || "No se pudo guardar la configuración." };
 
   let extra = "";

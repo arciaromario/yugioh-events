@@ -104,6 +104,19 @@ export function SettingsForm({ settings }: { settings: AppSettings }) {
         </div>
       </section>
 
+      <section aria-labelledby="sec-publicaciones" className="flex flex-col gap-3 border-t border-line pt-6">
+        <div>
+          <h2 id="sec-publicaciones" className="font-display text-xl font-bold">Publicaciones</h2>
+          <p className="text-sm text-mute">Límites contra el spam, por jugador. Las publicaciones al día dependen de su plan (Suscripciones → Planes).</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Num name="comments_per_hour" label="Comentarios por hora" value={settings.comments_per_hour} min={1} max={1000} />
+          <Num name="shares_per_hour" label="Reenvíos por hora" value={settings.shares_per_hour} min={1} max={500} />
+          <Num name="storage_limit_mb" label="Espacio del plan (MB)" value={settings.storage_limit_mb} min={100} max={1048576}
+            hint="El de tu plan de Supabase: 1024 en el gratuito." />
+        </div>
+      </section>
+
       <section aria-labelledby="sec-estructura" className="flex flex-col gap-3 border-t border-line pt-6">
         <div>
           <h2 id="sec-estructura" className="font-display text-xl font-bold">Rondas y top según jugadores</h2>
