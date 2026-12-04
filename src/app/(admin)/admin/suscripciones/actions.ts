@@ -70,3 +70,12 @@ export async function updateSubscriptionSettings(_: ActionState, form: FormData)
     p_grace_days: Number(form.get("grace")), p_instructions: String(form.get("instructions") ?? ""),
   }, "Configuración guardada.");
 }
+
+/** Aprobar o rechazar una solicitud de plan (RF-162). Al aprobar se activa como a mano. */
+export async function resolvePlanRequest(id: string, approve: boolean, _: ActionState, form: FormData): Promise<ActionState> {
+  const amountRaw = String(form.get("amount") ?? "").replace(",", ".").trim();
+  const amount = amountRaw === "" ? null : Number(amountRaw);
+  if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return { error: "El importe tiene que ser un número positivo." };
+  return rpc("admin_resolve_plan_request", { p_id: id, p_approve: approve, p_amount: approve ? amount : null, p_note: String(form.get("note") ?? "") },
+    approve ? "Aprobada: plan activado y jugador avisado." : "Rechazada. Le hemos avisado.");
+}

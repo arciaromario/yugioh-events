@@ -1,14 +1,12 @@
-import { ArrowLeftRight, BadgeCheck, ChevronRight, Flame, ImagePlus, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Flame, LogOut, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import type { ReactNode } from "react";
 import { Achievements } from "@/components/Achievements";
 import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { EloChart } from "@/components/EloChart";
-import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
+import { COVER_BLEED_UNDER, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
 import { SocialBar } from "@/components/SocialBar";
-import { PostGrid } from "@/components/posts/PostGrid";
-import type { PostThumb } from "@/lib/posts";
 import type { PlanColor } from "@/lib/plans";
 import { buttonClass, linkClass } from "@/components/ui";
 import type { Achievement } from "@/lib/achievements";
@@ -33,14 +31,12 @@ export interface ProfileExtras {
  * Perfil del jugador, solo lectura (RF-08). Lo comparten /perfil y /jugadores/[alias].
  * La edición está en su propia pantalla (/perfil/editar).
  */
-export function PlayerProfile({ data, isOwn, h2h, extras, posts, badge }: {
+export function PlayerProfile({ data, isOwn, h2h, extras, badge }: {
   data: PlayerProfileData;
   isOwn: boolean;
   /** Tu balance contra este jugador (solo en perfiles ajenos), con el Elo que le has ganado. */
   h2h?: { wins: number; draws: number; losses: number; eloDiff: number } | null;
   extras: ProfileExtras;
-  /** Sus publicaciones de fotos (RF-120): las más recientes y cuántas tiene. */
-  posts?: { thumbs: PostThumb[]; total: number };
   /** Verificación de su plan de pago (RF-152). */
   badge?: { name: string; color: PlanColor } | null;
 }) {
@@ -54,26 +50,7 @@ export function PlayerProfile({ data, isOwn, h2h, extras, posts, badge }: {
       <ProfileCover profile={p} badge={badge} />
       <div className="-mt-4 flex flex-col gap-4">
         <SocialBar playerId={p.id} alias={p.alias} social={extras.social} isOwn={isOwn} />
-      {(p.bio || isOwn) && (
-        <div className="flex flex-col gap-4">
-          {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
-          {isOwn && (
-            <div className="grid grid-cols-2 gap-2 sm:flex">
-              <Link href="/perfil/editar" className={buttonClass("secondary")}>
-                <Pencil aria-hidden className="size-4" /> Editar perfil
-              </Link>
-              <Link href="/perfil/opciones" className={buttonClass("secondary")}>
-                <Settings aria-hidden className="size-4" /> Opciones
-              </Link>
-              {p.role !== "admin" && (
-                <Link href="/perfil/plan" className={`${buttonClass("secondary")} col-span-2`}>
-                  <BadgeCheck aria-hidden className="size-4" /> Mi plan
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+        {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
       </div>
 
       {h2h && (h2h.wins + h2h.draws + h2h.losses > 0) && (
@@ -91,28 +68,6 @@ export function PlayerProfile({ data, isOwn, h2h, extras, posts, badge }: {
         </Link>
       )}
 
-      {/* Publicaciones (RF-120) */}
-      {posts && (posts.total > 0 || isOwn) && (
-        <Section id="publicaciones" title="Publicaciones">
-          {posts.total === 0 ? (
-            <p className="text-sm text-mute">
-              Aún no has publicado fotos.{" "}
-              <Link href="/publicaciones/nueva" className="inline-flex items-center gap-1 font-semibold text-brand">
-                <ImagePlus aria-hidden className="size-4" /> Publica la primera
-              </Link>
-            </p>
-          ) : (
-            <>
-              <PostGrid thumbs={posts.thumbs.slice(0, 9)} label={`Publicaciones de ${p.alias}`} />
-              {posts.total > 9 && (
-                <Link href={`/jugadores/${encodeURIComponent(p.alias)}/publicaciones`} className={`${linkClass} -mt-1`}>
-                  Ver las {posts.total} publicaciones <ChevronRight aria-hidden className="size-4" />
-                </Link>
-              )}
-            </>
-          )}
-        </Section>
-      )}
 
       {/* Elo */}
       <Section id="elo" title="Elo">
@@ -368,7 +323,7 @@ function MatchRow({ m }: { m: RecentMatch }) {
 
 function ProfileCover({ profile: p, badge }: { profile: Profile; badge?: { name: string; color: PlanColor } | null }) {
   return (
-    <header className={`${COVER_BLEED} ${COVER_FRAME}`}>
+    <header className={`${COVER_BLEED_UNDER} ${COVER_FRAME}`}>
       <CoverArt alias={p.alias} url={p.avatar_url} />
       <CoverIdentity alias={p.alias} displayName={p.display_name} deck={p.favorite_deck} badge={badge} />
     </header>

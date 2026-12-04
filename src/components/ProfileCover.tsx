@@ -8,6 +8,8 @@ import type { PlanColor } from "@/lib/plans";
  * (anula el padding del main); desde 640 px queda dentro de la columna con esquinas redondeadas.
  */
 export const COVER_BLEED = "-mx-4 -mt-[var(--main-pt)] w-[calc(100%+2rem)] sm:mx-0 sm:mt-0 sm:w-full";
+/** Igual, pero debajo de algo (las pestañas del perfil): de borde a borde sin subir bajo la app bar. */
+export const COVER_BLEED_UNDER = "-mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full";
 export const COVER_FRAME = "relative flex aspect-square max-h-[60svh] flex-col justify-end overflow-hidden text-white sm:rounded-2xl";
 
 /** Fondo de la portada: la foto, o el color del jugador con su inicial en el centro. */

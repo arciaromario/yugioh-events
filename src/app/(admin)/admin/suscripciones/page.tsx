@@ -4,8 +4,10 @@ import { Avatar } from "@/components/Avatar";
 import { PlanBadge } from "@/components/PlanBadge";
 import { AreaHeader, Empty, linkClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
-import { loadPlans } from "@/lib/plans";
+import { loadBadges, loadPlans, monthsLabel } from "@/lib/plans";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { RequestActions } from "./RequestActions";
+import { ResolvedNotice } from "./ResolvedNotice";
 
 type Row = {
   id: string; user_id: string; plan_key: string; starts_at: string; ends_at: string; amount: number | null;
@@ -22,13 +24,20 @@ const monthLabel = new Intl.DateTimeFormat("es", { month: "long", year: "numeric
  */
 export default async function SuscripcionesPage() {
   const { supabase } = await getSessionProfile();
-  const [{ plans }, { data }, { data: settings }] = await Promise.all([
+  const [{ plans }, { data }, { data: settings }, { data: reqData }] = await Promise.all([
     loadPlans(supabase),
     supabase.from("subscriptions")
       .select("id, user_id, plan_key, starts_at, ends_at, amount, created_at, player:profiles!subscriptions_user_id_fkey(alias, avatar_url)")
       .is("cancelled_at", null).order("ends_at", { ascending: false }).limit(1000),
     supabase.from("app_settings").select("subscription_grace_days").eq("id", 1).single(),
+    supabase.from("plan_requests")
+      .select("id, user_id, plan_key, months, note, created_at, player:profiles!plan_requests_user_id_fkey(alias, avatar_url)")
+      .eq("status", "pending").order("created_at"),
   ]);
+  type Req = { id: string; user_id: string; plan_key: string; months: number; note: string | null; created_at: string;
+    player: { alias: string; avatar_url: string | null } | null };
+  const requests = (reqData ?? []) as unknown as Req[];
+  const requesterPlans = await loadBadges(supabase, requests.map((r) => r.user_id));
   const rows = (data ?? []) as unknown as Row[];
   const grace = (settings?.subscription_grace_days ?? 3) * DAY;
   const now = Date.now();
@@ -79,8 +88,41 @@ export default async function SuscripcionesPage() {
     <div className="flex max-w-2xl flex-col gap-8">
       <AreaHeader title="Suscripciones"
         action={<Link href="/admin/suscripciones/planes" className={linkClass}><SlidersHorizontal aria-hidden className="size-4" /> Planes</Link>}>
-        Los planes se activan y renuevan desde la ficha de cada usuario, en Usuarios.
+        Aprueba las solicitudes de los jugadores aquí, o activa y renueva planes desde la ficha de cada usuario.
       </AreaHeader>
+
+      <section aria-labelledby="sec-solicitudes" className="flex flex-col gap-3">
+        <h2 id="sec-solicitudes" className="font-display text-xl font-bold">
+          Solicitudes <span className="text-base font-normal text-mute">({requests.length})</span>
+        </h2>
+        <ResolvedNotice>
+        {requests.length === 0 ? <Empty>No hay solicitudes pendientes.</Empty> : (
+          <ul className="divide-y divide-line rounded-xl border border-line">
+            {requests.map((r) => {
+              const now_ = requesterPlans.get(r.user_id);
+              const p = plan.get(r.plan_key);
+              const renewal = now_?.key === r.plan_key;
+              return (
+                <li key={r.id} className="flex flex-col gap-3 px-4 py-3">
+                  <Link href={`/admin/usuarios/${r.user_id}`} className="flex items-center gap-3">
+                    <Avatar alias={r.player?.alias ?? "?"} url={r.player?.avatar_url ?? null} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{r.player?.alias}</span>
+                      <span className="block text-xs text-mute">
+                        {renewal ? "Renovar" : "Pide"} {p?.name} · {monthsLabel(r.months)}{p?.price_text ? ` · ${p.price_text}` : ""} · {formatDate(r.created_at)}
+                      </span>
+                      <span className="block text-xs text-mute">Ahora: {now_?.name ?? plans[0]?.name}</span>
+                    </span>
+                  </Link>
+                  {r.note && <p className="text-sm">«{r.note}»</p>}
+                  <RequestActions id={r.id} alias={r.player?.alias ?? "el jugador"} replaces={now_ && !renewal ? now_.name : null} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        </ResolvedNotice>
+      </section>
 
       <section aria-labelledby="sec-pronto" className="flex flex-col gap-3">
         <h2 id="sec-pronto" className="font-display text-xl font-bold">Vencen en 7 días o están en gracia</h2>

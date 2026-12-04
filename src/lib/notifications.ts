@@ -1,4 +1,4 @@
-import { AlertTriangle, BadgeCheck, Ban, Bell, BookX, CalendarClock, CalendarX, CheckCheck, ClipboardCheck, Heart, Medal, Megaphone, MessageCircle, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CircleX, Inbox, Ban, Bell, BookX, CalendarClock, CalendarX, CheckCheck, ClipboardCheck, Heart, Medal, Megaphone, MessageCircle, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -40,6 +40,8 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   subscription_activated: { icon: BadgeCheck, tone: "ok" },
   subscription_expiring: { icon: CalendarClock, tone: "gold" },
   subscription_expired: { icon: CalendarX, tone: "danger" },
+  plan_requested: { icon: Inbox, tone: "brand" },
+  plan_request_rejected: { icon: CircleX, tone: "danger" },
 };
 
 /**

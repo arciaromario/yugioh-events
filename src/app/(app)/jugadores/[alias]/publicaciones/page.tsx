@@ -1,11 +1,11 @@
 import { Images } from "lucide-react";
 import { notFound } from "next/navigation";
 import { PostGrid } from "@/components/posts/PostGrid";
-import { Empty, PageHeader } from "@/components/ui";
+import { Empty } from "@/components/ui";
 import { loadPlayerPosts } from "@/lib/posts";
 import { getSessionProfile } from "@/lib/supabase/server";
 
-/** Todas las publicaciones de un jugador (RF-120). */
+/** Pestaña Publicaciones del perfil de un jugador (RF-120): todas sus fotos. */
 export default async function PublicacionesJugadorPage({ params }: { params: Promise<{ alias: string }> }) {
   const { alias } = await params;
   const { supabase } = await getSessionProfile();
@@ -14,8 +14,7 @@ export default async function PublicacionesJugadorPage({ params }: { params: Pro
   const { thumbs, total } = await loadPlayerPosts(supabase, player.id, 300);
   return (
     <>
-      <PageHeader title={`Publicaciones de ${player.alias}`} />
-      <p className="mb-3 text-sm text-mute tabular-nums">{total === 1 ? "1 publicación" : `${total} publicaciones`}</p>
+      <h1 className="sr-only">Publicaciones de {player.alias}</h1>
       {total === 0 ? (
         <Empty icon={Images}>{player.alias} aún no ha publicado fotos.</Empty>
       ) : (

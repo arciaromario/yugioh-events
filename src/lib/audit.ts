@@ -90,6 +90,8 @@ export function describeAudit(e: AuditEntry, names: Map<string, string>): string
       return `Activó el plan ${d.plan} a ${who("user")} hasta el ${typeof d.ends_at === "string" ? formatDateTime(d.ends_at) : "—"}${d.amount != null ? ` (${d.amount})` : ""}`;
     case "subscription.cancelled": return `Canceló el plan ${d.plan} de ${who("user")}`;
     case "plan.updated": return `Editó el plan ${d.plan}`;
+    case "plan_request.approved": return `Aprobó la solicitud de ${who("user")}: plan ${d.plan}`;
+    case "plan_request.rejected": return `Rechazó la solicitud de ${who("user")} del plan ${d.plan}`;
     default: return e.action;
   }
 }

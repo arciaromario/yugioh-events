@@ -19,7 +19,7 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/ranking$/, title: "Ranking" },
   { match: /^\/jugadores$/, title: "Jugadores", parent: () => "/ranking" },
   { match: /^\/jugadores\/[^/]+\/partidas$/, title: "Partidas", parent: (p) => p.replace(/\/partidas$/, "") },
-  { match: /^\/jugadores\/[^/]+\/publicaciones$/, title: "Publicaciones", parent: (p) => p.replace(/\/publicaciones$/, "") },
+  { match: /^\/jugadores\/[^/]+\/publicaciones$/, title: "Jugador", parent: () => "/jugadores" },
   { match: /^\/jugadores\/[^/]+\/cara-a-cara$/, title: "Cara a cara", parent: (p) => p.replace(/\/cara-a-cara$/, "") },
   { match: /^\/jugadores\/[^/]+$/, title: "Jugador", parent: () => "/jugadores" },
   { match: /^\/cartas$/, title: "Cartas", parent: () => "/decks" },
@@ -35,10 +35,8 @@ const ROUTES: { match: RegExp; title: string; parent?: (path: string) => string 
   { match: /^\/duelos$/, title: "Jugar" },
   { match: /^\/duelos\/nuevo$/, title: "Retar", parent: () => "/duelos" },
   { match: /^\/duelos\/[^/]+$/, title: "Duelo", parent: () => "/duelos" },
-  { match: /^\/perfil\/editar$/, title: "Editar perfil", parent: () => "/perfil" },
-  { match: /^\/perfil\/opciones$/, title: "Opciones", parent: () => "/perfil" },
-  { match: /^\/perfil\/plan$/, title: "Mi plan", parent: () => "/perfil" },
-  { match: /^\/perfil$/, title: "Mi perfil" },
+  // Pestañas del perfil: todas con el mismo título y sin «atrás».
+  { match: /^\/perfil(\/(editar|opciones|plan|publicaciones))?$/, title: "Mi perfil" },
   { match: /^\/avisos$/, title: "Avisos", parent: () => "/torneos" },
 ];
 

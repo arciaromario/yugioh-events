@@ -96,3 +96,25 @@ export async function loadBadges(supabase: SupabaseClient, userIds: string[]): P
   }
   return out;
 }
+
+/** Solicitud de cambio de plan (RF-161 a RF-163). */
+export interface PlanRequest {
+  id: string;
+  plan_key: string;
+  months: number;
+  note: string | null;
+  status: "pending" | "approved" | "rejected" | "cancelled";
+  created_at: string;
+  resolved_at: string | null;
+  admin_note: string | null;
+}
+
+/** La última solicitud del jugador con sesión (la pendiente, si la hay). */
+export async function loadMyRequest(supabase: SupabaseClient, userId: string): Promise<PlanRequest | null> {
+  const { data } = await supabase.from("plan_requests")
+    .select("id, plan_key, months, note, status, created_at, resolved_at, admin_note")
+    .eq("user_id", userId).neq("status", "cancelled").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return (data as PlanRequest | null) ?? null;
+}
+
+export const monthsLabel = (m: number) => (m === 1 ? "1 mes" : m === 12 ? "1 año" : `${m} meses`);

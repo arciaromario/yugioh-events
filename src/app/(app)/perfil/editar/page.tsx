@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { COVER_BLEED } from "@/components/ProfileCover";
+import { COVER_BLEED_UNDER } from "@/components/ProfileCover";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { ROLE_LABEL, type Profile } from "@/lib/types";
 import { AvatarUpload } from "./AvatarUpload";
@@ -14,7 +14,7 @@ export default async function EditarPerfilPage() {
   return (
     <div className="flex flex-col gap-8">
       {/* La portada es la vista previa del perfil público y también la zona para cambiar la foto */}
-      <div className={`relative ${COVER_BLEED}`}>
+      <div className={`relative ${COVER_BLEED_UNDER}`}>
         <AvatarUpload userId={p.id} alias={p.alias} url={p.avatar_url} displayName={p.display_name} deck={p.favorite_deck} />
       </div>
 

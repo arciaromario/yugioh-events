@@ -1,28 +1,37 @@
-import { CalendarClock, Wallet } from "lucide-react";
+import { CalendarClock, CircleX, Hourglass, Wallet } from "lucide-react";
+import { ActionButton } from "@/components/ActionButton";
 import { PlanBadge } from "@/components/PlanBadge";
 import { WebOnly } from "@/components/WebOnly";
 import { formatDate } from "@/lib/datetime";
-import { formatFeature, loadMyPlan, loadPlans, type Plan } from "@/lib/plans";
+import { formatFeature, loadMyPlan, loadMyRequest, loadPlans, monthsLabel, type Plan } from "@/lib/plans";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { cancelPlanRequest } from "./actions";
+import { RequestPlanForm } from "./RequestPlanForm";
 
 const DAY = 86_400_000;
 
-/** Mi plan (RF-149): el plan vigente, cuándo vence, qué incluye cada plan y cómo pagar (solo en la web). */
+/**
+ * Plan (RF-149, RF-161): el plan vigente, cuándo vence, qué incluye cada plan, pedir uno
+ * y cómo pagar. Pedir y pagar solo en la web: Google Play no deja cobrar por fuera (RF-159).
+ */
 export default async function MiPlanPage() {
-  const { supabase } = await getSessionProfile();
-  const [{ plans, features }, { data: settings }] = await Promise.all([
+  const { supabase, user } = await getSessionProfile();
+  const [{ plans, features }, { data: settings }, request] = await Promise.all([
     loadPlans(supabase),
     supabase.from("app_settings").select("payment_instructions, subscription_grace_days").eq("id", 1).single(),
+    loadMyRequest(supabase, user!.id),
   ]);
   const mine = await loadMyPlan(supabase, plans);
   const visible = plans.filter((p) => p.is_active || p.key === mine.plan.key);
   const now = Date.now();
   const days = mine.ends_at ? Math.max(0, Math.ceil((Date.parse(mine.ends_at) - now) / DAY)) : null;
+  const paid = plans.filter((p) => p.key !== "free" && p.is_active);
+  const planName = (k: string) => plans.find((p) => p.key === k)?.name ?? k;
   const badge = mine.plan.color ? { name: mine.plan.name, color: mine.plan.color } : null;
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="sr-only">Mi plan</h1>
+      <h1 className="sr-only">Plan</h1>
       <section aria-labelledby="sec-actual" className="flex flex-col gap-2 rounded-2xl border border-line bg-card p-5">
         <p id="sec-actual" className="text-sm text-mute">Tu plan</p>
         <p className="flex items-center gap-2 font-display text-3xl font-bold tracking-tight">
@@ -81,10 +90,48 @@ export default async function MiPlanPage() {
         </div>
       </section>
 
+      {request?.status === "pending" && (
+        <section aria-labelledby="sec-solicitud" role="status" className="flex flex-col gap-2 rounded-2xl border border-brand/40 bg-brand/5 p-5">
+          <h2 id="sec-solicitud" className="flex items-center gap-2 font-display text-xl font-bold tracking-tight">
+            <Hourglass aria-hidden className="size-5 text-brand" /> Solicitud pendiente
+          </h2>
+          <p className="text-sm">
+            Pediste el plan {planName(request.plan_key)} por {monthsLabel(request.months)} el {formatDate(request.created_at)}.
+            Te avisaremos cuando el administrador la revise.
+          </p>
+          {request.note && <p className="text-sm text-mute">«{request.note}»</p>}
+          <div className="self-start">
+            <ActionButton small icon="cancel" label="Retirar solicitud" pendingLabel="Retirando…" action={cancelPlanRequest.bind(null, request.id)} />
+          </div>
+        </section>
+      )}
+      {request?.status === "rejected" && request.resolved_at && Date.parse(request.resolved_at) > now - 30 * DAY && (
+        <p role="status" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/5 p-3 text-sm">
+          <CircleX aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+          <span>
+            No se aprobó tu solicitud del plan {planName(request.plan_key)} ({formatDate(request.resolved_at)}).
+            {request.admin_note && ` Motivo: ${request.admin_note}`}
+          </span>
+        </p>
+      )}
+
       <WebOnly>
+        {request?.status !== "pending" && paid.length > 0 && (
+          <section aria-labelledby="sec-pedir" className="flex flex-col gap-3 rounded-2xl border border-line p-5">
+            <div>
+              <h2 id="sec-pedir" className="font-display text-xl font-bold tracking-tight">Pedir un plan</h2>
+              <p className="text-sm text-mute">
+                {mine.plan.key === "free"
+                  ? "Elige plan y duración. El administrador lo activa cuando confirme el pago."
+                  : "Renueva tu plan o cámbialo por otro. Si cambias de plan, el nuevo sustituye al actual desde que lo aprueben."}
+              </p>
+            </div>
+            <RequestPlanForm plans={paid} current={mine.plan.key} />
+          </section>
+        )}
         <section aria-labelledby="sec-pagar" className="flex flex-col gap-2 rounded-2xl border border-line p-5">
           <h2 id="sec-pagar" className="flex items-center gap-2 font-display text-xl font-bold tracking-tight">
-            <Wallet aria-hidden className="size-5 text-brand" /> Cómo activar o renovar
+            <Wallet aria-hidden className="size-5 text-brand" /> Cómo pagar
           </h2>
           <p className="whitespace-pre-line text-sm">{settings?.payment_instructions}</p>
           <p className="text-xs text-mute">

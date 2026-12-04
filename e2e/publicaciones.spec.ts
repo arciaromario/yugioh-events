@@ -72,11 +72,12 @@ test("publicar fotos, que un seguidor la vea, le dé me gusta y comente, y el au
   await joey.getByRole("button", { name: "Enviar comentario" }).click();
   await expect(joey.getByRole("listitem").filter({ hasText: "¡Qué buena mesa!" })).toBeVisible();
 
-  // Yugi recibe los dos avisos y ve su publicación en el perfil.
+  // Yugi recibe los dos avisos y ve su publicación en la pestaña Publicaciones de su perfil.
   const { data: avisos } = await s.from("notifications").select("kind").eq("user_id", authorId).like("url", `/publicaciones/${postId}%`);
   expect(avisos?.map((a) => a.kind).sort()).toEqual(["post_commented", "post_liked"]);
   await yugi.goto("/perfil");
-  await expect(yugi.getByRole("list", { name: "Publicaciones de Yugi" }).locator(`a[href="/publicaciones/${postId}"]`)).toBeVisible();
+  await yugi.getByRole("navigation", { name: "Secciones de tu perfil" }).getByRole("link", { name: /Publicaciones/ }).click();
+  await expect(yugi.getByRole("list", { name: "Mis publicaciones" }).locator(`a[href="/publicaciones/${postId}"]`)).toBeVisible();
 
   // Y la borra: desaparece con sus fotos.
   await yugi.goto(`/publicaciones/${postId}`);

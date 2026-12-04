@@ -62,7 +62,7 @@ export function SubscriptionSettingsForm({ grace, instructions }: { grace: numbe
       <label className="text-sm font-semibold">
         Cómo pagar
         <textarea name="instructions" rows={3} maxLength={500} required defaultValue={instructions} className={inputClass} />
-        <span className="mt-1 block text-xs font-normal text-mute">Sale en «Mi plan», solo en la web: la app Android no puede mostrar cómo pagar por fuera de Google Play.</span>
+        <span className="mt-1 block text-xs font-normal text-mute">Sale en la pestaña Plan del perfil, solo en la web: la app Android no puede mostrar cómo pagar por fuera de Google Play.</span>
       </label>
       <label className="text-sm font-semibold">
         Días de gracia
