@@ -16,6 +16,7 @@ export interface NewPhoto { path: string; thumb_path: string; width: number; hei
 /** Publica cuando las fotos ya están en Storage (RF-115, RF-116). */
 export async function createPost(input: {
   id: string; caption: string; aspect: PostAspect; commentsEnabled: boolean; photos: NewPhoto[];
+  tournamentId?: string | null; recipeId?: string | null;
 }): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_post", {
@@ -23,6 +24,10 @@ export async function createPost(input: {
     p_comments_enabled: input.commentsEnabled, p_photos: input.photos,
   });
   if (error) return { error: msg(error, "No se pudo publicar. Inténtalo de nuevo.") };
+  // Vínculo a un torneo o receta (RF-119). Si falla, la publicación ya está hecha: no se repite.
+  if (input.tournamentId || input.recipeId) {
+    await supabase.rpc("set_post_link", { p_post: input.id, p_tournament: input.tournamentId ?? null, p_recipe: input.recipeId ?? null });
+  }
   revalidatePath("/publicaciones");
   return {};
 }
@@ -51,6 +56,31 @@ export async function toggleLike(postId: string): Promise<{ error?: string; like
   const { data, error } = await supabase.rpc("toggle_like", { p_post: postId });
   if (error) return { error: msg(error, "No se pudo guardar tu me gusta.") };
   return data as { liked: boolean; likes: number };
+}
+
+/** Vincula la publicación a un torneo o receta, o quita el vínculo (RF-119). */
+export async function setPostLink(postId: string, tournamentId: string | null, recipeId: string | null): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_post_link", { p_post: postId, p_tournament: tournamentId, p_recipe: recipeId });
+  if (error) return { error: msg(error, "No se pudo guardar el vínculo.") };
+  revalidatePath(`/publicaciones/${postId}`);
+  return {};
+}
+
+export async function toggleCommentLike(commentId: string): Promise<{ error?: string; liked?: boolean; likes?: number }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("toggle_comment_like", { p_comment: commentId });
+  if (error) return { error: msg(error, "No se pudo guardar tu me gusta.") };
+  return data as { liked: boolean; likes: number };
+}
+
+/** Guardar o quitar de Guardadas (RF-141). */
+export async function toggleSave(postId: string): Promise<{ error?: string; saved?: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("toggle_save", { p_post: postId });
+  if (error) return { error: msg(error, "No se pudo guardar.") };
+  revalidatePath("/perfil/guardadas");
+  return { saved: Boolean(data) };
 }
 
 export async function addComment(postId: string, body: string, parentId: string | null): Promise<ActionState> {

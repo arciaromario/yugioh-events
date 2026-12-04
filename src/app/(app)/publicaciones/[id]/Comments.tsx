@@ -1,9 +1,10 @@
 "use client";
 
-import { Flag, MessageCircleOff, Reply, Send, Trash2, X } from "lucide-react";
+import { Flag, Heart, MessageCircleOff, Reply, Send, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { addComment, deleteComment } from "@/app/(app)/publicaciones/actions";
+import { addComment, deleteComment, toggleCommentLike } from "@/app/(app)/publicaciones/actions";
+import { Mentions } from "@/components/Mentions";
 import { Avatar } from "@/components/Avatar";
 import { PlanBadge } from "@/components/PlanBadge";
 import { Notice, inputClass } from "@/components/ui";
@@ -78,7 +79,20 @@ function CommentRow({ c, postId, viewerId, canModerate, small, onReply, onReport
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
+  const [like, setLike] = useState({ on: c.liked, n: c.likes_count });
   const mine = c.author.id === viewerId;
+
+  // Me gusta del comentario (RF-132), optimista como el de la publicación.
+  const toggle = () => {
+    const prev = like;
+    setLike({ on: !prev.on, n: prev.n + (prev.on ? -1 : 1) });
+    setError(undefined);
+    start(async () => {
+      const r = await toggleCommentLike(c.id);
+      if (r.error) { setLike(prev); setError(r.error); }
+      else setLike({ on: Boolean(r.liked), n: r.likes ?? prev.n });
+    });
+  };
 
   if (c.deleted) {
     return <p id={`c-${c.id}`} className="text-sm text-mute italic">Comentario eliminado.</p>;
@@ -97,7 +111,7 @@ function CommentRow({ c, postId, viewerId, canModerate, small, onReply, onReport
       </Link>
       <div className="min-w-0 flex-1">
         <p className="text-sm whitespace-pre-line break-words">
-          <Link href={profile} className="font-semibold">{c.author.alias}</Link>{c.author.badge && <> <PlanBadge badge={c.author.badge} /></>} {c.body}
+          <Link href={profile} className="font-semibold">{c.author.alias}</Link>{c.author.badge && <> <PlanBadge badge={c.author.badge} /></>} <Mentions text={c.body} />
         </p>
         <div className="-ml-2 flex flex-wrap items-center text-xs text-mute">
           <time dateTime={c.created_at} title={formatDateTime(c.created_at)} className="px-2">{formatRelative(c.created_at)}</time>
@@ -119,6 +133,14 @@ function CommentRow({ c, postId, viewerId, canModerate, small, onReply, onReport
         </div>
         <Notice state={error ? { error } : undefined} />
       </div>
+      {viewerId && (
+        <button type="button" onClick={toggle} aria-pressed={like.on}
+          aria-label={`${like.on ? "Quitar me gusta" : "Me gusta"} al comentario de ${c.author.alias}${like.n ? ` (${like.n})` : ""}`}
+          className="-mr-2 -mt-2 flex min-h-11 w-11 shrink-0 flex-col items-center justify-center rounded-full text-mute hover:text-ink">
+          <Heart aria-hidden className={`size-4 ${like.on ? "fill-current text-danger" : ""}`} />
+          {like.n > 0 && <span aria-hidden className="text-xs tabular-nums">{like.n}</span>}
+        </button>
+      )}
     </div>
   );
 }

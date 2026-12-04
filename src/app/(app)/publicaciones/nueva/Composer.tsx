@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPost, type NewPhoto } from "@/app/(app)/publicaciones/actions";
 import { ImageDropzone } from "@/components/ImageDropzone";
+import { LinkSelect, parseLink, type LinkOptions } from "@/components/posts/LinkSelect";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import { cropToBlob, decodeImage, uploadMessage } from "@/lib/image";
 import { ASPECT_RATIO, CAPTION_MAX, clampRatio, type PostAspect } from "@/lib/posts";
@@ -23,13 +24,14 @@ interface Picked { key: string; file: File; preview: string; alt: string }
  * se recorta y se reduce en el móvil (1080 px y una miniatura de 360 px) y se sube a
  * Storage; después se crea la publicación. Si algo falla, se borra lo subido.
  */
-export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: number }) {
+export function Composer({ userId, maxPhotos, linkOptions }: { userId: string; maxPhotos: number; linkOptions: LinkOptions }) {
   const router = useRouter();
   const ids = useId();
   const [photos, setPhotos] = useState<Picked[]>([]);
   const [aspect, setAspect] = useState<PostAspect>("square");
   const [caption, setCaption] = useState("");
   const [comments, setComments] = useState(true);
+  const [link, setLink] = useState("");
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   // Proporción real de la primera foto, para el formato original (RF-117).
@@ -99,7 +101,7 @@ export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: num
         out.push({ path: base, thumb_path: `${base}-t`, width: main.width, height: main.height, alt: p.alt.trim() });
       }
       setProgress("Publicando…");
-      const r = await createPost({ id: postId, caption, aspect, commentsEnabled: comments, photos: out });
+      const r = await createPost({ id: postId, caption, aspect, commentsEnabled: comments, photos: out, ...parseLink(link) });
       if (r?.error) throw new Error(r.error);
       router.push(`/publicaciones/${postId}`);
     } catch (e) {
@@ -196,6 +198,8 @@ export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: num
           onChange={(e) => setCaption(e.target.value)} placeholder="¿Qué estás jugando?" />
         <span className="mt-1 block text-right text-xs text-mute tabular-nums">{caption.length}/{CAPTION_MAX}</span>
       </label>
+
+      <LinkSelect options={linkOptions} value={link} onChange={setLink} disabled={busy} />
 
       <label className="flex min-h-12 items-center justify-between gap-4">
         <span>

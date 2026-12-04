@@ -339,7 +339,7 @@ const S={
  'RF-155':['part','Trigger notifications_plan_filter y tabla notification_kind_plans listos. Falta que decidas qué avisos son de pago.'],
  'RF-156':['done','pg_cron cada hora (send_subscription_notices) y aviso al activar.'],
  'RF-157':['done','app_settings.subscription_grace_days, 3 por defecto.'],
- 'RF-158':['todo',''],
+ 'RF-158':['done','send_admin_plans_digest() cada día a las 12:41 UTC (pg_cron resumen-planes-admin): aviso admin_plans_digest a cada Admin con los planes que vencen en 7 días (hasta 5 alias) y las solicitudes por aprobar; si no hay nada, no avisa.'],
  'RF-159':['done','«Cómo pagar» va dentro de WebOnly: no se muestra si la web se abrió desde la app Android.'],
  'RF-160':['done','create_tournament lo comprueba; Nuevo torneo muestra el aviso si falta el plan.'],
  'RF-161':['done','Tabla plan_requests, request_plan() y cancel_plan_request(); panel modal en /perfil/plan (lo abren «Elegir» y «Renovar») dentro de WebOnly, con la duración en botones (1 mes, 3, 6, 1 año). Probado en SQL y de punta a punta.'],

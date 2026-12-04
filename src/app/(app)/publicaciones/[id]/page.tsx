@@ -13,7 +13,7 @@ export default async function PublicacionPage({ params }: { params: Promise<{ id
   const post = await loadPost(supabase, id, user?.id ?? null);
   if (!post) notFound();
   const [comments, targets] = await Promise.all([
-    loadComments(supabase, post.id),
+    loadComments(supabase, post.id, user?.id ?? null),
     user ? loadShareTargets(supabase, user.id) : [],
   ]);
   const isAuthor = post.author.id === user?.id;

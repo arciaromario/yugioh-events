@@ -1,10 +1,11 @@
 "use client";
 
-import { Heart, MessageCircle, Send } from "lucide-react";
+import { Bookmark, BookOpen, Heart, MessageCircle, Send, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { loadLikers } from "@/app/(app)/jugadores/actions";
-import { toggleLike } from "@/app/(app)/publicaciones/actions";
+import { toggleLike, toggleSave } from "@/app/(app)/publicaciones/actions";
+import { Mentions } from "@/components/Mentions";
 import { PeopleSheet } from "@/components/PeopleSheet";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
@@ -26,6 +27,7 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
   const [error, setError] = useState<string>();
   const [sharing, setSharing] = useState(false);
   const [likers, setLikers] = useState(false);
+  const [saved, setSaved] = useState(post.saved);
   const [, start] = useTransition();
   const link = `/publicaciones/${post.id}`;
   const profile = `/jugadores/${encodeURIComponent(post.author.alias)}`;
@@ -38,6 +40,17 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
       const r = await toggleLike(post.id);
       if (r.error) { setLike(prev); setError(r.error); }
       else setLike({ on: Boolean(r.liked), n: r.likes ?? prev.n });
+    });
+  };
+
+  const save = () => {
+    const prev = saved;
+    setSaved(!prev); // optimista
+    setError(undefined);
+    start(async () => {
+      const r = await toggleSave(post.id);
+      if (r.error) { setSaved(prev); setError(r.error); }
+      else setSaved(Boolean(r.saved));
     });
   };
 
@@ -81,7 +94,20 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
           className="flex size-11 items-center justify-center rounded-full hover:bg-card">
           <Send aria-hidden className="size-6" />
         </button>
+        <button type="button" onClick={save} aria-pressed={saved}
+          aria-label={saved ? "Quitar de guardadas" : "Guardar"}
+          className="-mr-2.5 ml-auto flex size-11 items-center justify-center rounded-full hover:bg-card">
+          <Bookmark aria-hidden className={`size-6 ${saved ? "fill-current" : ""}`} />
+        </button>
       </div>
+      {(post.tournament || post.recipe) && (
+        <Link href={post.tournament ? `/torneos/${post.tournament.id}` : `/recetas/${post.recipe!.id}`}
+          className="-mt-1 inline-flex min-h-11 max-w-full items-center gap-2 self-start rounded-full border border-line px-3 text-sm font-semibold hover:bg-card">
+          {post.tournament ? <Trophy aria-hidden className="size-4 shrink-0 text-gold" /> : <BookOpen aria-hidden className="size-4 shrink-0 text-brand" />}
+          <span className="sr-only">{post.tournament ? "Torneo:" : "Receta:"}</span>
+          <span className="truncate">{post.tournament?.name ?? post.recipe!.title}</span>
+        </Link>
+      )}
       <Notice state={error ? { error } : undefined} />
 
       {like.n > 0 && (
@@ -92,7 +118,7 @@ export function PostCard({ post, shareTargets, full = false, headerAction }: {
       )}
       {post.caption && (
         <p className={`text-sm whitespace-pre-line ${full ? "" : "line-clamp-3"}`}>
-          <Link href={profile} className="font-semibold">{post.author.alias}</Link> {post.caption}
+          <Link href={profile} className="font-semibold">{post.author.alias}</Link> <Mentions text={post.caption} />
         </p>
       )}
       {!full && post.caption && post.caption.length > 140 && (

@@ -1,8 +1,9 @@
-import { ImagePlus, Images } from "lucide-react";
+import { Clapperboard, ImagePlus, Images } from "lucide-react";
+import Link from "next/link";
 import { Fab } from "@/components/Fab";
 import { FeedList } from "@/components/feed/FeedList";
 import { SuggestedPlayers } from "@/components/feed/SuggestedPlayers";
-import { Empty, PageHeader } from "@/components/ui";
+import { Empty, PageHeader, buttonClass } from "@/components/ui";
 import { loadFeed, loadShareTargets, loadSuggestions } from "@/lib/posts";
 import { getSessionProfile } from "@/lib/supabase/server";
 
@@ -26,7 +27,11 @@ export default async function PublicacionesPage() {
 
   return (
     <>
-      <PageHeader title="Publicaciones" />
+      <PageHeader title="Publicaciones" action={feed.posts.length > 0 && (
+        <Link href="/publicaciones/reels" className={buttonClass("secondary")}>
+          <Clapperboard aria-hidden className="size-4" /> Pantalla completa
+        </Link>
+      )} />
       <div className="flex flex-col gap-8">
         {feed.posts.length === 0 && (
           <Empty icon={Images} title="Aún no hay publicaciones">

@@ -18,10 +18,11 @@ import { setRecipePublished } from "../actions";
 import { CopyRecipe, RecipeToggles } from "./RecipeClient";
 import { Guide, RecipeCards, RecipeCover, RecipeStats, VersionHistory } from "./RecipeParts";
 import { RecipeMissing } from "./RecipeMissing";
+import { RecipeComments, type RecipeComment } from "./RecipeComments";
 
 /**
  * Una receta (RF-86 a RF-90, RF-92): guía, cartas, estadísticas, versiones y las
- * acciones para copiarla, votarla o guardarla. `?v=N` muestra una versión anterior.
+ * acciones para copiarla, votarla o guardarla, y sus comentarios (RF-91). `?v=N` muestra una versión anterior.
  */
 export default async function RecipePage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -37,7 +38,7 @@ export default async function RecipePage({ params, searchParams }: {
   const isCurrent = viewing === recipe.version;
   const mine = recipe.author_id === user?.id;
 
-  const [cardsBy, oldLegality, myDecks, record, toBuild, deckLimit] = await Promise.all([
+  const [cardsBy, oldLegality, myDecks, record, toBuild, deckLimit, comments] = await Promise.all([
     loadRecipeCards(supabase, recipe.id, viewing > 1 ? [viewing, viewing - 1] : [viewing]),
     isCurrent ? null : supabase.rpc("recipe_legality", { p_recipe: recipe.id, p_version: viewing }).then(({ data }) => data as Legality | null),
     user ? supabase.from("decks").select("id, name").eq("owner_id", user.id).order("updated_at", { ascending: false }).then(({ data }) => data ?? []) : [],
@@ -45,6 +46,10 @@ export default async function RecipePage({ params, searchParams }: {
     // Qué me falta según mi carpeta (RF-100): solo de la versión actual; un admin no juega.
     user && isCurrent && profile?.role !== "admin" ? loadRecipeMissing(supabase, recipe.id) : [],
     loadDeckLimit(supabase),
+    supabase.from("recipe_comments")
+      .select("id, body, created_at, author:profiles!recipe_comments_author_id_fkey(id, alias, avatar_url)")
+      .eq("recipe_id", recipe.id).order("created_at").limit(300)
+      .then(({ data }) => (data ?? []) as unknown as RecipeComment[]),
   ]);
   const entries = cardsBy.get(viewing) ?? [];
   const prev = viewing > 1 ? cardsBy.get(viewing - 1) ?? [] : null;
@@ -137,6 +142,9 @@ export default async function RecipePage({ params, searchParams }: {
         <h2 id="sec-ydk" className="font-display text-lg font-bold">Archivo .ydk</h2>
         <YdkExport name={recipe.title} entries={entries} />
       </section>
+
+      <RecipeComments recipeId={recipe.id} comments={comments} viewerId={user?.id ?? null}
+        canModerate={mine || profile?.role === "admin"} open={Boolean(user) && !recipe.unpublished_at} />
 
       <Link href={`/recetas?autor=${encodeURIComponent(recipe.author_alias)}`} className={linkClass}>
         Más recetas de {recipe.author_alias}

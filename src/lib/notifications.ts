@@ -1,4 +1,4 @@
-import { AlertTriangle, BadgeCheck, CircleX, Inbox, Ban, Bell, BookX, CalendarClock, CalendarX, CheckCheck, ClipboardCheck, Heart, Medal, Megaphone, MessageCircle, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, AtSign, BadgeCheck, CircleX, Inbox, Ban, Bell, BookX, CalendarClock, CalendarX, CheckCheck, ClipboardCheck, ClipboardList, Heart, Medal, Megaphone, MessageCircle, MessageSquare, Reply, Send, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -28,6 +28,7 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   app_released: { icon: Sparkles, tone: "brand" },
   // Recetas (docs/extension-jugador.html)
   recipe_illegal: { icon: BookX, tone: "danger" },
+  recipe_commented: { icon: MessageSquare, tone: "brand" },
   // Perfil social (docs/insignias.html)
   achievement_earned: { icon: Medal, tone: "gold" },
   new_follower: { icon: UserPlus, tone: "brand" },
@@ -36,24 +37,26 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   post_commented: { icon: MessageCircle, tone: "brand" },
   comment_replied: { icon: Reply, tone: "brand" },
   post_shared: { icon: Send, tone: "brand" },
+  mentioned: { icon: AtSign, tone: "brand" },
   // Suscripciones (docs/extension-suscripciones.html). Sin categoría: no se silencian.
   subscription_activated: { icon: BadgeCheck, tone: "ok" },
   subscription_expiring: { icon: CalendarClock, tone: "gold" },
   subscription_expired: { icon: CalendarX, tone: "danger" },
   plan_requested: { icon: Inbox, tone: "brand" },
   plan_request_rejected: { icon: CircleX, tone: "danger" },
+  admin_plans_digest: { icon: ClipboardList, tone: "gold" },
 };
 
 /**
  * Categorías que cada jugador puede silenciar en el móvil (Perfil → Opciones). Deben
- * coincidir con notification_category() en Postgres (migraciones 20261230000000, 20261231000001 y 20270102000000).
+ * coincidir con notification_category() en Postgres (migraciones 20261230000000, 20261231000001, 20270102000000 y 20270109000000).
  */
 export const PUSH_CATEGORIES = [
   { key: "partidas", label: "Mis partidas", hint: "Emparejamientos y resultados que reporta tu rival." },
   { key: "torneos", label: "Mis torneos", hint: "Recordatorio antes de empezar, plaza libre y cancelaciones." },
   { key: "duelos", label: "Duelos", hint: "Retos, respuestas y resultados de duelos amistosos." },
-  { key: "recetas", label: "Recetas", hint: "Si la banlist deja ilegal una receta tuya." },
-  { key: "social", label: "Social", hint: "Insignias, nuevos seguidores y me gusta, comentarios y reenvíos de tus publicaciones." },
+  { key: "recetas", label: "Recetas", hint: "Comentarios en tus recetas y si la banlist deja ilegal una de ellas." },
+  { key: "social", label: "Social", hint: "Insignias, nuevos seguidores, menciones y me gusta, comentarios y reenvíos de tus publicaciones." },
   { key: "novedades", label: "Novedades de la app", hint: "Cuando sale una versión nueva." },
 ] as const;
 export type PushCategory = (typeof PUSH_CATEGORIES)[number]["key"];

@@ -83,3 +83,21 @@ export async function toggleFavorite(recipeId: string, on: boolean): Promise<Act
   revalidatePath(`/recetas/${recipeId}`);
   return {};
 }
+
+/** Comentar una receta para preguntar o sugerir cambios (RF-91). */
+export async function addRecipeComment(recipeId: string, body: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_recipe_comment", { p_recipe: recipeId, p_body: body });
+  if (error) return { error: error.message || "No se pudo enviar el comentario." };
+  revalidatePath(`/recetas/${recipeId}`);
+  return {};
+}
+
+/** Lo borran su autor, el autor de la receta y el Admin (RF-91). */
+export async function deleteRecipeComment(recipeId: string, commentId: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_recipe_comment", { p_comment: commentId });
+  if (error) return { error: error.message || "No se pudo borrar el comentario." };
+  revalidatePath(`/recetas/${recipeId}`);
+  return {};
+}

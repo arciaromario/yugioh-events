@@ -297,9 +297,14 @@ const S={
  'RF-131':['done','Borran su autor, el autor de la publicación y el admin. Con respuestas queda «Comentario eliminado».'],
  'RF-134':['done','Hoja «Reenviar» con los jugadores que sigues; a cada uno le llega el aviso post_shared. Sin buscador por ahora.'],
  'RF-135':['done','«Copiar enlace» y, en el móvil, «Compartir…» con el menú del sistema.'],
- 'RF-136':['part','Avisos post_liked (agrupado mientras no se lee), post_commented, comment_replied y post_shared en la categoría Social. Falta la mención (RF-133, opcional).'],
+ 'RF-136':['done','Avisos post_liked (agrupado mientras no se lee), post_commented, comment_replied, post_shared y mentioned en la categoría Social.'],
  'RF-137':['done','Denunciar desde el menú «…» o en cada comentario, con motivo. Administración → Más → Denuncias: ocultar, borrar el comentario o descartar, y volver a mostrar; queda en la bitácora.'],
  'RF-138':['done','Comentarios y reenvíos por hora en app_settings (comments_per_hour, shares_per_hour), editables en Configuración → Publicaciones y con su cambio en la bitácora; las publicaciones al día dependen del plan (ventaja posts.per_day). Migración 20270107000000_limites_y_espacio.'],
+ 'RF-119':['done','Desplegable «Vincular a un torneo o receta» al publicar y al editar: torneos en los que jugaste u organizas y tus recetas publicadas (set_post_link lo comprueba). Sale como chip con trofeo o libro bajo las fotos.'],
+ 'RF-132':['done','Corazón en cada comentario con su número (toggle_comment_like, comment_likes y post_comments.likes_count), optimista. Sin aviso, para no llenar la campana.'],
+ 'RF-133':['done','@alias enlaza al perfil en pies de foto y comentarios (componente Mentions). Triggers en posts y post_comments avisan al mencionado (mentioned), como mucho 10 por texto, sin repetir al editar ni a quien ya recibe «comentó» o «respondió», y sin bloqueos.'],
+ 'RF-140':['done','«Pantalla completa» en Publicaciones abre /publicaciones/reels: una publicación por pantalla sobre fondo negro, se pasa hacia arriba y entre fotos hacia los lados, con me gusta, comentarios y carga de más al llegar al final.'],
+ 'RF-141':['done','Marcador en cada publicación (toggle_save, post_saves, privada) y pestaña Guardadas en tu perfil con la cuadrícula.'],
  'RF-139':['done','Configuración muestra «Espacio de las fotos»: lo que ocupa el bucket posts (admin_storage_usage) frente al espacio del plan de Supabase, editable (1024 MB por defecto), con aviso desde el 80 % y el 95 %.']};
 // [id, texto, sublista, opcional]
 const M=[
