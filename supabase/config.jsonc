@@ -296,6 +296,18 @@
         "invite": {
           "subject": "Te han invitado a Yugioh Events",
           "content_path": "./supabase/templates/invite.html"
+        },
+        "magic_link": {
+          "subject": "Tu enlace para entrar en Yugioh Events",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "email_change": {
+          "subject": "Confirma tu nuevo email en Yugioh Events",
+          "content_path": "./supabase/templates/email_change.html"
+        },
+        "reauthentication": {
+          "subject": "Tu código de verificación de Yugioh Events",
+          "content_path": "./supabase/templates/reauthentication.html"
         }
       },
 
