@@ -299,7 +299,8 @@ const S={
  'RF-135':['done','«Copiar enlace» y, en el móvil, «Compartir…» con el menú del sistema.'],
  'RF-136':['part','Avisos post_liked (agrupado mientras no se lee), post_commented, comment_replied y post_shared en la categoría Social. Falta la mención (RF-133, opcional).'],
  'RF-137':['done','Denunciar desde el menú «…» o en cada comentario, con motivo. Administración → Más → Denuncias: ocultar, borrar el comentario o descartar, y volver a mostrar; queda en la bitácora.'],
- 'RF-138':['part','Límites en Postgres: 20 publicaciones al día, 60 comentarios y 30 reenvíos por hora. Falta poder cambiarlos en Configuración.']};
+ 'RF-138':['done','Comentarios y reenvíos por hora en app_settings (comments_per_hour, shares_per_hour), editables en Configuración → Publicaciones y con su cambio en la bitácora; las publicaciones al día dependen del plan (ventaja posts.per_day). Migración 20270107000000_limites_y_espacio.'],
+ 'RF-139':['done','Configuración muestra «Espacio de las fotos»: lo que ocupa el bucket posts (admin_storage_usage) frente al espacio del plan de Supabase, editable (1024 MB por defecto), con aviso desde el 80 % y el 95 %.']};
 // [id, texto, sublista, opcional]
 const M=[
  ['Publicar',[
