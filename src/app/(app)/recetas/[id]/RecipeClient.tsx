@@ -4,6 +4,7 @@ import { Bookmark, Copy, Heart } from "lucide-react";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import type { ActionState } from "@/app/actions";
 import { FabAction } from "@/components/FabAction";
+import { ABOVE_BOTTOM_NAV } from "@/components/nav";
 import { Notice, buttonClass } from "@/components/ui";
 import { YdkExport } from "@/components/YdkExport";
 import type { Zone } from "@/lib/domain/decks";
@@ -96,8 +97,8 @@ export function CopyRecipe({ recipeId, version, full, decks, name, entries }: {
   });
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 z-30" style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) + 1rem)" }}>
-      <div className="mx-auto flex max-w-xl flex-col items-end gap-2 px-4">
+    <div className="pointer-events-none fixed inset-x-0 z-30" style={{ bottom: `var(--fab-bottom, ${ABOVE_BOTTOM_NAV})` }}>
+      <div className="mx-auto flex max-w-[var(--fab-max,36rem)] flex-col items-end gap-2 px-4">
         {open ? (
           <div role="dialog" aria-modal="false" aria-labelledby={`${id}-t`}
             className="pointer-events-auto flex max-h-[70dvh] w-full flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-bg p-4 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)]">
