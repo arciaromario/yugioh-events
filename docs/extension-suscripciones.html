@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extensión: suscripciones</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: plan de las suscripciones, para revisar antes de programar
+   IDEA una sola regla en Postgres (¿qué permite tu plan?) y el Admin como caja: cobra fuera y activa con fecha de fin
+   PICTURE un móvil con la pantalla «Mi plan»: plan, vencimiento y lo que incluye
+   COLOUR mismo sistema que requisitos.html: blanco, tinta, azul reverso de carta #1d3fbf, oro #c99a06
+   TYPE Space Grotesk + Inter
+   LAYOUT resumen a la izquierda y móvil a la derecha; decisiones; requisitos filtrables; modelo y pantallas; avisos; fases; móvil apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f16);--ink:light-dark(#14121a,#eceaf4);--mute:light-dark(#5a5868,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--blue:light-dark(#1d3fbf,#7d97ff);--blueBg:light-dark(#1d3fbf,#1a2766);--gold:light-dark(#8a6800,#e8b923);--goldBg:light-dark(#fff6d6,#2b2410);--card:light-dark(#f5f6fb,#161827);--green:light-dark(#11743f,#5fd38d);--greenBg:light-dark(#e3f6ea,#10291b);--red:light-dark(#a3241b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:18px;margin:22px 0 8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--blueBg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero p{max-width:62ch;color:#dfe5ff;font-size:17px;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid #e8b923;padding-top:8px}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px;color:#c9d2ff}
+.note{font-size:14px;color:#c9d2ff;margin-top:14px}
+.phone{justify-self:center;width:min(100%,330px);border-radius:34px;background:#ffffff;color:#14121a;border:8px solid #0b0d1c;overflow:hidden;box-shadow:0 0 0 1px #3a4170}
+.ph-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #e3e2ea;font:700 15px "Space Grotesk",sans-serif}
+.ph-bar span{font:600 12px Inter,sans-serif;color:#5b34e6}
+.post-h{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px "Space Grotesk",sans-serif;flex-shrink:0}
+.post-h b{font-size:13.5px}
+.post-h small{color:#5a5868;margin-left:auto;white-space:nowrap}
+.photo{display:block;width:100%;aspect-ratio:4/5;background:#142a8a}
+.dots{display:flex;justify-content:center;gap:4px;padding-top:7px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#c9c7d4}.dots i:first-child{background:#5b34e6}
+.acts{display:flex;gap:14px;align-items:center;padding:4px 12px 2px}
+.acts svg{width:24px;height:24px}
+.acts .sv{margin-left:auto}
+.meta{padding:2px 12px 12px;font-size:13px;line-height:1.45}
+.hero .meta p{margin:2px 0;max-width:none;font-size:13px;color:#14121a}
+.hero .meta .m{color:#5a5868}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-top:1px solid #e3e2ea}
+.grid3 svg{display:block;width:100%;aspect-ratio:1}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 10px}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px;margin-top:14px}
+.dc{background:var(--goldBg);border-radius:10px;padding:14px 16px}
+.dc small{display:block;font-size:13px;font-weight:600;color:var(--gold)}
+.dc b{display:block;font:700 18px/1.25 "Space Grotesk",sans-serif;margin:2px 0 6px}
+.dc p{margin:0;font-size:14.5px}
+.ask{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:14px;margin-top:14px}
+.q{border:2px solid var(--blue);border-radius:10px;padding:14px 16px}
+.q small{display:block;font-size:13px;font-weight:600;color:var(--blue)}
+.q b{display:block;font:700 18px/1.25 "Space Grotesk",sans-serif;margin:2px 0 6px}
+.q p{margin:0 0 6px;font-size:14.5px}
+.q ul{margin:0;padding-left:18px;font-size:14.5px}
+.q li{margin:3px 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.filters button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mod{border-top:1px solid var(--line);padding-top:6px;margin-top:26px}
+.mod h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod h3 small{font:600 13px Inter,sans-serif;color:var(--mute)}
+.rf{display:grid;grid-template-columns:4.6em minmax(0,1fr) 6.6em;grid-template-areas:"id text state";gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rf code{grid-area:id;font:600 13px/1.9 "Space Grotesk",monospace;color:var(--blue);white-space:nowrap}
+.rf div{grid-area:text;font-size:15.5px}
+.rf .state{grid-area:state}
+.rf ul{margin:4px 0 0;padding-left:18px}
+.rf .why{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.state{justify-self:end;align-self:start;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap;margin-top:3px}
+.state.done{background:var(--greenBg);color:var(--green)}
+.state.part{background:var(--goldBg);color:var(--gold)}
+.state.todo{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap;background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td code,p code,li code{font:600 13.5px "Space Grotesk",monospace;color:var(--blue);overflow-wrap:anywhere}
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px;margin-top:14px}
+.scr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.scr b{font-family:"Space Grotesk",sans-serif;font-size:18px;color:var(--blue)}
+.scr code{display:block;margin:2px 0 6px}
+.scr ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.scr li{margin:4px 0}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px;margin-top:14px}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;border-top:4px solid var(--blue)}
+.phase.opt{border-top-color:var(--line)}
+.phase b{font-family:"Space Grotesk",sans-serif;font-size:19px}
+.phase small{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:2px 0 6px}
+.phase ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.phase li{margin:4px 0}
+.fine{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fine li{margin:8px 0;font-size:15px}
+ol.acc li{margin:6px 0}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.rf{grid-template-columns:auto 1fr;grid-template-areas:"id state" "text text";gap:2px 10px}.rf .state{justify-self:start}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;font-weight:600;color:var(--mute)}}
+.tier{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,4.6em);font-size:13px;border-top:1px solid #e3e2ea}
+.tier span{padding:7px 6px;border-bottom:1px solid #e3e2ea;text-align:center}.tier span:nth-child(4n+1){text-align:left;padding-left:12px}
+.tier .h{font-weight:700;color:#5a5868;font-size:12px}.tier .on{color:#11743f;font-weight:700}.tier .off{color:#a3241b}
+.plan{padding:14px 12px 12px}.plan small{display:block;color:#5a5868;font-size:12px}.plan b{font:700 22px "Space Grotesk",sans-serif;color:#5b34e6}
+.plan p{margin:4px 0 0;font-size:13px;color:#14121a}.pill{display:inline-block;background:#fff6d6;color:#8a6800;font-weight:700;font-size:11.5px;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cta{margin:10px 12px 14px;border-radius:10px;background:#5b34e6;color:#fff;text-align:center;font:600 14px Inter,sans-serif;padding:11px}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.y{color:var(--green);font-weight:700}.n{color:var(--red)}
+.warn{border-left:4px solid var(--gold);background:var(--goldBg);border-radius:6px;padding:12px 16px;margin-top:14px;font-size:15px}
+</style>
+<body>
+
+<section class="band hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>Extensión: suscripciones</h1>
+      <p>Planes de pago para saber qué jugadores pagan y darles ventajas: publicar fotos, tener más de 3 decks, recibir ciertos avisos y lo que decidamos después. El cobro se hace fuera de la app (efectivo, transferencia…) y el Admin activa el plan con su fecha de fin. Cuando vence, no se borra nada: lo creado se conserva y solo deja de poder crear por encima del límite.</p>
+      <div class="stats" id="stats"></div>
+      <p class="note">Propuesta para revisar. Aún no hay nada programado. Hoy nadie en producción pasa de 3 decks (el máximo es 1), así que el límite no le quita nada a nadie.</p>
+    </div>
+    <div class="phone" aria-label="Así se vería la pantalla Mi plan de un jugador con el plan Básico">
+      <div class="ph-bar">Mi plan <span>Perfil</span></div>
+      <div class="plan"><small>Tu plan</small><b>Básico</b><span class="pill">Activo</span><p>Hasta el 4 de marzo de 2027 · quedan 90 días</p></div>
+      <div class="tier">
+        <span class="h">Ventaja</span><span class="h">Gratis</span><span class="h">Básico</span><span class="h">Pro</span>
+        <span>Publicar fotos</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
+        <span>Fotos por publicación</span><span>—</span><span>4</span><span>10</span>
+        <span>Decks</span><span>3</span><span>10</span><span>Sin límite</span>
+        <span>Avisos extra</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
+        <span>Distintivo en el perfil</span><span class="off">No</span><span class="on">Sí</span><span class="on">Sí</span>
+      </div>
+      <div class="cta">Cómo renovar</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Decidido</h2>
+    <p class="lead">Lo que ya contestaste.</p>
+    <div class="decs" id="decs"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Preguntas abiertas</h2>
+    <p class="lead">Necesito estas respuestas antes de programar. Cada una lleva una opción recomendada.</p>
+    <div class="ask" id="ask"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Ventajas por plan</h2>
+    <p class="lead">Propuesta inicial. Todo se podrá cambiar desde Administración → Configuración → Planes: activar o quitar una ventaja de un plan, o cambiar un número, sin desplegar. «—» significa que no aplica.</p>
+    <div class="scroll"><table class="matrix stack"><thead><tr><th>Ventaja</th><th>Gratis</th><th>Básico</th><th>Pro</th><th>Clave</th></tr></thead><tbody id="matrix"></tbody></table></div>
+    <h3>Ideas para más adelante</h3>
+    <p class="lead">Candidatas a ventaja de pago. Las marcamos cuando decidas.</p>
+    <ul id="ideas"></ul>
+    <h3>Lo que recomiendo no cobrar</h3>
+    <p class="lead">Rompería la competición entre amigos o la parte básica de la app.</p>
+    <ul id="nopay"></ul>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Avisos según el plan</h2>
+    <p class="lead">Propuesta: los avisos de torneos y duelos siempre llegan a todos, porque sin ellos no se puede jugar. Los avisos marcados «Plan» solo se crean para quien tiene la ventaja «Avisos extra». Si no la tiene, el aviso no se guarda, así que al suscribirse no le aparecen los antiguos.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>kind</th><th>Qué avisa</th><th>Propuesta</th></tr></thead><tbody id="kinds"></tbody></table></div>
+    <h3>Avisos nuevos del propio sistema</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>kind</th><th>Cuándo y a quién</th><th>Título y texto</th></tr></thead><tbody id="avisos"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Requisitos</h2>
+    <p class="lead" id="rflead"></p>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por estado"></div>
+    <div id="rfs"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Pantallas</h2>
+    <div class="screens" id="screens"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Modelo de datos</h2>
+      <p class="lead">Una migración nueva. Las reglas viven en Postgres, como el resto de la app: la interfaz solo esconde botones, pero quien decide es la base de datos.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Tabla</th><th>Columnas</th><th>Notas</th></tr></thead><tbody id="model"></tbody></table></div>
+    </div>
+    <div>
+      <h2>Funciones</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Función</th><th>Qué hace</th></tr></thead><tbody id="rpcs"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Fases</h2>
+    <div class="phases" id="phases"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Riesgos</h2>
+    <div class="warn"><b>Google Play.</b> La app Android (TWA) está en Google Play, y Play exige usar su sistema de cobro para ventajas digitales dentro de la app. Tampoco deja poner enlaces ni instrucciones para pagar por fuera. Propuesta: en la app Android, «Mi plan» muestra el plan y sus ventajas pero no el texto «Cómo pagar» ni los avisos de «hazte Premium». Eso solo se ve en la web.</div>
+    <div class="fine" style="margin-top:14px"><ul id="risks"></ul></div>
+  </div>
+</section>
+
+<section class="band"><div class="wrap"><footer>Yugioh Events · plan de suscripciones · fuente: <code>docs/extension-suscripciones.html</code></footer></div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+
+const DECS=[
+ ['Cobro','Manual, lo activa el Admin','Te pagan como acordéis y activas el plan desde Administración → Usuarios con fecha de fin, importe y nota. Sin pasarela ni comisiones. Se puede añadir pago online después sin rehacer el modelo.'],
+ ['Al vencer','Se conserva, en solo lectura','No se borra ni se oculta nada. Las publicaciones siguen visibles y los decks de más se pueden ver, editar y usar en torneos, pero no crear otros nuevos por encima del límite ni publicar hasta renovar.'],
+ ['Planes','Varios niveles','Gratis más los planes de pago que quieras (propuesta: Básico y Pro). Cada plan tiene su orden. Si un jugador tuviera dos activos, vale el más alto.'],
+ ['Límites','Configurables desde Admin','Una tabla de ventajas por plan editable en Configuración, con historial en la bitácora. Así añadimos o cambiamos ventajas sin desplegar.']];
+document.getElementById('decs').innerHTML=DECS.map(([s,b,p])=>`<div class="dc"><small>${s}</small><b>${b}</b><p>${p}</p></div>`).join('');
+
+const ASK=[
+ ['Planes','¿Cómo se llaman, cuánto cuestan y cuánto duran?','El precio es solo informativo (no se cobra en la app). El Admin elige la duración al activar.',['<b>Recomendada:</b> Gratis, Básico y Pro, con precio mensual y duraciones de 1, 3, 6 y 12 meses.','Otros nombres más «Yu-Gi-Oh!» (por ejemplo Duelista y Campeón) o un solo nivel de pago para empezar.']],
+ ['Avisos','¿Qué avisos son de pago?','La tabla «Avisos según el plan» lleva una propuesta. Dime cuáles cambiarías.',['<b>Recomendada:</b> de pago los sociales de menor importancia (me gusta, nuevo seguidor, reenvíos, retos abiertos, insignias) y los avisos nuevos que vayamos creando. Siempre gratis todo lo de torneos y duelos, y los comentarios.','Solo de pago los avisos nuevos que se creen a partir de ahora.']],
+ ['Publicar','¿Sin plan se puede comentar y dar me gusta?','Publicar sería de pago. Falta decidir el resto de la red social.',['<b>Recomendada:</b> sí. Todos ven, comentan, dan me gusta y reenvían, así hay público para quien publica.','No: toda la red social es de pago.']],
+ ['Visible','¿Los demás ven quién tiene plan?','Un distintivo junto al alias en el perfil, el ranking y las publicaciones.',['<b>Recomendada:</b> sí, como ventaja del plan, y que cada jugador pueda ocultarlo en Opciones.','No, el plan es privado (solo lo ven el jugador y el Admin).']],
+ ['Gracia','¿Hay días de gracia al vencer?','Para que no pierda las ventajas el mismo día si te paga con retraso.',['<b>Recomendada:</b> 3 días de gracia, configurables, con aviso 7 días y 1 día antes de vencer.','Sin gracia: vence a la hora exacta.']],
+ ['Organizadores','¿Organizar torneos depende del plan?','Hoy lo da el rol Organizador, que asigna el Admin.',['<b>Recomendada:</b> no, sigue siendo un rol aparte. Organizar beneficia a todo el grupo.','Sí: el plan Pro incluye organizar torneos.']]];
+document.getElementById('ask').innerHTML=ASK.map(([s,b,p,o])=>`<div class="q"><small>${s}</small><b>${b}</b><p>${p}</p><ul>${li(o)}</ul></div>`).join('');
+
+// [ventaja, gratis, básico, pro, clave, nota]
+const MX=[
+ ['Publicar fotos','No','Sí','Sí','posts.publish','Lo publicado antes se conserva al vencer.'],
+ ['Fotos por publicación','—','4','10','posts.max_photos',''],
+ ['Publicaciones al día','—','5','20','posts.per_day','Hoy es 20 para todos (antispam).'],
+ ['Decks','3','10','Sin límite','decks.max','Se cuentan todos los decks del jugador.'],
+ ['Recetas publicadas','1','5','Sin límite','recipes.max',''],
+ ['Avisos extra','No','Sí','Sí','notifications.extra','Ver la tabla de avisos.'],
+ ['Distintivo en el perfil','No','Sí','Sí','profile.badge','Color según el plan.']];
+const cell=v=>v==='Sí'?'<span class="y">Sí</span>':v==='No'?'<span class="n">No</span>':esc(v);
+document.getElementById('matrix').innerHTML=MX.map(([a,g,b,p,k,n])=>`<tr><td data-l="Ventaja">${esc(a)}${n?`<span class="why" style="display:block;font-size:13px;color:var(--mute)">${esc(n)}</span>`:''}</td><td data-l="Gratis">${cell(g)}</td><td data-l="Básico">${cell(b)}</td><td data-l="Pro">${cell(p)}</td><td data-l="Clave"><code>${k}</code></td></tr>`).join('');
+
+document.getElementById('ideas').innerHTML=li([
+ 'Estadísticas avanzadas: tu Elo en el tiempo, porcentaje de victorias por arquetipo y contra cada rival.',
+ 'Cartas en la colección y en «Busco» por encima de un límite (fase de colección).',
+ 'Exportar decks a imagen o a .ydk, y descargar el historial de partidas.',
+ 'Marco de avatar, colores del perfil o fondo de perfil con una carta.',
+ 'Más retos abiertos a la vez.',
+ 'Fotos en formato original (sin recorte), reels y guardados (RF-140 y RF-141).',
+ 'Avisos nuevos: torneo publicado, alguien a quien sigues publica, una carta de tu lista «Busco» aparece en «Tengo», resumen semanal.']);
+document.getElementById('nopay').innerHTML=li([
+ 'Apuntarse a torneos, reportar resultados, el Elo y el ranking: si se pagan, el ranking deja de ser justo.',
+ 'Prioridad en la lista de espera de los torneos.',
+ 'Los avisos de rondas, resultados, duelos y retos recibidos.',
+ 'Ver publicaciones, perfiles, decks ajenos y el buscador de cartas.']);
+
+// [kind, qué, propuesta] — p: pago / g: gratis
+const K=[
+ ['round_paired','Nueva ronda emparejada','g'],['result_reported · result_resolved','Resultados de torneo','g'],['waitlist_promoted','Entras desde la lista de espera','g'],['tournament_cancelled','Torneo cancelado','g'],['tournament_reminder','Recordatorio de torneo','g'],
+ ['challenge_received · accepted · declined · cancelled · expired','Retos de duelo dirigidos a ti','g'],['duel_reported · confirmed · disputed · resolved · cancelled','Resultados de duelos','g'],
+ ['open_challenge','Alguien publica un reto abierto','p'],['new_follower','Nuevo seguidor','p'],['post_liked','Me gusta en tu publicación','p'],['post_shared','Te reenvían una publicación','p'],
+ ['post_commented · comment_replied','Comentarios y respuestas','g'],['achievement_earned','Insignia ganada','p'],['recipe_illegal','Tu receta deja de ser legal','g'],['app_released','Versión nueva de la app','g']];
+document.getElementById('kinds').innerHTML=K.map(([a,b,c])=>`<tr><td data-l="kind"><code>${esc(a)}</code></td><td data-l="Qué avisa">${esc(b)}</td><td data-l="Propuesta">${c==='p'?'<b>Plan</b> (Avisos extra)':'Todos'}</td></tr>`).join('');
+
+const AV=[
+ ['subscription_activated','El Admin activa o renueva tu plan. Al jugador.','«Ya tienes el plan Pro» · «Hasta el 4 de marzo. Mira lo que incluye.»'],
+ ['subscription_expiring','7 días y 1 día antes de vencer (pg_cron). Al jugador.','«Tu plan Pro vence en 7 días» · «Lo que creaste se conserva; renueva para seguir publicando.»'],
+ ['subscription_expired','Al terminar la gracia. Al jugador.','«Tu plan Pro ha vencido» · «Sigues teniendo todo lo que creaste.»'],
+ ['subscriptions_due','Resumen diario al Admin si hay planes que vencen en 7 días.','«3 planes vencen esta semana» · alias de los jugadores']];
+document.getElementById('avisos').innerHTML=AV.map(([a,b,c])=>`<tr><td data-l="kind"><code>${a}</code></td><td data-l="Cuándo y a quién">${esc(b)}</td><td data-l="Título y texto">${esc(c)}</td></tr>`).join('');
+
+// [id, texto, opcional]
+const M=[
+ ['Planes y ventajas',[
+  ['RF-142','Planes configurables: nombre, descripción, precio informativo, orden y si está activo. «Gratis» es el plan de quien no tiene ninguno.'],
+  ['RF-143','Tabla de ventajas por plan (sí/no o un número, sin límite si está vacío), editable por el Admin en Configuración → Planes, con cada cambio en la bitácora.'],
+  ['RF-144','Una sola función en Postgres decide qué permite el plan de cada jugador, y la usan las RPC, los triggers y las políticas. La interfaz solo lo refleja.']]],
+ ['Gestión del Admin',[
+  ['RF-145','En la ficha del usuario, sección Suscripción: activar un plan con duración (1, 3, 6 o 12 meses o hasta una fecha), importe pagado y nota; renovar (suma desde la fecha de fin actual), cambiar de plan y cancelar.'],
+  ['RF-146','Historial de suscripciones de cada jugador (quién la activó, fechas, importe, nota). Todo queda en la bitácora.'],
+  ['RF-147','Pantalla Suscripciones en Administración: activas, que vencen en 7 días y vencidas, con búsqueda y lo cobrado por mes.'],
+  ['RF-148','Texto «Cómo pagar» configurable (por ejemplo, a quién pagar y cómo), que ven los jugadores en la web.']]],
+ ['Jugador',[
+  ['RF-149','Pantalla Mi plan desde el perfil: plan actual, fecha de fin, días que quedan, lo que incluye y comparativa con los demás planes.'],
+  ['RF-150','Al chocar con un límite (cuarto deck, publicar sin plan) se explica qué plan lo permite, con enlace a Mi plan, en lugar de un error genérico.'],
+  ['RF-151','Al vencer se conserva todo: lo creado sigue visible y usable; solo se impide crear por encima del límite.'],
+  ['RF-152','Distintivo del plan junto al alias en perfil, ranking y publicaciones, que el jugador puede ocultar.',1]]],
+ ['Ventajas iniciales',[
+  ['RF-153','Publicar fotos solo con la ventaja posts.publish; fotos por publicación y publicaciones al día según el plan.'],
+  ['RF-154','Número máximo de decks y de recetas según el plan, comprobado en Postgres al crear o importar.'],
+  ['RF-155','Avisos extra: los kinds marcados como de pago solo se crean para quien tiene la ventaja. Se marcan en una tabla que edita el Admin.']]],
+ ['Avisos y vencimiento',[
+  ['RF-156','Avisos subscription_activated, subscription_expiring (7 días y 1 día antes) y subscription_expired, en una categoría nueva «Suscripción» que no se puede desactivar.'],
+  ['RF-157','Días de gracia configurables tras la fecha de fin.'],
+  ['RF-158','Resumen diario al Admin con los planes que vencen en 7 días.',1]]],
+ ['Android',[
+  ['RF-159','En la app de Google Play no se muestran instrucciones de pago ni llamadas a suscribirse (política de Play); sí el plan y sus ventajas.']]]];
+
+const all=M.flatMap(([,r])=>r);
+const opt=all.filter(r=>r[2]).length;
+document.getElementById('stats').innerHTML=[[3,'planes propuestos'],[7,'ventajas iniciales'],[all.length,'requisitos nuevos'],[0,'pasarelas de pago']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-142 a RF-159. ${opt} son <span class="tag">opcional</span>. Todos pendientes hasta que apruebes el plan.`;
+document.getElementById('filters').remove();
+document.getElementById('rfs').innerHTML=M.map(([t,rs])=>`<div class="mod"><h3>${t}<small>${rs[0][0]} a ${rs[rs.length-1][0]}</small></h3>${rs.map(([id,tx,op])=>`<div class="rf"><code>${id}</code><span class="state todo">Pendiente</span><div>${esc(tx)}${op?'<span class="tag">opcional</span>':''}</div></div>`).join('')}</div>`).join('');
+
+const SCR=[
+ ['Mi plan','/perfil/plan',['Plan, vencimiento y días que quedan (RF-149)','Comparativa de planes','«Cómo pagar», solo en la web (RF-148, RF-159)']],
+ ['Ficha de usuario','/admin/usuarios/[id]',['Sección Suscripción: activar, renovar, cambiar, cancelar (RF-145)','Historial con importes (RF-146)']],
+ ['Suscripciones','/admin/suscripciones',['Activas, vencen pronto, vencidas (RF-147)','Cobrado por mes']],
+ ['Planes','/admin/configuracion/planes',['Planes y su orden (RF-142)','Matriz de ventajas editable (RF-143)','Avisos de pago (RF-155)']],
+ ['Límites en la app','decks, publicaciones…',['Mensaje con el plan que lo permite (RF-150)','FAB «Publicar» lleva a Mi plan si no tienes la ventaja']]];
+document.getElementById('screens').innerHTML=SCR.map(([t,r,l])=>`<div class="scr"><b>${t}</b><code>${r}</code><ul>${li(l)}</ul></div>`).join('');
+
+const MODEL=[
+ ['plans','key, name, description, price_text, sort, is_active','«free» existe siempre y no se puede borrar.'],
+ ['features','key, name, kind (flag · limit), description','Catálogo de ventajas; las nuevas llegan por migración.'],
+ ['plan_features','plan_key, feature_key, value (int, null = sin límite)','En flag: 1 sí, 0 no. Lo edita el Admin.'],
+ ['subscriptions','id, user_id, plan_key, starts_at, ends_at, amount, note, created_by, cancelled_at, created_at','Historial completo; renovar añade una fila. Solo el Admin escribe; el jugador lee las suyas.'],
+ ['notification_kinds_paid','kind','Kinds que solo reciben quienes tienen notifications.extra.'],
+ ['app_settings','+ subscription_grace_days, payment_instructions','Gracia y texto «Cómo pagar».']];
+document.getElementById('model').innerHTML=MODEL.map(([a,b,c])=>`<tr><td data-l="Tabla"><code>${a}</code></td><td data-l="Columnas">${esc(b)}</td><td data-l="Notas">${esc(c)}</td></tr>`).join('');
+
+const RPCS=[
+ ['private.plan_of(user)','El plan activo más alto (contando la gracia) o «free».'],
+ ['private.entitlement(user, feature)','El valor de la ventaja para ese jugador. La usan los triggers de decks, recetas y avisos y create_post.'],
+ ['my_plan()','Plan, fin y ventajas del jugador con sesión, para la interfaz.'],
+ ['admin_grant_subscription(user, plan, months | until, amount, note)','Activa o renueva (desde el fin actual si sigue activo) y avisa al jugador.'],
+ ['admin_cancel_subscription(id) · admin_update_plan_features(...)','Cancelar y editar la matriz, con bitácora.'],
+ ['Trigger en decks y recipes','Antes de insertar, cuenta los del jugador y compara con su límite.'],
+ ['Trigger en notifications','Descarta los kinds de pago si el destinatario no tiene la ventaja.']];
+document.getElementById('rpcs').innerHTML=RPCS.map(([a,b])=>`<tr><td data-l="Función"><code>${esc(a)}</code></td><td data-l="Qué hace">${esc(b)}</td></tr>`).join('');
+
+const PH=[
+ ['Fase 1','Base y Admin','RF-142 a RF-146, RF-149',['Migración: planes, ventajas, suscripciones','Activar, renovar y cancelar desde la ficha','Pantalla Mi plan'],0],
+ ['Fase 2','Ventajas','RF-150, RF-151, RF-153 a RF-155, RF-159',['Publicar y decks según el plan','Avisos de pago','Mensajes de límite y Android sin llamadas a pagar'],0],
+ ['Fase 3','Vencimientos y panel','RF-147, RF-148, RF-156, RF-157',['Avisos de vencimiento con pg_cron','Pantalla Suscripciones','Planes editables en Configuración'],0],
+ ['Después','Opcionales','RF-152, RF-158',['Distintivo en el perfil','Resumen al Admin','Ventajas nuevas de la lista de ideas'],1]];
+document.getElementById('phases').innerHTML=PH.map(([a,b,c,l,o])=>`<div class="phase${o?' opt':''}"><b>${a} · ${b}</b><small>${c}</small><ul>${li(l)}</ul></div>`).join('');
+
+document.getElementById('risks').innerHTML=[
+ ['Olvidar renovar a quien pagó','Avisos de vencimiento al jugador y al Admin, gracia configurable y la lista «vencen en 7 días».'],
+ ['Saltarse el límite desde la API','Los límites viven en Postgres (triggers y RPC), no solo en la interfaz.'],
+ ['El Admin juega gratis','El Admin no juega; si un día lo hiciera, se activa un plan como a cualquiera.'],
+ ['Pago online más adelante','El modelo ya separa planes y suscripciones: Stripe o Play solo crearían filas en subscriptions desde un webhook.'],
+ ['Datos personales','Importes y notas solo los ve el Admin (RLS); el jugador ve su plan y fechas.']].map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('');
+}
+</script>
+</body>
+</html>
