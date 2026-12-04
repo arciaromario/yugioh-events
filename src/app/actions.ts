@@ -191,3 +191,14 @@ export async function disputeResult(matchId: string): Promise<ActionState> {
   revalidatePath("/mi-partida");
   return { ok: "Resultado disputado. Lo revisarán los organizadores del torneo." };
 }
+
+// ── Deck de la inscripción (RF-95) ──
+export async function setRegistrationDeck(tournamentId: string, deckId: string | null): Promise<ActionState> {
+  const uuid = /^[0-9a-f-]{36}$/i;
+  if (!uuid.test(tournamentId) || (deckId && !uuid.test(deckId))) return { error: "Ese deck no existe." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_registration_deck", { p_tournament: tournamentId, p_deck: deckId });
+  if (error) return { error: error.message };
+  revalidatePath(`/torneos/${tournamentId}`);
+  return { ok: deckId ? "Deck guardado." : "Deck quitado." };
+}

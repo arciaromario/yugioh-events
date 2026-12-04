@@ -73,6 +73,10 @@ export default async function CaraACaraPage({ params, searchParams }: {
               </div>
               <p className="-mt-3 text-center text-sm text-mute">
                 {played} {played === 1 ? "partida" : "partidas"} · juegos {h2h.gamesFor}-{h2h.gamesAgainst}
+                {" · "}
+                <span className={`font-semibold tabular-nums ${h2h.eloDiff > 0 ? "text-ok" : h2h.eloDiff < 0 ? "text-danger" : ""}`}>
+                  {h2h.eloDiff > 0 ? "+" : h2h.eloDiff < 0 ? "−" : "±"}{Math.abs(h2h.eloDiff)}
+                </span> de Elo para {a.alias}
               </p>
               <section aria-labelledby="sec-h2h" className="flex flex-col gap-2">
                 <h2 id="sec-h2h" className="font-display text-lg font-bold">Partidas entre ellos</h2>

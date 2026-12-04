@@ -137,3 +137,13 @@ export async function adminResolveDuel(challengeId: string, matchId: string, p1:
 export async function adminVoidDuel(challengeId: string, matchId: string): Promise<ActionState> {
   return call("admin_void_duel", { p_match: matchId }, challengeId, "Duelo anulado.");
 }
+
+/** El deck con el que jugaste un duelo (RF-95); null lo quita. */
+export async function setMatchDeck(challengeId: string, matchId: string, deckId: string | null): Promise<ActionState> {
+  if (deckId && !UUID.test(deckId)) return { error: "Ese deck no existe." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_match_deck", { p_match: matchId, p_deck: deckId });
+  if (error) return { error: error.message };
+  revalidatePath(`/duelos/${challengeId}`);
+  return { ok: deckId ? "Deck guardado." : "Deck quitado." };
+}

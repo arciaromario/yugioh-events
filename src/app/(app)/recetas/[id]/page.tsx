@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { LegalityPanel } from "@/components/DeckSummaryCard";
+import { RecordLine } from "@/components/RecordLine";
 import { YdkExport } from "@/components/YdkExport";
 import { buttonClass, linkClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
@@ -10,6 +11,7 @@ import type { Legality } from "@/lib/decks";
 import { MAX_DECKS } from "@/lib/decks";
 import { diffVersions } from "@/lib/domain/recipes";
 import { loadCardsById, loadRecipe, loadRecipeCards } from "@/lib/recipes";
+import type { WLD } from "@/lib/social";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { setRecipePublished } from "../actions";
 import { CopyRecipe, RecipeToggles } from "./RecipeClient";
@@ -33,10 +35,11 @@ export default async function RecipePage({ params, searchParams }: {
   const isCurrent = viewing === recipe.version;
   const mine = recipe.author_id === user?.id;
 
-  const [cardsBy, oldLegality, myDecks] = await Promise.all([
+  const [cardsBy, oldLegality, myDecks, record] = await Promise.all([
     loadRecipeCards(supabase, recipe.id, viewing > 1 ? [viewing, viewing - 1] : [viewing]),
     isCurrent ? null : supabase.rpc("recipe_legality", { p_recipe: recipe.id, p_version: viewing }).then(({ data }) => data as Legality | null),
     user ? supabase.from("decks").select("id, name").eq("owner_id", user.id).order("updated_at", { ascending: false }).then(({ data }) => data ?? []) : [],
+    supabase.rpc("recipe_record", { p_recipe: recipe.id }).then(({ data }) => data as (WLD & { decks: number }) | null),
   ]);
   const entries = cardsBy.get(viewing) ?? [];
   const prev = viewing > 1 ? cardsBy.get(viewing - 1) ?? [] : null;
@@ -98,6 +101,12 @@ export default async function RecipePage({ params, searchParams }: {
           Estás viendo la versión {viewing}. <Link href={`/recetas/${recipe.id}`} className="font-semibold text-brand underline underline-offset-2">Ver la actual (v{recipe.version})</Link>
         </p>
       )}
+
+      <RecordLine
+        record={record}
+        extra={record && record.decks > 1 ? `entre ${record.decks} decks` : undefined}
+        empty="Aún sin partidas registradas con esta receta ni con sus copias."
+      />
 
       <LegalityPanel legality={legality} />
 

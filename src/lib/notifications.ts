@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, Bell, BookX, CheckCheck, ClipboardCheck, Megaphone, Sparkles, Swords, Ticket, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Bell, BookX, CheckCheck, ClipboardCheck, Medal, Megaphone, Sparkles, Swords, Ticket, UserPlus, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -27,6 +27,9 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   app_released: { icon: Sparkles, tone: "brand" },
   // Recetas (docs/extension-jugador.html)
   recipe_illegal: { icon: BookX, tone: "danger" },
+  // Perfil social (docs/insignias.html)
+  achievement_earned: { icon: Medal, tone: "gold" },
+  new_follower: { icon: UserPlus, tone: "brand" },
 };
 
 const TONE_CLASS: Record<Tone, string> = {
