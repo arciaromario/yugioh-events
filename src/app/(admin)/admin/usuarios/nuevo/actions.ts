@@ -1,22 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/app/actions";
+import { appOrigin } from "@/lib/origin";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { isAdmin, type UserRole } from "@/lib/types";
 
 const ROLES: UserRole[] = ["player", "organizer", "admin"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") || host?.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 /**
  * Invita a una persona (RF-113): Auth crea la cuenta y le manda un correo para elegir su
@@ -44,7 +37,7 @@ export async function inviteUser(_prev: ActionState, form: FormData): Promise<Ac
   }
   const { data, error } = await service.auth.admin.inviteUserByEmail(email, {
     data: { alias },
-    redirectTo: `${await origin()}/auth/confirm?next=/nueva-contrasena`,
+    redirectTo: `${await appOrigin()}/auth/confirm?next=/nueva-contrasena`,
   });
   if (error || !data.user) {
     const exists = /already|registered|exists/i.test(error?.message ?? "");
@@ -56,7 +49,8 @@ export async function inviteUser(_prev: ActionState, form: FormData): Promise<Ac
     const { error: roleError } = await supabase.rpc("admin_set_role", { p_user: userId, p_role: role });
     if (roleError) return { error: `Invitación enviada, pero no se pudo poner el rol: ${roleError.message}` };
   }
-  await supabase.rpc("admin_record_invite", { p_user: userId, p_role: role });
+  const { error: logError } = await supabase.rpc("admin_record_invite", { p_user: userId, p_role: role });
+  if (logError) return { error: `Invitación enviada, pero no quedó en la bitácora: ${logError.message}` };
 
   revalidatePath("/admin", "layout");
   redirect(`/admin/usuarios/${userId}?invitado=1`);
@@ -75,7 +69,7 @@ export async function resendInvite(userId: string, email: string): Promise<Actio
   const service = createServiceClient();
   if (!service) return { error: "Falta configurar la clave de servicio de Supabase en el servidor (SUPABASE_SERVICE_ROLE_KEY)." };
   const { error } = await service.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${await origin()}/auth/confirm?next=/nueva-contrasena`,
+    redirectTo: `${await appOrigin()}/auth/confirm?next=/nueva-contrasena`,
   });
   if (error) return { error: `No se pudo reenviar: ${error.message}` };
   return { ok: "Invitación reenviada." };
