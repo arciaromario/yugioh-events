@@ -172,3 +172,11 @@ export async function loadShareTargets(supabase: SupabaseClient, viewerId: strin
   return ((data ?? []) as unknown as { p: { id: string; alias: string; avatar_url: string | null } }[])
     .map((x) => x.p).sort((a, b) => a.alias.localeCompare(b.alias, "es"));
 }
+
+/** A quién seguir (RF-126): con quien más has jugado y, después, los mejores del ranking. */
+export interface Suggestion { id: string; alias: string; avatar_url: string | null; games: number; elo_rank: number }
+
+export async function loadSuggestions(supabase: SupabaseClient, limit = 8): Promise<Suggestion[]> {
+  const { data } = await supabase.rpc("suggested_follows", { p_limit: limit });
+  return (data ?? []) as Suggestion[];
+}

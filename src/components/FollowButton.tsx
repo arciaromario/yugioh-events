@@ -28,7 +28,7 @@ export function FollowButton({ playerId, alias, following, onChange }: {
   };
 
   return (
-    <span className="flex shrink-0 flex-col items-end">
+    <span className="relative flex shrink-0 flex-col items-end">
       <button type="button" aria-pressed={on} onClick={toggle}
         aria-label={on ? `Dejar de seguir a ${alias}` : `Seguir a ${alias}`}
         className={`${buttonClass(on ? "secondary" : "primary")} min-h-11 px-3 text-sm`}>

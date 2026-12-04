@@ -83,3 +83,22 @@ export async function reportContent(postId: string, commentId: string | null, re
   if (error) return { error: msg(error, "No se pudo enviar la denuncia.") };
   return { ok: "Gracias. El admin lo revisará." };
 }
+
+/** Página siguiente del feed, para el desplazamiento infinito (RF-124). */
+export async function loadFeedPage(page: number) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { loadFeed } = await import("@/lib/posts");
+  return loadFeed(supabase, user.id, Math.min(Math.max(Math.floor(page), 1), 500));
+}
+
+/** Cuántas publicaciones de otros hay desde `since` (aviso «Hay publicaciones nuevas», RF-124). */
+export async function countNewPosts(since: string): Promise<number> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || Number.isNaN(Date.parse(since))) return 0;
+  const { count } = await supabase.from("posts").select("id", { count: "exact", head: true })
+    .gt("created_at", since).neq("author_id", user.id).is("hidden_at", null);
+  return count ?? 0;
+}
