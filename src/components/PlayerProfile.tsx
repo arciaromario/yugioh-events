@@ -1,4 +1,4 @@
-import { ChevronRight, Flame, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Flame, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import type { ReactNode } from "react";
@@ -9,6 +9,7 @@ import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/
 import { SocialBar } from "@/components/SocialBar";
 import { buttonClass, linkClass } from "@/components/ui";
 import type { Achievement } from "@/lib/achievements";
+import type { CollectionSummary } from "@/lib/collection";
 import { formatDate } from "@/lib/datetime";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
 import type { PlayerRecord, SocialState, WLD } from "@/lib/social";
@@ -20,6 +21,8 @@ export interface ProfileExtras {
   achievements: Achievement[];
   social: SocialState;
   deckRecords: Map<string, WLD>;
+  /** Resumen de su carpeta y cambios posibles conmigo (RF-99, RF-100); null si no aplica. */
+  collection?: CollectionSummary | null;
 }
 
 
@@ -156,6 +159,9 @@ export function PlayerProfile({ data, isOwn, h2h, extras }: {
           </ul>
         )}
       </Section>
+      {/* Carpeta (RF-99, RF-100) */}
+      {extras.collection && <CollectionSection c={extras.collection} isOwn={isOwn} />}
+
       {/* Torneos */}
       <Section id="torneos" title="Torneos">
         <dl className="grid grid-cols-3 gap-2">
@@ -245,6 +251,29 @@ function RecordTable({ r }: { r: PlayerRecord }) {
         <span>Mejor racha: <span className="font-semibold tabular-nums">{r.best_streak} {r.best_streak === 1 ? "victoria" : "victorias"}</span></span>
       </p>
     </div>
+  );
+}
+
+function CollectionSection({ c, isOwn }: { c: CollectionSummary; isOwn: boolean }) {
+  const trades = c.they_have + c.they_want;
+  return (
+    <Section id="carpeta" title="Carpeta">
+      <dl className="grid grid-cols-2 gap-2">
+        <Figure label={isOwn ? "Cartas que tienes" : "Cartas que tiene"} value={c.have} />
+        <Figure label={isOwn ? "Cartas que buscas" : "Cartas que busca"} value={c.want} />
+        {!isOwn && <Figure label="Te puede dar" value={c.they_have} dot="bg-ok" />}
+        {!isOwn && <Figure label="Le puedes dar" value={c.they_want} dot="bg-brand" />}
+      </dl>
+      {isOwn ? (
+        <Link href="/cartas/carpeta" className={linkClass}>Ver mi carpeta</Link>
+      ) : trades > 0 ? (
+        <Link href="/cartas/carpeta?ver=cambios" className={`${linkClass} inline-flex items-center gap-1.5`}>
+          <ArrowLeftRight aria-hidden className="size-4" /> Ver cambios posibles
+        </Link>
+      ) : (
+        <p className="text-sm text-mute">Por ahora no tenéis cartas para cambiar.</p>
+      )}
+    </Section>
   );
 }
 
