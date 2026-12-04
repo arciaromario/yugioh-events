@@ -10,7 +10,7 @@ export default async function NuevoRetoPage({ searchParams }: { searchParams: Pr
   const { rival, abierto } = await searchParams;
   const { supabase, user, profile } = await getSessionProfile();
   const [{ data: players }, { data: decks }, { data: settings }] = await Promise.all([
-    supabase.from("profiles").select("id, alias, elo").eq("is_active", true).neq("id", user!.id).order("alias"),
+    supabase.from("profiles").select("id, alias, elo").eq("is_active", true).neq("role", "admin").neq("id", user!.id).order("alias"),
     supabase.from("decks").select("id, name").eq("owner_id", user!.id).order("updated_at", { ascending: false }),
     supabase.from("app_settings").select("duel_weekly_cap, challenge_ttl_hours").maybeSingle(),
   ]);

@@ -11,7 +11,7 @@ import { eloRangeLabel, loadDuel, phaseOf, scoreFor, type DuelPlayer } from "@/l
 import { getSessionProfile } from "@/lib/supabase/server";
 import { DeckPicker } from "@/components/DeckPicker";
 import { setMatchDeck } from "../actions";
-import { AdminDuelPanel, DuelActions } from "../DuelActions";
+import { DuelActions } from "../DuelActions";
 import { phaseLabel } from "../DuelRow";
 
 /** Detalle de un duelo: jugadores, formato, estado, resultado y acciones (RF-79 a RF-85, RF-101). */
@@ -24,14 +24,11 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
   const me = user!.id;
   const playing = me === d.from.id || me === d.to?.id;
   const phase = phaseOf(d, playing ? me : d.to ? null : me);
-  // Visto desde fuera (un admin, o un reto abierto ajeno), se cuenta desde quien retó.
+  // Visto desde fuera (un reto abierto ajeno o un duelo de otros), se cuenta desde quien retó.
   const viewer = playing ? me : d.from.id;
   const left = d.from.id === viewer ? d.from : d.to;
   const right = d.from.id === viewer ? d.to : d.from;
   const s = scoreFor(d, viewer);
-  const isAdmin = profile?.role === "admin";
-  // Un admin que no juega solo decide un duelo con resultado reportado o en disputa (RF-82).
-  const canDecide = isAdmin && profile.is_active && !playing && (d.match?.status === "reported" || d.match?.status === "disputed");
   const fits = (d.eloMin === null || (profile?.elo ?? 0) >= d.eloMin) && (d.eloMax === null || (profile?.elo ?? 0) <= d.eloMax);
 
   // ¿Hay un gestor con dos móviles abierto en este duelo? (RF-102)
@@ -98,10 +95,10 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
         </Link>
       )}
 
-      {((d.message && (playing || isAdmin || phase === "open")) || shownDecks.length > 0) && (
+      {((d.message && (playing || phase === "open")) || shownDecks.length > 0) && (
         <div className="flex flex-col gap-3">
           {/* El mensaje del reto es para quien juega (o, en un reto abierto, para quien puede aceptarlo). */}
-          {d.message && (playing || isAdmin || phase === "open") && (
+          {d.message && (playing || phase === "open") && (
             <blockquote className="border-l-2 border-brand pl-3">
               <p className="whitespace-pre-line">{d.message}</p>
               <footer className="mt-1 text-xs text-mute">{d.from.alias}</footer>
@@ -143,10 +140,6 @@ export default async function DuelPage({ params }: { params: Promise<{ id: strin
       )}
 
       {summary && d.to && <DuelSummaryCard summary={summary} names={[d.from.alias, d.to.alias]} />}
-
-      {canDecide && d.match && d.to && (
-        <AdminDuelPanel challengeId={d.id} matchId={d.match.id} bestOf={d.bestOf} p1={d.from.alias} p2={d.to.alias} />
-      )}
     </div>
   );
 }

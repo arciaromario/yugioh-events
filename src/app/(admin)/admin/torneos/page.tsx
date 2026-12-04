@@ -21,7 +21,7 @@ export default async function AdminTorneosPage({ searchParams }: { searchParams:
   const { supabase, profile } = await getSessionProfile();
   const [all, { data: orgs }] = await Promise.all([
     loadManagedTournaments(supabase, { userId: profile!.id, onlyMine: false, statuses: STATUSES.includes(estado as TournamentStatus) ? [estado] : undefined }),
-    supabase.from("profiles").select("id, alias").in("role", ["organizer", "admin"]).eq("is_active", true).order("alias"),
+    supabase.from("profiles").select("id, alias").eq("role", "organizer").eq("is_active", true).order("alias"),
   ]);
   const organizers = (orgs ?? []) as { id: string; alias: string }[];
   const tournaments = organizador ? all.filter((t) => t.owner?.id === organizador) : all;

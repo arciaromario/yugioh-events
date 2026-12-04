@@ -1,21 +1,26 @@
-import { ExternalLink } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/ActionButton";
 import { Avatar } from "@/components/Avatar";
 import { StatusPill } from "@/components/StatusPill";
-import { Empty, linkClass } from "@/components/ui";
+import { Empty } from "@/components/ui";
 import { formatDateTime } from "@/lib/datetime";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { ROLE_LABEL, type Profile, type TournamentStatus } from "@/lib/types";
 import { UserActions } from "../UserActions";
+import { resendInvite } from "../nuevo/actions";
 
 type Account = { id: string; email: string | null; providers: string[]; created_at: string; last_sign_in_at: string | null };
 
 const PROVIDER: Record<string, string> = { email: "Email y contraseña", google: "Google" };
 
 /** Ficha de un usuario (RF-73): cuenta, rol, Elo y torneos, con las acciones de admin. */
-export default async function UsuarioPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function UsuarioPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ invitado?: string }>;
+}) {
   const { id } = await params;
+  const { invitado } = await searchParams;
   const { supabase, user } = await getSessionProfile();
   const [{ data: p }, { data: accounts }, { data: regs }, { data: staff }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", id).maybeSingle<Profile & { created_at: string }>(),
@@ -33,6 +38,12 @@ export default async function UsuarioPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="flex flex-col gap-8">
+      {invitado && (
+        <p role="status" className="flex items-start gap-2 rounded-lg border border-ok/40 bg-ok/10 p-3 text-sm">
+          <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
+          Invitación enviada a {account?.email ?? "su correo"}. Cuando elija su contraseña podrá entrar.
+        </p>
+      )}
       <header className="flex items-center gap-4">
         <Avatar alias={p.alias} url={p.avatar_url} size={64} />
         <div className="min-w-0">
@@ -40,9 +51,6 @@ export default async function UsuarioPage({ params }: { params: Promise<{ id: st
           <p className="text-sm text-mute">
             {ROLE_LABEL[p.role]}{p.is_active ? "" : " · cuenta desactivada"}{me ? " · eres tú" : ""}
           </p>
-          <Link href={`/jugadores/${encodeURIComponent(p.alias)}`} className={linkClass}>
-            Perfil público <ExternalLink aria-hidden className="size-4" />
-          </Link>
         </div>
       </header>
 
@@ -55,6 +63,13 @@ export default async function UsuarioPage({ params }: { params: Promise<{ id: st
           <dt className="text-mute">Último acceso</dt><dd>{account?.last_sign_in_at ? formatDateTime(account.last_sign_in_at) : "Nunca"}</dd>
           <dt className="text-mute">Elo</dt><dd className="tabular-nums">{p.elo} (máximo {p.peak_elo}) · {p.matches_played} partidas</dd>
         </dl>
+        {account?.email && !account.last_sign_in_at && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-mute">Aún no ha entrado nunca. Si no le llegó el correo o le caducó el enlace, reenvíale la invitación.</p>
+            <ActionButton small icon="send" label="Reenviar invitación" pendingLabel="Enviando…"
+              action={resendInvite.bind(null, p.id, account.email)} />
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="sec-acciones" className="flex flex-col gap-3">

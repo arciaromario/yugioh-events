@@ -3,19 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { appOrigin } from "@/lib/origin";
 import { createClient, getSessionProfile } from "@/lib/supabase/server";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
-
-/** Origen público de la app (para los enlaces de los correos). */
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") || host?.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 // ── Autenticación (RF-01..03) ──
 export async function signIn(_: ActionState, form: FormData): Promise<ActionState> {
@@ -34,7 +27,7 @@ export async function signInWithGoogle(_: ActionState, form: FormData): Promise<
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${await origin()}/auth/callback?next=/torneos` },
+    options: { redirectTo: `${await appOrigin()}/auth/callback?next=/torneos` },
   });
   if (error || !data.url) {
     console.error("signInWithGoogle falló", { message: error?.message, hasUrl: Boolean(data.url) });
@@ -50,7 +43,7 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
   const { data, error } = await supabase.auth.signUp({
     email: text(form, "email"),
     password: text(form, "password"),
-    options: { data: { alias }, emailRedirectTo: `${await origin()}/auth/callback?next=/torneos` },
+    options: { data: { alias }, emailRedirectTo: `${await appOrigin()}/auth/callback?next=/torneos` },
   });
   if (error) return { error: error.message };
   if (!data.session) return { ok: "Revisa tu email para confirmar la cuenta." };
@@ -63,7 +56,7 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   if (!email.includes("@")) return { error: "Escribe un email válido." };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await origin()}/auth/callback?next=/nueva-contrasena`,
+    redirectTo: `${await appOrigin()}/auth/callback?next=/nueva-contrasena`,
   });
   // Solo merece la pena mostrar el error de demasiados intentos; el resto se responde igual
   // para no revelar qué emails tienen cuenta.

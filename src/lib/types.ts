@@ -5,7 +5,7 @@ export const ROLE_LABEL: Record<UserRole, string> = { player: "Jugador", organiz
 
 /** Puede entrar en Organizar torneos (RF-64). */
 export const canOrganize = (p: { role: UserRole; is_active: boolean } | null | undefined) =>
-  Boolean(p?.is_active && (p.role === "organizer" || p.role === "admin"));
+  Boolean(p?.is_active && p.role === "organizer");
 
 /** Puede entrar en Administración (RF-71). */
 export const isAdmin = (p: { role: UserRole; is_active: boolean } | null | undefined) =>

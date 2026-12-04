@@ -7,22 +7,20 @@ import { formatDateTime } from "@/lib/datetime";
 import { ACTIVE, loadManagedTournaments, loadOpenMatches, nextStep, statusLine, type ManagedTournament, type OpenMatch } from "@/lib/manage";
 import { loadSettings } from "@/lib/settings";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/types";
 
 /**
  * Panel del organizador (RF-65): sus torneos por estado, con lo que pide acción arriba.
- * Un admin ve los de todos.
+ * El admin no llega aquí: supervisa todos los torneos desde Administración (RF-74).
  */
 export default async function OrganizarPage() {
   const { supabase, profile } = await getSessionProfile();
-  const admin = isAdmin(profile);
   const [settings, tournaments] = await Promise.all([
     loadSettings(supabase),
-    loadManagedTournaments(supabase, { userId: profile!.id, onlyMine: !admin }),
+    loadManagedTournaments(supabase, { userId: profile!.id, onlyMine: true }),
   ]);
   const active = tournaments.filter((t) => (ACTIVE as readonly string[]).includes(t.status));
   const done = tournaments.filter((t) => !(ACTIVE as readonly string[]).includes(t.status)).slice(0, 10);
-  const open = await loadOpenMatches(supabase, admin ? undefined : active.map((t) => t.id));
+  const open = await loadOpenMatches(supabase, active.map((t) => t.id));
 
   const limit = Date.now() - settings.confirm_timeout_minutes * 60_000;
   const disputes = open.filter((m) => m.status === "disputed");
@@ -36,7 +34,7 @@ export default async function OrganizarPage() {
   return (
     <>
       <AreaHeader title="Mis torneos">
-        {admin ? "Como admin ves los torneos de todos los organizadores." : "Los torneos que organizas, como dueño o co-organizador."}
+        Los torneos que organizas, como dueño o co-organizador.
       </AreaHeader>
 
       {tournaments.length === 0 ? (
@@ -75,9 +73,9 @@ export default async function OrganizarPage() {
             )}
           </section>
 
-          <TournamentList id="sec-juego" title="En juego" items={playing} showOwner={admin} empty="Ningún torneo en juego ahora mismo." />
-          <TournamentList id="sec-prep" title="En preparación" items={preparing} showOwner={admin} empty="Nada en preparación. Crea un torneo nuevo." />
-          {done.length > 0 && <TournamentList id="sec-hechos" title="Terminados" items={done} showOwner={admin} />}
+          <TournamentList id="sec-juego" title="En juego" items={playing} me={profile!.id} empty="Ningún torneo en juego ahora mismo." />
+          <TournamentList id="sec-prep" title="En preparación" items={preparing} me={profile!.id} empty="Nada en preparación. Crea un torneo nuevo." />
+          {done.length > 0 && <TournamentList id="sec-hechos" title="Terminados" items={done} me={profile!.id} />}
         </div>
       )}
 
@@ -86,8 +84,8 @@ export default async function OrganizarPage() {
   );
 }
 
-function TournamentList({ id, title, items, showOwner, empty }: {
-  id: string; title: string; items: ManagedTournament[]; showOwner: boolean; empty?: string;
+function TournamentList({ id, title, items, me, empty }: {
+  id: string; title: string; items: ManagedTournament[]; me: string; empty?: string;
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
@@ -108,7 +106,7 @@ function TournamentList({ id, title, items, showOwner, empty }: {
                   </span>
                   <span className="mt-0.5 block text-xs text-mute">
                     {statusLine(t, formatDateTime(t.registration_deadline))}
-                    {showOwner && t.owner && ` · de ${t.owner.alias}`}
+                    {t.owner && t.owner.id !== me && ` · de ${t.owner.alias}`}
                   </span>
                 </span>
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />

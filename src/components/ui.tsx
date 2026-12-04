@@ -58,8 +58,12 @@ export function buttonClass(variant: ButtonVariant = "primary") {
   return `${BUTTON_BASE} ${BUTTON_VARIANT[variant]}`;
 }
 
-export const inputClass =
-  "min-h-11 w-full rounded-lg border border-line bg-bg px-3 text-base focus:border-brand";
+/**
+ * Campo de texto, número, fecha, select o textarea. El estilo vive en la clase
+ * .field de globals.css (borde, foco con anillo, error con aria-invalid o al no ser
+ * válido tras tocarlo, deshabilitado y flecha propia en los select).
+ */
+export const inputClass = "field";
 
 /** Enlace pequeño con objetivo táctil de 44 px. */
 export const linkClass = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand";

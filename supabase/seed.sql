@@ -4,14 +4,15 @@
 do $$
 declare
   players text[][] := array[
-    ['00000000-0000-0000-0000-000000000001', 'admin@local.test',  'Kaiba'],
+    ['00000000-0000-0000-0000-000000000001', 'kaiba@local.test',  'Kaiba'],
     ['00000000-0000-0000-0000-000000000002', 'yugi@local.test',   'Yugi'],
     ['00000000-0000-0000-0000-000000000003', 'joey@local.test',   'Joey'],
     ['00000000-0000-0000-0000-000000000004', 'mai@local.test',    'Mai'],
     ['00000000-0000-0000-0000-000000000005', 'bakura@local.test', 'Bakura'],
     ['00000000-0000-0000-0000-000000000006', 'tea@local.test',    'Tea'],
     ['00000000-0000-0000-0000-000000000007', 'tristan@local.test','Tristan'],
-    ['00000000-0000-0000-0000-000000000008', 'duke@local.test',   'Duke']
+    ['00000000-0000-0000-0000-000000000008', 'duke@local.test',   'Duke'],
+    ['00000000-0000-0000-0000-000000000009', 'admin@local.test',  'Admin']
   ];
   p text[];
 begin
@@ -31,8 +32,10 @@ begin
   end loop;
 end $$;
 
--- Kaiba es el admin.
-update public.profiles set role = 'admin' where alias = 'Kaiba';
+-- Admin es la cuenta de administración: no juega ni organiza (RF-114).
+-- Kaiba organiza los torneos del seed y juega en ellos.
+update public.profiles set role = 'admin' where alias = 'Admin';
+update public.profiles set role = 'organizer' where alias = 'Kaiba';
 
 -- Un torneo publicado con 7 de 12 puestos reservados, para probar la reserva y la lista de espera.
 insert into public.tournaments (id, name, starts_at, location, game_format, best_of, capacity, registration_deadline, description, status, created_by)
@@ -117,7 +120,7 @@ from (values
   (5, 'top', 1, 'Bakura', 'Yugi', 1, 2)
 ) as v(r, ph, tb, a, b, ga, gb);
 
--- Dueño de cada torneo (RF-60): quien lo creó. Duke es organizador para probar ese rol.
+-- Dueño de cada torneo (RF-60): quien lo creó (Kaiba). Duke también es organizador.
 insert into public.tournament_staff (tournament_id, user_id, kind, added_by)
 select id, created_by, 'owner', created_by from public.tournaments where created_by is not null;
 update public.profiles set role = 'organizer' where alias = 'Duke';
