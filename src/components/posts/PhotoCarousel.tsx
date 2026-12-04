@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ASPECT_RATIO, postImageUrl, type PostAspect, type PostPhoto } from "@/lib/posts";
+import { postImageUrl, postRatio, type PostAspect, type PostPhoto } from "@/lib/posts";
 
 /**
  * Fotos de una publicación: se pasan deslizando (scroll-snap) y, en ordenador, con las
@@ -39,7 +39,7 @@ export function PhotoCarousel({ photos, aspect, alias, onDoubleTap }: {
           if (e.key === "ArrowLeft") go(Math.max(index - 1, 0));
         }}
         className="flex snap-x snap-mandatory overflow-x-auto bg-card [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand sm:rounded-xl"
-        style={{ aspectRatio: ASPECT_RATIO[aspect] }}
+        style={{ aspectRatio: postRatio(aspect, photos) }}
       >
         {photos.map((p, i) => (
           // Imágenes de Supabase Storage; next/image necesitaría configurar el dominio de cada entorno.

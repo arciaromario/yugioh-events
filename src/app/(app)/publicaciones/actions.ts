@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
+import type { PostAspect } from "@/lib/posts";
 
 /**
  * Mensaje del error: las funciones de Postgres ya lo escriben para el jugador; si no
@@ -14,7 +15,7 @@ export interface NewPhoto { path: string; thumb_path: string; width: number; hei
 
 /** Publica cuando las fotos ya están en Storage (RF-115, RF-116). */
 export async function createPost(input: {
-  id: string; caption: string; aspect: "square" | "portrait"; commentsEnabled: boolean; photos: NewPhoto[];
+  id: string; caption: string; aspect: PostAspect; commentsEnabled: boolean; photos: NewPhoto[];
 }): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_post", {

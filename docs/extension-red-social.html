@@ -281,7 +281,7 @@ document.getElementById('decs').innerHTML=DECS.map(([s,b,p])=>`<div class="dc"><
 const S={
  'RF-115':['done','Nueva publicación (/publicaciones/nueva): elegir varias fotos a la vez (o arrastrarlas), ordenarlas con flechas (no arrastrando), quitar y describir cada una.'],
  'RF-116':['done','La app solo acepta JPG, PNG, WebP o HEIC; el bucket posts solo admite WebP y JPEG de hasta 2 MB.'],
- 'RF-117':['part','Recorte al centro a 1:1 o 4:5, 1080 px de ancho, WebP (o JPEG en Safari) por debajo de 1,9 MB y miniatura cuadrada de 360 px; se ve «Subiendo foto 2 de 5…» y, si algo falla, se borra lo subido. Falta el formato original.'],
+ 'RF-117':['done','Recorte al centro a cuadrado 1:1, vertical 4:5 u original (la proporción de la primera foto, de 4:5 a 1,91:1; las demás se ajustan a ella), 1080 px de ancho, WebP (o JPEG en Safari) por debajo de 1,9 MB y miniatura cuadrada de 360 px; se ve «Subiendo foto 2 de 5…» y, si algo falla, se borra lo subido. Probado en local con una foto 4:3 (queda 1080×810).'],
  'RF-118':['done','Editar el texto (queda «editada») y los comentarios desde el menú «…»; borrar con confirmación, que borra también las fotos del bucket.'],
  'RF-120':['done','Pestaña Publicaciones del perfil (/perfil/publicaciones y /jugadores/[alias]/publicaciones) con la cuadrícula de 3 columnas e icono en las de varias fotos; el número sale en la pestaña.'],
  'RF-121':['done','Cabecera del perfil con publicaciones (lleva a su pestaña), seguidores y seguidos; estos dos abren su lista en un panel (PeopleSheet).'],

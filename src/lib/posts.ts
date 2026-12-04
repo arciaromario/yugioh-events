@@ -10,9 +10,21 @@ export const CAPTION_MAX = 2200;
 export const COMMENT_MAX = 500;
 export const FEED_PAGE = 10;
 
-export type PostAspect = "square" | "portrait";
-/** Proporción ancho / alto de cada formato. */
-export const ASPECT_RATIO: Record<PostAspect, number> = { square: 1, portrait: 4 / 5 };
+/** Cuadrado, vertical 4:5 u original (la proporción de la primera foto, RF-117). */
+export type PostAspect = "square" | "portrait" | "original";
+/** Proporción ancho / alto de los formatos fijos. */
+export const ASPECT_RATIO: Record<Exclude<PostAspect, "original">, number> = { square: 1, portrait: 4 / 5 };
+/** Lo más vertical (4:5) y lo más apaisado (1,91:1) que admite el formato original. */
+export const ORIGINAL_MIN = 4 / 5;
+export const ORIGINAL_MAX = 1.91;
+export const clampRatio = (r: number) => Math.min(ORIGINAL_MAX, Math.max(ORIGINAL_MIN, r));
+
+/** Proporción con la que se muestra una publicación: en «original», la de su primera foto. */
+export function postRatio(aspect: PostAspect, photos: { width: number; height: number }[]): number {
+  if (aspect !== "original") return ASPECT_RATIO[aspect];
+  const first = photos[0];
+  return first && first.height > 0 ? clampRatio(first.width / first.height) : 1;
+}
 
 export interface PostPhoto {
   position: number;

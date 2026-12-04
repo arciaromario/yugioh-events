@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ImagePlus, RectangleVertical, Send, Square, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Image as ImageIcon, ImagePlus, RectangleVertical, Send, Square, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPost, type NewPhoto } from "@/app/(app)/publicaciones/actions";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import { cropToBlob, decodeImage, uploadMessage } from "@/lib/image";
-import { ASPECT_RATIO, CAPTION_MAX, type PostAspect } from "@/lib/posts";
+import { ASPECT_RATIO, CAPTION_MAX, clampRatio, type PostAspect } from "@/lib/posts";
 import { createClient } from "@/lib/supabase/client";
 
 const WIDTH = 1080;          // ancho de la foto publicada
@@ -32,6 +32,16 @@ export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: num
   const [comments, setComments] = useState(true);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string>();
+  // Proporción real de la primera foto, para el formato original (RF-117).
+  const [firstRatio, setFirstRatio] = useState<number | null>(null);
+  const firstPreview = photos[0]?.preview;
+  useEffect(() => {
+    if (!firstPreview) { setFirstRatio(null); return; }
+    const img = new Image();
+    img.onload = () => setFirstRatio(img.naturalWidth / img.naturalHeight);
+    img.src = firstPreview;
+  }, [firstPreview]);
+  const ratio = aspect === "original" ? clampRatio(firstRatio ?? 1) : ASPECT_RATIO[aspect];
 
   // Libera las vistas previas al salir.
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,12 +76,15 @@ export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: num
     const uploaded: string[] = [];
     try {
       const out: NewPhoto[] = [];
+      let target = aspect === "original" ? 0 : ASPECT_RATIO[aspect];
       for (const [i, p] of photos.entries()) {
         setProgress(photos.length > 1 ? `Subiendo foto ${i + 1} de ${photos.length}…` : "Subiendo la foto…");
         const img = await decodeImage(p.file);
         let main, thumb;
         try {
-          main = await cropToBlob(img, ASPECT_RATIO[aspect], WIDTH, MAX_BYTES);
+          // En «original» manda la primera foto; las demás se recortan a su proporción.
+          if (!target) target = clampRatio(img.width / img.height);
+          main = await cropToBlob(img, target, WIDTH, MAX_BYTES);
           thumb = await cropToBlob(img, 1, THUMB, THUMB_BYTES);
         } finally {
           img.close();
@@ -109,7 +122,7 @@ export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: num
           <ol className="flex flex-col gap-3">
             {photos.map((p, i) => (
               <li key={p.key} className="flex gap-3">
-                <span className="relative block w-24 shrink-0 overflow-hidden rounded-lg bg-card" style={{ aspectRatio: ASPECT_RATIO[aspect] }}>
+                <span className="relative block w-24 shrink-0 self-start overflow-hidden rounded-lg bg-card" style={{ aspectRatio: ratio }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.preview} alt="" className="size-full object-cover" />
                   <span className="absolute top-1 left-1 rounded bg-black/60 px-1.5 text-xs font-semibold text-white tabular-nums">{i + 1}</span>
@@ -160,15 +173,21 @@ export function Composer({ userId, maxPhotos }: { userId: string; maxPhotos: num
 
       <fieldset className="flex flex-col gap-2" disabled={busy}>
         <legend className="mb-2 text-sm font-medium">Formato</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {([["square", "Cuadrado", Square], ["portrait", "Vertical 4:5", RectangleVertical]] as const).map(([v, label, Icon]) => (
+        <div className="grid grid-cols-3 gap-2">
+          {([["square", "Cuadrado", Square], ["portrait", "Vertical", RectangleVertical], ["original", "Original", ImageIcon]] as const).map(([v, label, Icon]) => (
             <label key={v} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-3 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand ${aspect === v ? "border-brand bg-brand-solid/10 text-brand" : "border-line"}`}>
               <input type="radio" name="aspect" value={v} checked={aspect === v} onChange={() => setAspect(v)} className="sr-only" />
               <Icon aria-hidden className="size-5" /> {label}
             </label>
           ))}
         </div>
-        <p className="text-xs text-mute">Las fotos se recortan al centro con este formato.</p>
+        <p className="text-xs text-mute">
+          {aspect === "original"
+            ? "Se respeta la proporción de la primera foto (de 4:5 a 1,91:1); las demás se ajustan a ella."
+            : aspect === "portrait"
+              ? "Vertical 4:5: las fotos se recortan al centro."
+              : "Cuadrado 1:1: las fotos se recortan al centro."}
+        </p>
       </fieldset>
 
       <label className="text-sm font-medium">

@@ -48,7 +48,7 @@ test("publicar fotos, que un seguidor la vea, le dé me gusta y comente, y el au
   const foto = path.join(__dirname, "fixtures", "foto.jpg");
   await yugi.locator('input[type="file"]').setInputFiles([foto, foto]);
   await expect(yugi.getByText("2 de 4")).toBeVisible();
-  await yugi.getByText("Vertical 4:5").click();
+  await yugi.getByText("Vertical", { exact: true }).click();
   await yugi.getByLabel(/Pie de foto/).fill(CAPTION);
   await yugi.getByRole("button", { name: "Publicar" }).click();
   await expect(yugi).toHaveURL(/\/publicaciones\/[0-9a-f-]{36}$/, { timeout: 20_000 });
