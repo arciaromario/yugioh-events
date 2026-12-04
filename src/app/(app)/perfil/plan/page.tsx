@@ -1,13 +1,11 @@
-import Link from "next/link";
 import { BadgeCheck, CalendarClock, Check, CircleX, Hourglass, Minus, Shield, Wallet } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { WebOnly } from "@/components/WebOnly";
-import { buttonClass } from "@/components/ui";
 import { formatDate } from "@/lib/datetime";
 import { formatFeature, loadMyPlan, loadMyRequest, loadPlans, monthsLabel, type Feature, type Plan, type PlanColor } from "@/lib/plans";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { cancelPlanRequest } from "./actions";
-import { RequestPlanForm } from "./RequestPlanForm";
+import { ChoosePlanButton, PlanRequestProvider } from "./PlanRequest";
 
 const DAY = 86_400_000;
 
@@ -20,11 +18,10 @@ const TINT: Record<PlanColor | "none", { box: string; text: string; tile: string
 
 /**
  * Plan (RF-149, RF-161): tu plan y cuándo vence, una tarjeta por plan con lo que incluye y,
- * en la web, pagar y pedir uno. Pedir y pagar solo en la web: Google Play no deja cobrar
- * por fuera (RF-159). «Elegir» en una tarjeta lleva al formulario con ese plan marcado.
+ * en la web, pedir uno: «Elegir» o «Renovar» abren un panel con ese plan marcado, cómo pagar
+ * y la solicitud. Pedir y pagar solo en la web: Google Play no deja cobrar por fuera (RF-159).
  */
-export default async function MiPlanPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
-  const { plan: chosen } = await searchParams;
+export default async function MiPlanPage() {
   const { supabase, user } = await getSessionProfile();
   const [{ plans, features }, { data: settings }, request] = await Promise.all([
     loadPlans(supabase),
@@ -43,6 +40,11 @@ export default async function MiPlanPage({ searchParams }: { searchParams: Promi
   const notes = features.filter((f) => f.description);
 
   return (
+    <PlanRequestProvider
+      plans={paid.map((p) => ({ key: p.key, name: p.name, price_text: p.price_text }))}
+      current={mine.plan.key}
+      instructions={settings?.payment_instructions ?? ""}
+    >
     <div className="flex flex-col gap-8">
       <h1 className="sr-only">Plan</h1>
 
@@ -77,7 +79,7 @@ export default async function MiPlanPage({ searchParams }: { searchParams: Promi
         )}
         {canRequest && mine.plan.key !== "free" && (mine.in_grace || (days !== null && days <= 7)) && (
           <WebOnly>
-            <Link href={`?plan=${mine.plan.key}#pedir`} className={`${buttonClass("primary")} self-start`}>Renovar</Link>
+            <ChoosePlanButton plan={mine.plan.key} className="self-start">Renovar</ChoosePlanButton>
           </WebOnly>
         )}
       </section>
@@ -96,6 +98,12 @@ export default async function MiPlanPage({ searchParams }: { searchParams: Promi
             <ActionButton small icon="cancel" label="Retirar solicitud" pendingLabel="Retirando…" action={cancelPlanRequest.bind(null, request.id)} />
           </div>
         </section>
+      )}
+      {/* Pagar sigue a la vista mientras la solicitud espera: es lo que falta por hacer. */}
+      {pending && (
+        <WebOnly>
+          <PaymentInfo instructions={settings?.payment_instructions ?? ""} grace={settings?.subscription_grace_days ?? 3} />
+        </WebOnly>
       )}
       {request?.status === "rejected" && request.resolved_at && Date.parse(request.resolved_at) > now - 30 * DAY && (
         <p role="status" className="-mt-4 flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/5 p-3 text-sm">
@@ -130,37 +138,26 @@ export default async function MiPlanPage({ searchParams }: { searchParams: Promi
         )}
       </section>
 
-      <WebOnly>
-        <section id="pedir" aria-labelledby="sec-pedir" className="flex scroll-mt-32 flex-col gap-5 rounded-2xl border border-line p-5">
-          <div>
-            <h2 id="sec-pedir" className="font-display text-xl font-bold tracking-tight">{canRequest ? "Pedir un plan" : "Cómo pagar"}</h2>
-            {canRequest && (
-              <p className="text-sm text-mute">
-                {mine.plan.key === "free"
-                  ? "Paga y envía la solicitud. El administrador activa el plan cuando confirme el pago."
-                  : "Renueva tu plan o cámbialo por otro. Si cambias, el nuevo sustituye al actual desde que lo aprueben."}
-              </p>
-            )}
-          </div>
-          <div className="flex gap-3 rounded-xl bg-card p-4">
-            <Wallet aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold">{canRequest ? "1. Paga" : "Pago"}</p>
-              <p className="text-sm whitespace-pre-line">{settings?.payment_instructions}</p>
-            </div>
-          </div>
-          {canRequest && (
-            <div className="flex flex-col gap-3">
-              <p className="text-sm font-semibold">2. Envía la solicitud</p>
-              <RequestPlanForm key={chosen ?? ""} plans={paid} current={mine.plan.key} chosen={chosen} />
-            </div>
-          )}
-          <p className="text-xs text-mute">
-            Si vence, tienes {settings?.subscription_grace_days ?? 3} días de gracia con las mismas ventajas. Después no se borra nada.
-          </p>
-        </section>
-      </WebOnly>
+      {!pending && (
+        <p className="-mt-4 text-xs text-mute">
+          Si un plan vence, tienes {settings?.subscription_grace_days ?? 3} días de gracia con las mismas ventajas. Después no se borra nada.
+        </p>
+      )}
     </div>
+    </PlanRequestProvider>
+  );
+}
+
+/** Cómo pagar, mientras la solicitud espera a que el administrador confirme el pago. */
+function PaymentInfo({ instructions, grace }: { instructions: string; grace: number }) {
+  return (
+    <section aria-labelledby="sec-pagar" className="-mt-4 flex flex-col gap-2 rounded-2xl border border-line p-5">
+      <h2 id="sec-pagar" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+        <Wallet aria-hidden className="size-5 text-brand" /> Cómo pagar
+      </h2>
+      <p className="text-sm whitespace-pre-line">{instructions}</p>
+      <p className="text-xs text-mute">Si vence, tienes {grace} días de gracia con las mismas ventajas. Después no se borra nada.</p>
+    </section>
   );
 }
 
@@ -203,9 +200,9 @@ function PlanCard({ plan, features, current, canChoose }: { plan: Plan; features
       </ul>
       {canChoose && (
         <WebOnly>
-          <Link href={`?plan=${plan.key}#pedir`} className={`${buttonClass(current ? "secondary" : "primary")} w-full`}>
+          <ChoosePlanButton plan={plan.key} variant={current ? "secondary" : "primary"} className="w-full">
             {current ? "Renovar" : `Elegir ${plan.name}`}
-          </Link>
+          </ChoosePlanButton>
         </WebOnly>
       )}
     </article>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect } from "react";
 import { keepValues } from "@/components/forms";
 import { Notice, buttonClass, inputClass } from "@/components/ui";
 import { requestPlan } from "./actions";
@@ -12,23 +12,22 @@ const OPTION = "flex min-h-11 cursor-pointer items-center rounded-lg border bord
 
 /**
  * Pedir un plan o renovar el actual (RF-161). Lo aprueba el administrador. `chosen` es el
- * plan que se eligió en su tarjeta: llega marcado y la pantalla baja hasta el formulario.
+ * plan que se eligió en su tarjeta y llega marcado; `onDone` cierra el panel al enviarla.
  */
-export function RequestPlanForm({ plans, current, chosen }: {
+export function RequestPlanForm({ plans, current, chosen, onDone }: {
   plans: { key: string; name: string; price_text: string | null }[];
   current: string;
   chosen?: string;
+  onDone?: () => void;
 }) {
   const [state, action, pending] = useActionState(requestPlan, undefined);
   const picked = plans.find((p) => p.key === chosen)?.key;
   const initial = picked ?? (plans.some((p) => p.key === current) ? current : plans[0]?.key);
-  const radio = useRef<HTMLInputElement>(null);
 
+  // Enviada: se cierra el panel y la página ya muestra la solicitud pendiente.
   useEffect(() => {
-    if (!picked) return;
-    document.getElementById("pedir")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    radio.current?.focus({ preventScroll: true });
-  }, [picked]);
+    if (state?.ok) onDone?.();
+  }, [state, onDone]);
 
   return (
     <form onSubmit={keepValues(action)} className="flex flex-col gap-4">
@@ -36,7 +35,7 @@ export function RequestPlanForm({ plans, current, chosen }: {
         <legend className="mb-1 text-sm font-semibold">Plan</legend>
         {plans.map((p) => (
           <label key={p.key} className={`${OPTION} gap-3 px-3`}>
-            <input ref={p.key === initial ? radio : undefined} type="radio" name="plan" value={p.key} defaultChecked={p.key === initial} className="size-4" />
+            <input autoFocus={p.key === initial} type="radio" name="plan" value={p.key} defaultChecked={p.key === initial} className="size-4" />
             <span className="flex-1 font-semibold">{p.name}{p.key === current && <span className="font-normal text-mute"> · renovar</span>}</span>
             {p.price_text && <span className="text-sm text-mute">{p.price_text}</span>}
           </label>

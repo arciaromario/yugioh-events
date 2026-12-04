@@ -23,10 +23,16 @@ test("sin plan no se publica; el jugador pide un plan desde su perfil y el Admin
   await joey.goto("/perfil");
   await joey.getByRole("navigation", { name: "Secciones de tu perfil" }).getByRole("link", { name: "Plan" }).click();
   await expect(joey).toHaveURL(/\/perfil\/plan$/);
-  await joey.getByRole("radio", { name: /Duelista Experto/ }).check();
-  await joey.getByLabel(/Mensaje para el administrador/).fill("Pago móvil E2E");
-  await joey.getByRole("button", { name: "Enviar solicitud" }).click();
+  await joey.getByRole("button", { name: "Elegir Duelista Experto" }).click();
+  const sheet = joey.getByRole("dialog", { name: "Pedir un plan" });
+  await expect(sheet.getByRole("radio", { name: /Duelista Experto/ })).toBeChecked();
+  await sheet.locator("label", { hasText: "3 meses" }).click();
+  await expect(sheet.getByRole("radio", { name: "3 meses" })).toBeChecked();
+  await sheet.getByLabel(/Mensaje para el administrador/).fill("Pago móvil E2E");
+  await sheet.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(sheet).toBeHidden();
   await expect(joey.getByRole("heading", { name: "Solicitud pendiente" })).toBeVisible();
+  await expect(joey.getByText(/por 3 meses/)).toBeVisible();
 
   // El Admin la ve en Suscripciones y la aprueba.
   const admin = await (await browser.newContext()).newPage();
