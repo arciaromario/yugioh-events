@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { ABOVE_BOTTOM_NAV } from "./nav";
 
 /**
  * Botón flotante para la acción principal de la pantalla (p. ej. «Nuevo torneo»).
@@ -36,8 +37,8 @@ function FabSlot({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="pointer-events-none fixed inset-x-0 z-10"
-      // Las áreas de gestión, sin barra inferior, cambian la altura y el ancho con variables CSS.
-      style={{ bottom: "var(--fab-bottom, calc(3.5rem + env(safe-area-inset-bottom) + 1rem))" }}
+      // Por encima de la barra y de su botón principal (ver nav.ts). Las áreas de gestión, sin barra inferior, cambian la altura y el ancho con variables CSS.
+      style={{ bottom: `var(--fab-bottom, ${ABOVE_BOTTOM_NAV})` }}
     >
       <div className="mx-auto flex max-w-[var(--fab-max,36rem)] justify-end px-4">{children}</div>
     </div>

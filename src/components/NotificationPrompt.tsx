@@ -6,6 +6,7 @@ import {
   currentSubscription, enablePush, isInstalledApp, pushSupported, readChoice, saveChoice, syncSubscription,
 } from "@/lib/push-client";
 import { Notice, buttonClass } from "./ui";
+import { ABOVE_BOTTOM_NAV } from "./nav";
 
 /**
  * La primera vez que se abre la app instalada (PWA o APK de Android) pregunta si
@@ -69,7 +70,7 @@ export function NotificationPrompt() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 z-40" style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) + 1rem)" }}>
+    <div className="pointer-events-none fixed inset-x-0 z-40" style={{ bottom: ABOVE_BOTTOM_NAV }}>
       <div className="mx-auto max-w-xl px-4">
         <div
           role="dialog"

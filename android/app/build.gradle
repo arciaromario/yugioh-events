@@ -22,12 +22,15 @@ android {
         minSdk 23
         targetSdk 35
         // GitHub Actions pasa el número de ejecución, así cada APK instala encima del anterior.
-        versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())
+        def apkVersion = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+        versionCode(apkVersion)
         versionName(System.getenv("VERSION_NAME") ?: "1.0.0")
 
         manifestPlaceholders = [
             hostName           : twa.host,
-            defaultUrl         : "https://${twa.host}${twa.startUrl}",
+            // La web lee ?apk= para saber qué versión del APK está instalada y avisar si
+            // hay una más nueva en version.json (src/components/AndroidUpdateBanner.tsx).
+            defaultUrl         : "https://${twa.host}${twa.startUrl}?apk=${apkVersion}",
             launcherName       : twa.name,
             themeColor         : twa.themeColor,
             navigationColor    : twa.navigationColor,
