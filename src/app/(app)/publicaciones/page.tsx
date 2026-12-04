@@ -1,66 +1,70 @@
 import { ChevronDown, ImagePlus, Images, UsersRound } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Fab } from "@/components/Fab";
 import { PostCard } from "@/components/posts/PostCard";
-import { PostGrid } from "@/components/posts/PostGrid";
 import { Empty, PageHeader, buttonClass, linkClass } from "@/components/ui";
-import { loadDiscover, loadFeed, loadShareTargets } from "@/lib/posts";
+import { loadFeed, loadShareTargets } from "@/lib/posts";
 import { getSessionProfile } from "@/lib/supabase/server";
 
 /**
- * Publicaciones (RF-124, RF-126): las tuyas y las de quien sigues, de la más nueva a
- * la más antigua. Si aún no sigues a nadie, propone publicaciones recientes de otros.
+ * Publicaciones (RF-124, RF-126): las de todos los jugadores. Primero las tuyas y las de
+ * quien sigues, luego las de los demás, cada grupo de la más nueva a la más antigua.
  */
-export default async function PublicacionesPage({ searchParams }: { searchParams: Promise<{ antes?: string }> }) {
-  const { antes } = await searchParams;
-  const before = antes && !Number.isNaN(Date.parse(antes)) ? antes : null;
+export default async function PublicacionesPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
+  const { pagina } = await searchParams;
+  const page = Math.min(Math.max(Number.parseInt(pagina ?? "1", 10) || 1, 1), 500);
   const { supabase, user } = await getSessionProfile();
-  const [feed, targets, discover] = await Promise.all([
-    loadFeed(supabase, user!.id, before),
+  const [feed, targets] = await Promise.all([
+    loadFeed(supabase, user!.id, page),
     loadShareTargets(supabase, user!.id),
-    before ? Promise.resolve([]) : loadDiscover(supabase, user!.id),
   ]);
-  const onlyMine = feed.posts.every((p) => p.author.id === user!.id);
 
   return (
     <>
       <PageHeader title="Publicaciones" />
       <div className="flex flex-col gap-8">
-        {feed.posts.length === 0 && !before && (
-          feed.following === 0 ? (
-            <Empty icon={UsersRound} title="Sigue a otros jugadores"
-              action={<Link href="/ranking" className={buttonClass("secondary")}>Buscar jugadores</Link>}>
-              Aquí verás las fotos que publican los jugadores que sigues. Entra en su perfil y pulsa «Seguir».
-            </Empty>
-          ) : (
-            <Empty icon={Images} title="Aún no hay publicaciones">
-              Los jugadores que sigues todavía no han publicado. Sé el primero: comparte tu deck, tu mesa o tu última victoria.
-            </Empty>
-          )
+        {page === 1 && feed.posts.length === 0 && (
+          <Empty icon={Images} title="Aún no hay publicaciones">
+            Nadie ha publicado todavía. Sé el primero: comparte tu deck, tu mesa o tu última victoria.
+          </Empty>
         )}
 
-        {feed.posts.map((p) => <PostCard key={p.id} post={p} shareTargets={targets} />)}
+        {page === 1 && feed.following === 0 && feed.posts.length > 0 && (
+          <div className="flex items-start gap-3 rounded-xl border border-line bg-card p-4 text-sm">
+            <UsersRound aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
+            <p>
+              Aún no sigues a nadie. Las fotos de los jugadores que sigas saldrán primero.{" "}
+              <Link href="/ranking" className={linkClass}>Buscar jugadores</Link>
+            </p>
+          </div>
+        )}
+
+        {feed.posts.map((p, i) => {
+          const prev = i === 0 ? feed.prevFollowed : feed.posts[i - 1].followed;
+          const startsOthers = !p.followed && prev && feed.following > 0;
+          return (
+            <Fragment key={p.id}>
+              {startsOthers && (
+                <div className="flex flex-col gap-1 border-t border-line pt-6">
+                  <h2 className="font-display text-xl font-bold tracking-tight">Más publicaciones</h2>
+                  <p className="text-sm text-mute">De jugadores que aún no sigues.</p>
+                </div>
+              )}
+              <PostCard post={p} shareTargets={targets} />
+            </Fragment>
+          );
+        })}
 
         {feed.more && (
-          <Link href={`/publicaciones?antes=${encodeURIComponent(feed.posts.at(-1)!.created_at)}`}
-            className={`${buttonClass("secondary")} self-center`}>
-            <ChevronDown aria-hidden className="size-4" /> Ver más antiguas
+          <Link href={`/publicaciones?pagina=${page + 1}`} className={`${buttonClass("secondary")} self-center`}>
+            <ChevronDown aria-hidden className="size-4" /> Ver más
           </Link>
         )}
-        {before && !feed.more && (
+        {page > 1 && !feed.more && (
           <p className="text-center text-sm text-mute">
             No hay más publicaciones. <Link href="/publicaciones" className={linkClass}>Volver a las recientes</Link>
           </p>
-        )}
-
-        {onlyMine && discover.length > 0 && (
-          <section aria-labelledby="descubre" className="flex flex-col gap-3">
-            <div>
-              <h2 id="descubre" className="font-display text-xl font-bold tracking-tight">Descubre</h2>
-              <p className="text-sm text-mute">Lo último de jugadores que aún no sigues.</p>
-            </div>
-            <PostGrid thumbs={discover} label="Publicaciones recientes de otros jugadores" />
-          </section>
         )}
       </div>
       <Fab href="/publicaciones/nueva" label="Publicar" icon={ImagePlus} />

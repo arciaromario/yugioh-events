@@ -75,29 +75,34 @@ async function withLikes(supabase: SupabaseClient, rows: Row[], viewerId: string
   return rows.map((r) => ({ ...r, photos: [...r.photos].sort((a, b) => a.position - b.position), liked: liked.has(r.id) }));
 }
 
-/**
- * Inicio de Publicaciones (RF-124): lo tuyo y lo de quien sigues, de lo más nuevo a lo
- * más antiguo, por páginas (`before` es la fecha de la última que ya se ve).
- */
-export async function loadFeed(supabase: SupabaseClient, viewerId: string, before?: string | null) {
-  const { data: f } = await supabase.from("follows").select("followee_id").eq("follower_id", viewerId);
-  const authors = [viewerId, ...(f ?? []).map((x) => x.followee_id as string)];
-  let q = supabase.from("posts").select(SELECT).in("author_id", authors).is("hidden_at", null)
-    .order("created_at", { ascending: false }).limit(FEED_PAGE + 1);
-  if (before) q = q.lt("created_at", before);
-  const { data } = await q;
-  const rows = (data ?? []) as unknown as Row[];
-  return { posts: await withLikes(supabase, rows.slice(0, FEED_PAGE), viewerId), more: rows.length > FEED_PAGE, following: authors.length - 1 };
-}
+export type FeedPost = Post & { followed: boolean };
 
-/** Publicaciones recientes de jugadores que aún no sigues, para descubrir (RF-126). */
-export async function loadDiscover(supabase: SupabaseClient, viewerId: string, limit = 9): Promise<PostThumb[]> {
-  const { data: f } = await supabase.from("follows").select("followee_id").eq("follower_id", viewerId);
-  const skip = [viewerId, ...(f ?? []).map((x) => x.followee_id as string)];
-  const { data } = await supabase.from("posts").select("id, photos:post_photos(position, thumb_path, alt)")
-    .not("author_id", "in", `(${skip.join(",")})`).is("hidden_at", null)
-    .order("created_at", { ascending: false }).limit(limit);
-  return toThumbs(data);
+/**
+ * Inicio de Publicaciones (RF-124, RF-126): las de todos. Primero las tuyas y las de
+ * quien sigues, luego las de los demás; en cada grupo, de la más nueva a la más antigua.
+ * `page` empieza en 1. `prevFollowed` dice si la última de la página anterior era de
+ * alguien que sigues, para saber dónde empieza el bloque de «los demás».
+ */
+export async function loadFeed(supabase: SupabaseClient, viewerId: string, page = 1) {
+  const offset = (page - 1) * FEED_PAGE;
+  const from = Math.max(0, offset - 1);
+  const [{ data: ids }, { count: following }] = await Promise.all([
+    supabase.rpc("feed_post_ids", { p_limit: offset - from + FEED_PAGE + 1, p_offset: from }),
+    supabase.from("follows").select("followee_id", { count: "exact", head: true }).eq("follower_id", viewerId),
+  ]);
+  const list = (ids ?? []) as { id: string; followed: boolean }[];
+  const prevFollowed = offset > 0 ? (list[0]?.followed ?? true) : true;
+  const pageIds = list.slice(offset - from, offset - from + FEED_PAGE);
+  const followedById = new Map(pageIds.map((x) => [x.id, x.followed]));
+  let rows: Row[] = [];
+  if (pageIds.length) {
+    const { data } = await supabase.from("posts").select(SELECT).in("id", pageIds.map((x) => x.id));
+    const byId = new Map(((data ?? []) as unknown as Row[]).map((r) => [r.id, r]));
+    rows = pageIds.map((x) => byId.get(x.id)).filter((r): r is Row => !!r);
+  }
+  const posts: FeedPost[] = (await withLikes(supabase, rows, viewerId))
+    .map((p) => ({ ...p, followed: followedById.get(p.id) ?? false }));
+  return { posts, more: list.length > offset - from + FEED_PAGE, following: following ?? 0, prevFollowed };
 }
 
 function toThumbs(data: unknown): PostThumb[] {

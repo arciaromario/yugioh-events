@@ -115,7 +115,7 @@ footer{font-size:14px;color:var(--mute)}
       <h1>Extensión: red social de fotos</h1>
       <p>Una red social pequeña dentro de la app, al estilo de Instagram pero más ligera. Cada jugador sube publicaciones de una a diez fotos con un texto. Sus amigos las ven en Publicaciones, les dan me gusta, comentan y se las reenvían. No hay vídeos, historias ni mensajes privados. Seguir a alguien ya existe (RF-97). Esta fase le añade las fotos, un feed con las publicaciones de la gente que sigues y el historial de publicaciones en cada perfil.</p>
       <div class="stats" id="stats"></div>
-      <p class="note">Programadas las fases 1 a 4 (migración <code>20270102000000_publicaciones</code>): publicar, perfil, feed, me gusta, comentarios, reenviar, avisos, denuncias y límites. Probado en local con SQL y con una prueba de punta a punta en el navegador. Las cuatro preguntas están contestadas (abajo, con la opción elegida).</p>
+      <p class="note">Programadas las fases 1 a 4 (migraciones <code>20270102000000_publicaciones</code> y <code>20270103000000_feed_todos</code>): publicar, perfil, feed, me gusta, comentarios, reenviar, avisos, denuncias y límites. Probado en local con SQL y con una prueba de punta a punta en el navegador. Las cuatro preguntas están contestadas (abajo, con la opción elegida).</p>
     </div>
     <div class="phone" aria-label="Así se vería una publicación en el feed y la cuadrícula del perfil">
       <div class="ph-bar">Publicaciones <span>Siguiendo · 12</span></div>
@@ -269,7 +269,7 @@ document.getElementById('ask').innerHTML=ASK.map(([s,b,p,o])=>`<div class="q"><s
 const DECS=[
  ['Contenido','Solo fotos, de 1 a 10','JPG, PNG, WebP o HEIC desde la cámara o la galería. Ni vídeos ni GIF animados: se rechazan en la app y en Storage.'],
  ['Formato','Cuadrado o vertical','Se recorta al centro en el móvil a 1:1 o 4:5, y todas las fotos de una publicación usan el mismo formato. El formato original queda para más adelante.'],
- ['Feed','Cronológico, sin algoritmo','Las publicaciones de la gente que sigues y las tuyas, de la más nueva a la más antigua, de 10 en 10.'],
+ ['Feed','Cronológico, sin algoritmo','Las publicaciones de todos: primero las tuyas y las de la gente que sigues, luego las de los demás bajo «Más publicaciones»; cada grupo de la más nueva a la más antigua, de 10 en 10.'],
  ['Visibilidad','Solo para jugadores con sesión','No hay nada público en internet. Los bloqueos funcionan en los dos sentidos: ninguno de los dos ve al otro.'],
  ['Comentarios','Con respuestas, un solo nivel','Hasta 500 caracteres. El autor puede desactivarlos en su publicación y borrar los que reciba.'],
  ['Moderación','Denunciar y ocultar','Cualquiera denuncia una publicación o un comentario, y el Admin la oculta o la borra desde su panel.'],
@@ -287,9 +287,9 @@ const S={
  'RF-121':['part','Seguidores y seguidos ya salen en el perfil (RF-97). Faltan el número de publicaciones en la cabecera y las listas al tocar los contadores.'],
  'RF-122':['part','Seguir desde el perfil (RF-97). Faltan seguir desde una publicación y las listas de seguidores y seguidos con buscador.'],
  'RF-123':['done','Las políticas de lectura ocultan publicaciones, me gusta y comentarios con bloqueo de por medio (con una función en el esquema private, que la API no expone, para no delatar quién bloquea), y las funciones rechazan me gusta, comentarios, respuestas y reenvíos.'],
- 'RF-124':['part','Feed cronológico de 10 en 10 con «Ver más antiguas». Faltan el scroll infinito y el aviso «Hay publicaciones nuevas».'],
+ 'RF-124':['part','Feed de 10 en 10 con «Ver más»: primero lo tuyo y lo de quien sigues, luego lo de los demás (función <code>feed_post_ids</code>, migración <code>20270103000000_feed_todos</code>). Faltan el scroll infinito y el aviso «Hay publicaciones nuevas».'],
  'RF-125':['done','Autor con enlace, carrusel con puntos y «2/5», me gusta, comentar, reenviar, número de me gusta, texto recortado a 3 líneas con «Ver más» y «Ver los N comentarios».'],
- 'RF-126':['part','Sin publicaciones de gente que sigues, el feed invita a buscar jugadores y muestra «Descubre» con lo último de quien no sigues. Falta proponer jugadores concretos (rivales, ranking).'],
+ 'RF-126':['part','Tras lo de quien sigues salen las publicaciones de los demás bajo «Más publicaciones»; si no sigues a nadie, un aviso invita a buscar jugadores. Falta proponer jugadores concretos (rivales, ranking).'],
  'RF-127':['done','/publicaciones/[id] con todas las fotos, el texto y los comentarios; los avisos llevan a ella (y a #c-id del comentario).'],
  'RF-128':['done','Corazón (optimista, con aria-pressed) y doble toque en la foto. Un me gusta por jugador (clave primaria).'],
  'RF-130':['done','Comentar y responder (un nivel: responder a una respuesta cuelga del comentario original), hasta 500 caracteres.'],
@@ -314,7 +314,7 @@ const M=[
   ['RF-122','Seguir y dejar de seguir con un toque desde el perfil o desde una publicación. Listas de seguidores y seguidos con buscador por alias y botón Seguir en cada fila.'],
   ['RF-123','Bloquear a un jugador oculta sus publicaciones y comentarios para ti y las tuyas para él. No puede darte me gusta, comentarte ni reenviarte nada. Bloquear deja de seguir en los dos sentidos.']]],
  ['Publicaciones (feed)',[
-  ['RF-124','Pantalla Publicaciones con las publicaciones recientes de la gente que sigues y las tuyas, en orden cronológico, con scroll infinito de 10 en 10 y «Hay publicaciones nuevas» arriba cuando llegan en tiempo real.'],
+  ['RF-124','Pantalla Publicaciones con las publicaciones de todos: primero las tuyas y las de la gente que sigues, luego las de los demás, cada grupo en orden cronológico, con scroll infinito de 10 en 10 y «Hay publicaciones nuevas» arriba cuando llegan en tiempo real.'],
   ['RF-125','Cada publicación muestra el avatar y el alias del autor (con enlace al perfil), las fotos en carrusel con puntos, me gusta, comentar y reenviar, el número de me gusta, el texto (cortado con «más»), los dos últimos comentarios y la fecha relativa.'],
   ['RF-126','Si sigues a poca gente, el feed vacío propone a quién seguir: los jugadores con los que más has jugado, tus rivales de duelos recientes y los primeros del ranking.'],
   ['RF-127','Detalle de una publicación (/publicaciones/[id]) con todas las fotos, el texto completo y todos los comentarios. Es la página que abren los avisos y los enlaces copiados.']]],
@@ -359,7 +359,7 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 render();
 
 const SCR=[
- ['Publicaciones','/publicaciones',['Feed de seguidos con scroll infinito (RF-124, RF-125)','FAB «Nueva publicación»','Vacío: a quién seguir (RF-126)']],
+ ['Publicaciones','/publicaciones',['Feed de todos, primero los seguidos (RF-124, RF-125)','FAB «Nueva publicación»','Sin seguidos: aviso para buscar jugadores (RF-126)']],
  ['Nueva publicación','/publicaciones/nueva',['Elegir de 1 a 10 fotos, reordenar y recortar (RF-115, RF-117)','Texto con contador, vincular torneo o receta','Publicar con barra de progreso']],
  ['Detalle','/publicaciones/[id]',['Carrusel, texto completo y todos los comentarios (RF-127)','Responder a un comentario (RF-130)','Menú ⋯: editar, desactivar comentarios, borrar o denunciar']],
  ['Perfil','/jugadores/[alias] y /perfil',['Pestaña Publicaciones con la cuadrícula (RF-120)','Contadores y listas de seguidores y seguidos (RF-121, RF-122)']],
@@ -380,7 +380,7 @@ document.getElementById('model').innerHTML=MODEL.map(([a,b,c])=>`<tr><td data-l=
 const RPCS=[
  ['create_post(caption, aspect, photos, tournament, recipe)','Comprueba que las rutas son de la carpeta del autor, de 1 a 10 fotos y el límite diario. Devuelve el id.'],
  ['update_post(post, caption, comments_enabled) · delete_post(post)','Solo el autor (o el Admin al borrar).'],
- ['feed(before, limit)','Paginación por fecha: publicaciones de seguidos y propias, sin bloqueos en ningún sentido ni ocultas. Con «me gusta yo» y los dos últimos comentarios.'],
+ ['feed_post_ids(limit, offset)','Ids de todas las publicaciones visibles con «followed»: primero propias y de seguidos, luego el resto, por fecha. La RLS quita bloqueos y ocultas.'],
  ['toggle_like(post)','Da o quita el me gusta y devuelve el nuevo total.'],
  ['add_comment(post, body, parent) · delete_comment(comment)','Respeta comments_enabled, bloqueos y el límite por hora.'],
  ['share_post(post, recipients)','Crea un reenvío y un aviso por destinatario, solo a jugadores que sigues.'],
@@ -408,7 +408,7 @@ const RISKS=[
  ['Contenido inapropiado','Solo hay jugadores con cuenta (las invita el Admin), y existen denunciar, ocultar y bloquear.'],
  ['Fotos visibles por enlace','El bucket es público con rutas imposibles de adivinar, como los avatares. Si hiciera falta más privacidad, se pasa a URL firmadas (más lento y sin caché).'],
  ['Fotos de iPhone (HEIC)','ImageDropzone ya convierte HEIC y fotos sin tipo; se reutiliza para varias fotos.'],
- ['Feed lento con muchas publicaciones','Contadores guardados, índices en follows y posts(author_id, created_at) y paginación por fecha en lugar de offset.'],
+ ['Feed lento con muchas publicaciones','Contadores guardados, índices en follows y posts(author_id, created_at) y paginación por páginas; si crece mucho, pasar a cursor por (grupo, fecha).'],
  ['Choques con otras sesiones','Migraciones con número nuevo, comprobado antes en la nube; la barra inferior se cambia solo en PLAYER_NAV (nav.ts).']];
 document.getElementById('risks').innerHTML=RISKS.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('');
 }
