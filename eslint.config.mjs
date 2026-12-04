@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Edge Functions de Supabase: Deno, con su propio entorno.
+      "supabase/functions/**",
     ],
   },
 ];

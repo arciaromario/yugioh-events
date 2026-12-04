@@ -98,6 +98,7 @@ Cada fila nueva de `notifications` (la campana de Avisos) se envía también com
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
 | `npm test` | Tests del dominio (Elo, suizo, top cut y desempates) |
+| `npm run e2e` | Pruebas de punta a punta (Playwright) contra Supabase local: login, reservar, reportar y confirmar, y duelos. Borran lo que crean |
 | `npm run lint` / `npm run typecheck` | Revisión del código |
 | `npm run build` | Build de producción |
 
