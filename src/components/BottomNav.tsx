@@ -9,7 +9,7 @@ import { PLAYER_NAV, isTabActive, type NavConfig, type NavTab } from "./nav";
  * `primary`, va en el centro como botón redondo más grande que sobresale.
  * La configuración vive en ./nav.ts.
  */
-export function NavBar({ tabs, primary }: NavConfig) {
+export function NavBar({ tabs, primary, label = "Principal" }: NavConfig & { label?: string }) {
   const pathname = usePathname();
   const half = Math.ceil(tabs.length / 2);
   const items: (NavTab & { main?: boolean })[] = primary
@@ -18,7 +18,7 @@ export function NavBar({ tabs, primary }: NavConfig) {
 
   return (
     <nav
-      aria-label="Principal"
+      aria-label={label}
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg/95 backdrop-blur"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
@@ -68,7 +68,7 @@ export function NavBar({ tabs, primary }: NavConfig) {
   );
 }
 
-/** Barra del jugador. Las áreas de organizar y administración usan AreaShell. */
+/** Barra del jugador. El panel de administración usa NavBar con ADMIN_NAV; organizar usa AreaShell. */
 export function BottomNav() {
   return <NavBar {...PLAYER_NAV} />;
 }

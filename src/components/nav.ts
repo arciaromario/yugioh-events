@@ -1,4 +1,7 @@
-import { Layers, Search, Swords, TrendingUp, Trophy, type LucideIcon } from "lucide-react";
+import {
+  CalendarRange, Gauge, LayoutDashboard, Layers, Menu, ScrollText, Search, Settings, Swords, TrendingUp, Trophy, UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * Configuración de la barra inferior (sin "use client": la pueden importar también
@@ -33,6 +36,30 @@ export const PLAYER_NAV: NavConfig = {
     { href: "/decks", label: "Decks", icon: Layers },
   ],
   primary: { href: "/duelos", label: "Jugar", icon: Swords, also: ["/mi-partida"] },
+};
+
+/** Secciones del panel de administración que no caben en la barra: van en «Más». */
+export const ADMIN_MORE: NavTab[] = [
+  { href: "/admin/configuracion", label: "Configuración", icon: Settings },
+  { href: "/admin/temporadas", label: "Temporadas", icon: CalendarRange },
+  { href: "/admin/elo", label: "Elo", icon: Gauge },
+  { href: "/admin/bitacora", label: "Bitácora", icon: ScrollText },
+];
+
+/**
+ * Barra del panel de administración (RF-71, RF-114): el admin no juega, así que no
+ * comparte pestañas con el jugador. Sin botón principal: la acción de cada pantalla
+ * va en su FAB.
+ */
+export const ADMIN_NAV: NavConfig = {
+  tabs: [
+    { href: "/admin", label: "Inicio", icon: LayoutDashboard,
+      not: ["/admin/usuarios", "/admin/torneos", "/admin/avisos", "/admin/mas", ...ADMIN_MORE.map((t) => t.href)] },
+    { href: "/admin/usuarios", label: "Usuarios", icon: UsersRound },
+    // La gestión de un torneo vive en /organizar/torneos/[id]: el admin entra ahí a arreglarlo.
+    { href: "/admin/torneos", label: "Torneos", icon: Trophy, also: ["/organizar/torneos"] },
+    { href: "/admin/mas", label: "Más", icon: Menu, also: ADMIN_MORE.map((t) => t.href) },
+  ],
 };
 
 export function isTabActive(pathname: string, { href, also, not }: NavTab): boolean {
