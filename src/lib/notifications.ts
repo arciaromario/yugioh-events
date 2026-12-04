@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, Bell, BookX, CheckCheck, ClipboardCheck, Megaphone, Sparkles, Swords, Ticket, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Ban, Bell, BookX, CalendarClock, CheckCheck, ClipboardCheck, Megaphone, Sparkles, Swords, Ticket, X, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de aviso (columna notifications.kind). El catálogo completo, con cuándo se
@@ -12,6 +12,7 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   result_resolved: { icon: CheckCheck, tone: "ok" },
   waitlist_promoted: { icon: Ticket, tone: "ok" },
   tournament_cancelled: { icon: Ban, tone: "danger" },
+  tournament_reminder: { icon: CalendarClock, tone: "brand" },
   // Duelos amistosos (docs/extension-jugador.html)
   challenge_received: { icon: Swords, tone: "brand" },
   challenge_accepted: { icon: Swords, tone: "ok" },
@@ -28,6 +29,19 @@ const KINDS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   // Recetas (docs/extension-jugador.html)
   recipe_illegal: { icon: BookX, tone: "danger" },
 };
+
+/**
+ * Categorías que cada jugador puede silenciar en el móvil (Perfil → Opciones). Deben
+ * coincidir con notification_category() en Postgres (migración 20261230000000).
+ */
+export const PUSH_CATEGORIES = [
+  { key: "partidas", label: "Mis partidas", hint: "Emparejamientos y resultados que reporta tu rival." },
+  { key: "torneos", label: "Mis torneos", hint: "Recordatorio antes de empezar, plaza libre y cancelaciones." },
+  { key: "duelos", label: "Duelos", hint: "Retos, respuestas y resultados de duelos amistosos." },
+  { key: "recetas", label: "Recetas", hint: "Si la banlist deja ilegal una receta tuya." },
+  { key: "novedades", label: "Novedades de la app", hint: "Cuando sale una versión nueva." },
+] as const;
+export type PushCategory = (typeof PUSH_CATEGORIES)[number]["key"];
 
 const TONE_CLASS: Record<Tone, string> = {
   brand: "bg-brand-solid/10 text-brand",

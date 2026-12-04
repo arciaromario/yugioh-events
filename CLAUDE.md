@@ -47,6 +47,7 @@ El proyecto aún no tiene `PRODUCT.md` ni `DESIGN.md`; la referencia de diseño 
 | `bun run db:reset` | Reaplica las migraciones y `supabase/seed.sql` (borra los datos locales) |
 | `bun run db:status` | URL y claves locales (para `.env.local`) |
 | `npm test` | Vitest del dominio (`src/lib/domain`) |
+| `npm run e2e` | Pruebas de punta a punta con Playwright (`e2e/`) contra Supabase local; arranca la app sola. Con un Chromium ya instalado: `E2E_CHROMIUM=/ruta/al/chrome` |
 | `npm run lint` / `npm run typecheck` | Ejecutar antes de cada commit |
 
 Usuarios del seed: `admin@local.test` (Admin, solo administra: no juega), `kaiba@local.test` (Kaiba, organizador de los torneos del seed), `duke@local.test` (Duke, organizador), `yugi@local.test`, `joey@local.test`… contraseña `duelo1234`.
