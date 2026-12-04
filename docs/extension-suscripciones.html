@@ -330,7 +330,7 @@ const S={
  'RF-146':['done','Historial con estado (en vigor, programada, vencida, cancelada) y cancelar con confirmación; filtro «Suscripciones y planes» en la bitácora.'],
  'RF-147':['done','/admin/suscripciones (en Más): vencen pronto o en gracia, en vigor y cobrado por mes.'],
  'RF-148':['done','«Cómo pagar» y días de gracia en Planes → Cobro y vencimiento.'],
- 'RF-149':['done','/perfil/plan, pestaña Plan de tu perfil.'],
+ 'RF-149':['done','/perfil/plan, pestaña Plan de tu perfil: tarjeta de tu plan con el color del plan y botón Renovar si quedan 7 días o menos, y una tarjeta por plan con precio y ventajas (✓, — o el número).'],
  'RF-150':['done','Nueva publicación, Nuevo torneo y Mis decks explican qué plan hace falta y enlazan a la pestaña Plan; los errores de Postgres dicen lo mismo.'],
  'RF-151':['done','Solo se comprueba al crear: nada se borra ni se oculta al vencer.'],
  'RF-152':['done','BadgeCheck morado (Experto) o dorado (Legendario) con plan_badges(), que solo expone el plan.'],
@@ -342,7 +342,7 @@ const S={
  'RF-158':['todo',''],
  'RF-159':['done','«Cómo pagar» va dentro de WebOnly: no se muestra si la web se abrió desde la app Android.'],
  'RF-160':['done','create_tournament lo comprueba; Nuevo torneo muestra el aviso si falta el plan.'],
- 'RF-161':['done','Tabla plan_requests, request_plan() y cancel_plan_request(); formulario en /perfil/plan dentro de WebOnly. Probado en SQL y de punta a punta.'],
+ 'RF-161':['done','Tabla plan_requests, request_plan() y cancel_plan_request(); formulario en /perfil/plan dentro de WebOnly, con la duración en botones (1 mes, 3, 6, 1 año). Probado en SQL y de punta a punta.'],
  'RF-162':['done','admin_resolve_plan_request() con admin_grant_subscription; sección Solicitudes arriba en /admin/suscripciones. Probado de punta a punta (Joey pide y el Admin aprueba).'],
  'RF-163':['done','plan_requested al Admin y plan_request_rejected al jugador, con su icono.'],
  'RF-164':['done','ProfileTabs en /perfil/layout y /jugadores/[alias]/layout; los botones Editar, Opciones y Mi plan pasan a ser pestañas. Pestañas de estilo móvil (todo el ancho, línea bajo la activa), fijas bajo la barra superior al desplazar.']};
@@ -367,7 +367,7 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 render();
 
 const SCR=[
- ['Pestaña Plan','/perfil/plan',['Plan, vencimiento y días que quedan o de gracia (RF-149)','Comparativa de planes','Pedir un plan, solicitud pendiente o rechazada (RF-161)','«Cómo pagar», solo en la web (RF-148, RF-159)']],
+ ['Pestaña Plan','/perfil/plan',['Plan, vencimiento y días que quedan o de gracia (RF-149)','Una tarjeta por plan con sus ventajas y «Elegir» (lleva al formulario con ese plan marcado)','Solicitud pendiente o rechazada, justo debajo de tu plan (RF-161)','Pedir un plan en dos pasos: 1. Paga (texto «Cómo pagar»), 2. Envía la solicitud; solo en la web (RF-148, RF-159)']],
  ['Ficha de usuario','/admin/usuarios/[id]',['Sección Suscripción: activar, renovar, cambiar (RF-145)','Historial con importes y cancelar (RF-146)']],
  ['Suscripciones','/admin/suscripciones',['Solicitudes: aprobar o rechazar (RF-162)','Vencen pronto o en gracia, en vigor (RF-147)','Cobrado por mes']],
  ['Planes','/admin/suscripciones/planes',['Nombre, precio y descripción (RF-142)','Ventajas de cada plan (RF-143)','Cómo pagar y días de gracia']],
