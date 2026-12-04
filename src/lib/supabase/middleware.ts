@@ -27,16 +27,25 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Áreas de gestión (RF-71): /admin solo para admins y /organizar para organizadores y
-  // admins. Al resto se les devuelve a la app; Postgres rechaza igualmente sus acciones.
+  // Áreas de gestión (RF-71, RF-114): /admin solo para admins; /organizar para
+  // organizadores, y un admin solo entra en la gestión de un torneo (/organizar/torneos/…)
+  // para arreglarlo. Que el admin no use la app de jugadores lo resuelve su layout, que ya
+  // carga el perfil. Postgres rechaza igualmente lo que cada rol no puede hacer.
   const path = request.nextUrl.pathname;
-  const area = /^\/admin(\/|$)/.test(path) ? "admin" : /^\/organizar(\/|$)/.test(path) ? "organizar" : null;
-  if (user && area) {
+  const inAdmin = /^\/admin(\/|$)/.test(path);
+  const inOrganizar = /^\/organizar(\/|$)/.test(path);
+  if (user && (inAdmin || inOrganizar)) {
     const { data: profile } = await supabase.from("profiles").select("role, is_active").eq("id", user.id).maybeSingle();
-    const allowed = profile?.is_active && (profile.role === "admin" || (area === "organizar" && profile.role === "organizer"));
-    if (!allowed) {
+    const role = profile?.is_active ? profile.role : null;
+    let target: string | null = null;
+    if (role === "admin") {
+      if (inOrganizar && !/^\/organizar\/torneos\/[^/]+/.test(path)) target = "/admin/torneos";
+    } else if (inAdmin || role !== "organizer") {
+      target = "/torneos";
+    }
+    if (target) {
       const url = request.nextUrl.clone();
-      url.pathname = "/torneos";
+      url.pathname = target;
       url.search = "";
       return NextResponse.redirect(url);
     }

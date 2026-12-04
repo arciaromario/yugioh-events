@@ -61,7 +61,7 @@ function rank(rows: Omit<RankingRow, "position">[]): RankingRow[] {
 export async function loadHistoricRanking(supabase: SupabaseClient): Promise<RankingRow[]> {
   const { minMatches } = await settings(supabase);
   const [{ data: profiles }, { data: stats }, { data: history }] = await Promise.all([
-    supabase.from("profiles").select("id, alias, avatar_url, elo, matches_played").eq("is_active", true).gte("matches_played", minMatches),
+    supabase.from("profiles").select("id, alias, avatar_url, elo, matches_played").eq("is_active", true).neq("role", "admin").gte("matches_played", minMatches),
     supabase.from("player_stats").select("player_id, wins, draws, losses, titles"),
     supabase.from("elo_history").select("player_id, delta, created_at, match:matches(tournament_id)").order("created_at", { ascending: false }),
   ]);

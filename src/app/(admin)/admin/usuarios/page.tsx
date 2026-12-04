@@ -1,6 +1,7 @@
-import { ChevronRight, Search, UsersRound } from "lucide-react";
+import { ChevronRight, Search, UserPlus, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { Fab } from "@/components/Fab";
 import { AreaHeader, Empty, buttonClass, inputClass } from "@/components/ui";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { ROLE_LABEL, type Profile, type UserRole } from "@/lib/types";
@@ -36,7 +37,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <AreaHeader title="Usuarios">
-        Cambia el rol o desactiva una cuenta desde su ficha. Una cuenta desactivada no puede entrar, reservar ni reportar; su historial y su Elo se conservan.
+        Invita a gente nueva, y cambia el rol o desactiva una cuenta desde su ficha. Una cuenta desactivada no puede entrar, reservar ni reportar; su historial y su Elo se conservan.
       </AreaHeader>
 
       <form role="search" className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
@@ -91,6 +92,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       )}
+      <Fab href="/admin/usuarios/nuevo" label="Invitar usuario" icon={UserPlus} />
     </>
   );
 }

@@ -82,9 +82,12 @@ export default async function GestionTorneoPage({ params, searchParams }: {
           <StatusPill status={t.status} />
           {t.status === "swiss" && t.swiss_rounds && <span className="text-sm text-mute tabular-nums">Ronda {t.current_round} de {t.swiss_rounds}</span>}
           {t.status === "top_cut" && current && <span className="text-sm text-mute">{roundName(current)}</span>}
-          <Link href={`/torneos/${id}`} className={linkClass}>
-            Ver como jugador <ExternalLink aria-hidden className="size-4" />
-          </Link>
+          {/* El admin no usa la app de jugadores (RF-114). */}
+          {!admin && (
+            <Link href={`/torneos/${id}`} className={linkClass}>
+              Ver como jugador <ExternalLink aria-hidden className="size-4" />
+            </Link>
+          )}
         </div>
       </header>
 
@@ -266,7 +269,7 @@ async function Inscritos({ id, preStart, inProgress, draft, players, waitlist, s
   if (preStart && !draft) {
     const { data: regs } = await supabase.from("registrations").select("player_id").eq("tournament_id", id);
     const taken = new Set((regs ?? []).map((r) => r.player_id));
-    const { data } = await supabase.from("profiles").select("id, alias").eq("is_active", true).order("alias");
+    const { data } = await supabase.from("profiles").select("id, alias").eq("is_active", true).neq("role", "admin").order("alias");
     candidates = (data ?? []).filter((p) => !taken.has(p.id));
   }
   return (
@@ -389,7 +392,7 @@ async function Staff({ id, canEdit, supabase }: { id: string; canEdit: boolean; 
   if (canEdit) {
     const taken = new Set(staff.map((s) => s.user.id));
     const { data: orgs } = await supabase.from("profiles").select("id, alias, avatar_url")
-      .in("role", ["organizer", "admin"]).eq("is_active", true).order("alias");
+      .eq("role", "organizer").eq("is_active", true).order("alias");
     candidates = (orgs ?? []).filter((p) => !taken.has(p.id));
   }
   return <CoOrganizers id={id} owner={owner} cos={cos} candidates={candidates} canEdit={canEdit} />;

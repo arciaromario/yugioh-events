@@ -1,62 +1,37 @@
 "use client";
 
-import {
-  ArrowLeft, CalendarRange, ChevronDown, ClipboardList, Gauge, LayoutDashboard, Plus, ScrollText, Settings, ShieldCheck,
-  Trophy, UsersRound, type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, ChevronDown, ClipboardList, Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LogoMark } from "./Logo";
 
-export type Area = "organizar" | "admin";
-
 interface NavItem { href: string; label: string; icon: LucideIcon; exact?: boolean }
 
-/** Secciones de cada área de gestión (RF-65 a RF-78). */
-const NAV: Record<Area, { title: string; items: NavItem[] }> = {
-  organizar: {
-    title: "Organizar torneos",
-    items: [
-      { href: "/organizar", label: "Mis torneos", icon: ClipboardList, exact: true },
-      { href: "/organizar/nuevo", label: "Nuevo torneo", icon: Plus },
-    ],
-  },
-  admin: {
-    title: "Administración",
-    items: [
-      { href: "/admin", label: "Inicio", icon: LayoutDashboard, exact: true },
-      { href: "/admin/usuarios", label: "Usuarios", icon: UsersRound },
-      { href: "/admin/torneos", label: "Torneos", icon: Trophy },
-      { href: "/admin/configuracion", label: "Configuración", icon: Settings },
-      { href: "/admin/temporadas", label: "Temporadas", icon: CalendarRange },
-      { href: "/admin/elo", label: "Elo", icon: Gauge },
-      { href: "/admin/bitacora", label: "Bitácora", icon: ScrollText },
-    ],
-  },
-};
+const TITLE = "Organizar torneos";
 
-const OTHER: Record<Area, NavItem> = {
-  organizar: { href: "/admin", label: "Administración", icon: ShieldCheck },
-  admin: { href: "/organizar", label: "Organizar torneos", icon: ClipboardList },
-};
+/** Secciones del área de organizar (RF-65 a RF-70). */
+const ITEMS: NavItem[] = [
+  { href: "/organizar", label: "Mis torneos", icon: ClipboardList, exact: true },
+  { href: "/organizar/nuevo", label: "Nuevo torneo", icon: Plus },
+];
 
-const isActive = (path: string, item: NavItem) =>
-  item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`);
+const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+const isActive = (path: string, item: NavItem) => (item.exact ? path === item.href : under(path, item.href));
 
 /**
- * Armazón de las áreas de gestión (RF-71): barra superior con el nombre del área y la
- * vuelta a la app de jugadores, menú lateral en pantallas anchas y menú desplegable en
- * el móvil. Sin barra inferior: esa es de la app de jugadores.
+ * Armazón del área de organizar (RF-71): barra superior para volver a la app (el
+ * organizador también juega), menú lateral en pantallas anchas y desplegable en el móvil.
+ * El admin tiene su propio panel (AdminShell).
  */
-export function AreaShell({ area, canSwitch, children }: { area: Area; canSwitch: boolean; children: ReactNode }) {
+export function AreaShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { title, items } = NAV[area];
+  const title = TITLE;
+  const items = ITEMS;
   const current = items.find((i) => isActive(path, i)) ?? items[0];
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const links = canSwitch ? [...items, OTHER[area]] : items;
 
   // Se cierra al navegar, con Escape (devolviendo el foco) y al tocar fuera.
   useEffect(() => setOpen(false), [path]);
@@ -73,12 +48,11 @@ export function AreaShell({ area, canSwitch, children }: { area: Area; canSwitch
 
   const navList = () => (
     <ul className="flex flex-col gap-1">
-      {links.map((item) => {
+      {items.map((item) => {
         const on = item === current;
         const Icon = item.icon;
-        const switcher = !items.includes(item);
         return (
-          <li key={item.href} className={switcher ? "mt-2 border-t border-line pt-2" : ""}>
+          <li key={item.href}>
             <Link
               href={item.href}
               aria-current={on ? "page" : undefined}

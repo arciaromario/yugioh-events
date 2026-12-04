@@ -12,6 +12,8 @@ const UUID = /^[0-9a-f-]{36}$/i;
 function refresh(challengeId?: string) {
   revalidatePath("/duelos");
   if (challengeId) revalidatePath(`/duelos/${challengeId}`);
+  if (challengeId) revalidatePath(`/admin/duelos/${challengeId}`);
+  revalidatePath("/admin");
 }
 
 /** Lanza un reto (RF-79). Las reglas (límites, rival activo, deck propio) las valida Postgres. */

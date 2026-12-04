@@ -19,7 +19,7 @@ export default async function CaraACaraPage({ params, searchParams }: {
   const { alias } = await params;
   const { con } = await searchParams;
   const { supabase, profile: me } = await getSessionProfile();
-  const { data: players } = await supabase.from("profiles").select("id, alias, avatar_url").eq("is_active", true).order("alias");
+  const { data: players } = await supabase.from("profiles").select("id, alias, avatar_url").eq("is_active", true).neq("role", "admin").order("alias");
   const all = (players ?? []) as P[];
   const a = all.find((p) => p.alias.toLowerCase() === decodeURIComponent(alias).toLowerCase());
   if (!a) notFound();
