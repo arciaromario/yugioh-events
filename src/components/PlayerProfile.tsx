@@ -1,25 +1,38 @@
-import { ChevronRight, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
+import { ChevronRight, Flame, LogOut, Pencil, Settings, Swords, Trophy } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import type { ReactNode } from "react";
+import { Achievements } from "@/components/Achievements";
 import { DeckSummaryCard } from "@/components/DeckSummaryCard";
 import { EloChart } from "@/components/EloChart";
 import { COVER_BLEED, COVER_FRAME, CoverArt, CoverIdentity } from "@/components/ProfileCover";
+import { SocialBar } from "@/components/SocialBar";
 import { buttonClass, linkClass } from "@/components/ui";
+import type { Achievement } from "@/lib/achievements";
 import { formatDate } from "@/lib/datetime";
 import { ordinal, winRate, type PlayerProfileData } from "@/lib/profile";
+import type { PlayerRecord, SocialState, WLD } from "@/lib/social";
 import type { Profile, RecentMatch } from "@/lib/types";
+
+/** Lo que añade la fase 4 al perfil: estadísticas, insignias, social y récord de decks. */
+export interface ProfileExtras {
+  record: PlayerRecord | null;
+  achievements: Achievement[];
+  social: SocialState;
+  deckRecords: Map<string, WLD>;
+}
 
 
 /**
  * Perfil del jugador, solo lectura (RF-08). Lo comparten /perfil y /jugadores/[alias].
  * La edición está en su propia pantalla (/perfil/editar).
  */
-export function PlayerProfile({ data, isOwn, h2h }: {
+export function PlayerProfile({ data, isOwn, h2h, extras }: {
   data: PlayerProfileData;
   isOwn: boolean;
-  /** Tu balance contra este jugador (solo en perfiles ajenos). */
-  h2h?: { wins: number; draws: number; losses: number } | null;
+  /** Tu balance contra este jugador (solo en perfiles ajenos), con el Elo que le has ganado. */
+  h2h?: { wins: number; draws: number; losses: number; eloDiff: number } | null;
+  extras: ProfileExtras;
 }) {
   const { profile: p, stats: s, elo, tournaments, matches, decks } = data;
   const played = s.wins + s.draws + s.losses;
@@ -29,8 +42,10 @@ export function PlayerProfile({ data, isOwn, h2h }: {
   return (
     <div className="flex flex-col gap-8">
       <ProfileCover profile={p} />
+      <div className="-mt-4 flex flex-col gap-4">
+        <SocialBar playerId={p.id} alias={p.alias} social={extras.social} isOwn={isOwn} />
       {(p.bio || isOwn) && (
-        <div className="-mt-4 flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           {p.bio && <p className="max-w-prose whitespace-pre-line">{p.bio}</p>}
           {isOwn && (
             <div className="grid grid-cols-2 gap-2 sm:flex">
@@ -44,6 +59,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
           )}
         </div>
       )}
+      </div>
 
       {h2h && (h2h.wins + h2h.draws + h2h.losses > 0) && (
         <Link href={`/jugadores/${encodeURIComponent(p.alias)}/cara-a-cara`}
@@ -53,6 +69,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
             <span className="block font-semibold">Tu cara a cara con {p.alias}</span>
             <span className="text-mute tabular-nums">
               {h2h.wins} {h2h.wins === 1 ? "victoria" : "victorias"}{h2h.draws > 0 && ` · ${h2h.draws} ${h2h.draws === 1 ? "empate" : "empates"}`} · {h2h.losses} {h2h.losses === 1 ? "derrota" : "derrotas"}
+              {" · "}<Delta value={h2h.eloDiff} /> de Elo
             </span>
           </span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-mute" />
@@ -60,7 +77,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
       )}
 
       {/* Elo */}
-      <Section id="elo" title="Elo" divider={Boolean(p.bio || isOwn)}>
+      <Section id="elo" title="Elo">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="font-display text-5xl font-bold leading-none tabular-nums">{p.elo}</p>
@@ -98,6 +115,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
             <i className="bg-gold" style={{ width: `${(s.draws / played) * 100}%` }} />
           </div>
         )}
+        {extras.record && <RecordTable r={extras.record} />}
         <h3 className="mt-2 text-sm font-semibold text-mute">Últimas partidas</h3>
         {matches.length === 0 ? (
           <p className="text-sm text-mute">
@@ -120,7 +138,12 @@ export function PlayerProfile({ data, isOwn, h2h }: {
         )}
       </Section>
 
-      {/* Decks (RF-55): solo lectura para los demás */}
+      {/* Insignias (RF-96) */}
+      <Section id="insignias" title="Insignias">
+        <Achievements list={extras.achievements} isOwn={isOwn} />
+      </Section>
+
+      {/* Decks (RF-55): solo lectura para los demás; con su récord (RF-95) */}
       <Section id="decks" title="Decks">
         {decks.length === 0 ? (
           <p className="text-sm text-mute">
@@ -129,7 +152,7 @@ export function PlayerProfile({ data, isOwn, h2h }: {
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {decks.map((d) => <li key={d.id}><DeckSummaryCard deck={d} /></li>)}
+            {decks.map((d) => <li key={d.id}><DeckSummaryCard deck={d} record={extras.deckRecords.get(d.id)} /></li>)}
           </ul>
         )}
       </Section>
@@ -174,6 +197,53 @@ export function PlayerProfile({ data, isOwn, h2h }: {
           </button>
         </form>
       )}
+    </div>
+  );
+}
+
+/** Victorias y derrotas en total, en torneos y en duelos, y las rachas (RF-93). */
+function RecordTable({ r }: { r: PlayerRecord }) {
+  const rows: [string, WLD][] = [["Total", r.all], ["Torneos", r.tournament], ["Duelos", r.duel]];
+  const anyDraws = rows.some(([, x]) => x.draws > 0);
+  const pct = (x: WLD) => {
+    const n = x.wins + x.losses + x.draws;
+    return n ? `${Math.round((x.wins / n) * 100)}%` : "—";
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <table className="w-full text-sm tabular-nums">
+        <caption className="sr-only">Victorias y derrotas por tipo de partida</caption>
+        <thead className="text-xs text-mute">
+          <tr>
+            <th scope="col" className="py-1 text-left font-normal"><span className="sr-only">Tipo</span></th>
+            <th scope="col" className="font-normal">Ganadas</th>
+            <th scope="col" className="font-normal">Perdidas</th>
+            {anyDraws && <th scope="col" className="font-normal">Empates</th>}
+            <th scope="col" className="text-right font-normal">Victorias</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line border-y border-line">
+          {rows.map(([label, x]) => (
+            <tr key={label} className={label === "Total" ? "font-semibold" : ""}>
+              <th scope="row" className="py-2 text-left font-semibold">{label}</th>
+              <td className="text-center">{x.wins}</td>
+              <td className="text-center">{x.losses}</td>
+              {anyDraws && <td className="text-center">{x.draws}</td>}
+              <td className="text-right">{pct(x)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span className="inline-flex items-center gap-1.5">
+          <Flame aria-hidden className={`size-4 ${r.streak.kind === "win" ? "text-gold" : "text-mute"}`} />
+          Racha actual:{" "}
+          <span className="font-semibold tabular-nums">
+            {r.streak.n === 0 || !r.streak.kind ? "ninguna" : `${r.streak.n} ${r.streak.kind === "win" ? (r.streak.n === 1 ? "victoria" : "victorias") : (r.streak.n === 1 ? "derrota" : "derrotas")}`}
+          </span>
+        </span>
+        <span>Mejor racha: <span className="font-semibold tabular-nums">{r.best_streak} {r.best_streak === 1 ? "victoria" : "victorias"}</span></span>
+      </p>
     </div>
   );
 }

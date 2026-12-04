@@ -29,6 +29,9 @@
   /* Series de las gráficas (jugador 1 y 2), validadas para daltonismo y contraste ≥ 3:1. */
   --chart-1: #5b34e6;
   --chart-2: #7a5c00;
+  /* Metales de las insignias (RF-96): texto e icono ≥4,5:1 sobre --bg y --card; el oro es --gold. */
+  --bronze: #8f4f1f;
+  --silver: #5a6270;
 }
 
 /*
@@ -51,6 +54,8 @@
     --logo-edge: #f5b83d;
     --chart-1: #8f7bff;
     --chart-2: #c2950f;
+    --bronze: #e3a26d;
+    --silver: #c3cad6;
   }
 }
 
@@ -90,6 +95,8 @@
   --color-danger-solid: var(--danger-solid);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
+  --color-bronze: var(--bronze);
+  --color-silver: var(--silver);
   --font-sans: var(--font-inter);
   --font-display: var(--font-grotesk);
   --font-logo: var(--font-chakra);
