@@ -74,6 +74,8 @@
   --logo-edge: #f5b83d;
   --chart-1: #8f7bff;
   --chart-2: #c2950f;
+  --bronze: #e3a26d;
+  --silver: #c3cad6;
 }
 
 :root[data-theme="light"] {

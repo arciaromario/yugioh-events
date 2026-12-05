@@ -9,8 +9,10 @@ import { buttonClass } from "@/components/ui";
  * Seguir o dejar de seguir con un toque (RF-122), con cambio optimista: si falla, vuelve
  * atrás y lo dice. `onChange` avisa al contador de seguidores de arriba.
  */
-export function FollowButton({ playerId, alias, following, onChange }: {
+export function FollowButton({ playerId, alias, following, onChange, quiet = false }: {
   playerId: string; alias: string; following: boolean; onChange?: (on: boolean) => void;
+  /** En listas largas: «Seguir» con borde en vez de relleno, para no llenar la pantalla de color. */
+  quiet?: boolean;
 }) {
   const [on, setOn] = useState(following);
   const [error, setError] = useState(false);
@@ -31,7 +33,7 @@ export function FollowButton({ playerId, alias, following, onChange }: {
     <span className="relative flex shrink-0 flex-col items-end">
       <button type="button" aria-pressed={on} onClick={toggle}
         aria-label={on ? `Dejar de seguir a ${alias}` : `Seguir a ${alias}`}
-        className={`${buttonClass(on ? "secondary" : "primary")} min-h-11 px-3 text-sm`}>
+        className={`${buttonClass(on || quiet ? "secondary" : "primary")} min-h-11 px-3 text-sm`}>
         {on ? <UserCheck aria-hidden className="size-4" /> : <UserPlus aria-hidden className="size-4" />}
         {on ? "Siguiendo" : "Seguir"}
       </button>
