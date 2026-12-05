@@ -138,8 +138,13 @@ describe("empates en torneo", () => {
     expect(isValidScore(1, 1, 3, "top")).toBe(false);
     expect(isValidScore(2, 1, 3, "top")).toBe(true);
     expect(isValidScore(3, 0, 3, "swiss")).toBe(false);
-    expect(scoreOptions(3, "swiss")).toContainEqual([1, 1]);
-    expect(scoreOptions(1, "swiss")).toContainEqual([0, 0]);
-    expect(scoreOptions(3, "top")).toHaveLength(4);
+    expect(scoreOptions(3, "swiss")).toEqual([[2, 0], [2, 1], [1, 2], [0, 2], [1, 1]]);
+    expect(scoreOptions(1, "swiss")).toEqual([[1, 0], [0, 1], [0, 0]]);
+    expect(scoreOptions(3, "top")).toEqual([[2, 0], [2, 1], [1, 2], [0, 2]]);
+    expect(scoreOptions(1, "top")).toEqual([[1, 0], [0, 1]]);
+    // Todo lo que se ofrece es un marcador válido para su fase.
+    for (const bo of [1, 3]) for (const ph of ["swiss", "top"] as const) {
+      for (const [a, b] of scoreOptions(bo, ph)) expect(isValidScore(a, b, bo, ph)).toBe(true);
+    }
   });
 });
