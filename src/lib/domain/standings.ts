@@ -18,7 +18,8 @@ export interface Standing {
 }
 
 const FLOOR = 1 / 3;
-export const POINTS = { win: 3, draw: 1, loss: 0 } as const;
+/** Victoria 3 puntos; empate y derrota, 0. */
+export const POINTS = { win: 3, draw: 0, loss: 0 } as const;
 
 export function computeStandings(playerIds: string[], matches: MatchResult[]): Standing[] {
   const base = new Map<string, Standing & { gamesWon: number; gamesPlayed: number }>();

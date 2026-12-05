@@ -238,7 +238,7 @@ function TournamentPanel({ t, online, syncing, onBack, onChange, onSync, onRemov
         <div className="flex flex-col gap-1">
           {mine && <p className="text-right text-xs text-mute">Juegas esta partida: pon el resultado con tu rival delante.</p>}
           <AdminResult tournamentId={tour.id} matchId={m.id} p1={m.p1.alias} p2={m.p2.alias} status={m.status}
-            reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null} bestOf={tour.best_of}
+            reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null} bestOf={tour.best_of} phase={r.phase}
             onSave={(a, b) => act({ kind: "result", round: r.number, table: m.table, p1: m.p1.id, p1Games: a, p2Games: b },
               m.status === "confirmed" ? "Resultado corregido." : "Resultado guardado.")} />
         </div>

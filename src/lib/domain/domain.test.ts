@@ -4,7 +4,7 @@ import { recommendFormat, validateFormatTable } from "./format";
 import { computeStandings } from "./standings";
 import { pairFirstRound, pairSwissRound } from "./swiss";
 import { bracketSeeds, topCutPairings } from "./topcut";
-import type { MatchResult } from "./results";
+import { isValidScore, scoreOptions, type MatchResult } from "./results";
 
 const veteran = (rating: number) => ({ rating, matchesPlayed: 50 });
 
@@ -113,6 +113,38 @@ describe("suizo", () => {
     expect(standings[0].points).toBe(9);
     for (let i = 1; i < standings.length; i++) {
       expect(standings[i - 1].points).toBeGreaterThanOrEqual(standings[i].points);
+    }
+  });
+});
+
+describe("empates en torneo", () => {
+  it("victoria 3 puntos; empate y derrota 0", () => {
+    const st = computeStandings(["a", "b", "c", "d"], [
+      { round: 1, player1Id: "a", player2Id: "b", player1Games: 1, player2Games: 1 },
+      { round: 1, player1Id: "c", player2Id: "d", player1Games: 2, player2Games: 0 },
+    ]);
+    const by = Object.fromEntries(st.map((s) => [s.playerId, s]));
+    expect(by.c.points).toBe(3);
+    expect([by.a.points, by.b.points, by.d.points]).toEqual([0, 0, 0]);
+    expect(by.a.draws).toBe(1);
+    expect(st[0].playerId).toBe("c");
+  });
+
+  it("marcadores válidos: empate solo en el suizo", () => {
+    expect(isValidScore(1, 1, 3, "swiss")).toBe(true);
+    expect(isValidScore(0, 0, 3, "swiss")).toBe(true);
+    expect(isValidScore(0, 0, 1, "swiss")).toBe(true);
+    expect(isValidScore(2, 2, 3, "swiss")).toBe(false);
+    expect(isValidScore(1, 1, 3, "top")).toBe(false);
+    expect(isValidScore(2, 1, 3, "top")).toBe(true);
+    expect(isValidScore(3, 0, 3, "swiss")).toBe(false);
+    expect(scoreOptions(3, "swiss")).toEqual([[2, 0], [2, 1], [1, 2], [0, 2], [1, 1]]);
+    expect(scoreOptions(1, "swiss")).toEqual([[1, 0], [0, 1], [0, 0]]);
+    expect(scoreOptions(3, "top")).toEqual([[2, 0], [2, 1], [1, 2], [0, 2]]);
+    expect(scoreOptions(1, "top")).toEqual([[1, 0], [0, 1]]);
+    // Todo lo que se ofrece es un marcador válido para su fase.
+    for (const bo of [1, 3]) for (const ph of ["swiss", "top"] as const) {
+      for (const [a, b] of scoreOptions(bo, ph)) expect(isValidScore(a, b, bo, ph)).toBe(true);
     }
   });
 });
