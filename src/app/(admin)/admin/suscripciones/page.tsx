@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, ChevronRight, Clock, Inbox, RotateCw, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, ArrowRight, BadgePercent, ChevronRight, Clock, Inbox, RotateCw, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
@@ -15,7 +15,7 @@ type Row = {
   created_at: string; player: { alias: string; avatar_url: string | null } | null;
 };
 type Req = {
-  id: string; user_id: string; plan_key: string; months: number; note: string | null; created_at: string;
+  id: string; user_id: string; plan_key: string; months: number; note: string | null; created_at: string; promo: string | null;
   player: { alias: string; avatar_url: string | null } | null;
 };
 
@@ -39,7 +39,7 @@ export default async function SuscripcionesPage() {
       .is("cancelled_at", null).order("ends_at", { ascending: false }).limit(1000),
     supabase.from("app_settings").select("subscription_grace_days").eq("id", 1).single(),
     supabase.from("plan_requests")
-      .select("id, user_id, plan_key, months, note, created_at, player:profiles!plan_requests_user_id_fkey(alias, avatar_url)")
+      .select("id, user_id, plan_key, months, note, created_at, promo, player:profiles!plan_requests_user_id_fkey(alias, avatar_url)")
       .eq("status", "pending").order("created_at"),
   ]);
   const requests = (reqData ?? []) as unknown as Req[];
@@ -131,8 +131,13 @@ export default async function SuscripcionesPage() {
                     </div>
                     <p className="text-sm">
                       <span className="font-semibold">{monthsLabel(r.months)}</span>
-                      {to?.price_text && <span className="text-mute"> · {to.price_text}</span>}
+                      {!r.promo && to?.price_text && <span className="text-mute"> · {to.price_text}</span>}
                     </p>
+                    {r.promo && (
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-ok">
+                        <BadgePercent aria-hidden className="size-4 shrink-0" /> Con la promoción {r.promo}
+                      </p>
+                    )}
                     {r.note && (
                       <blockquote className="rounded-lg bg-card px-3 py-2 text-sm">
                         <span className="sr-only">Mensaje: </span>«{r.note}»

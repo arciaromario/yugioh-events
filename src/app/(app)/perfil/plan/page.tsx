@@ -1,8 +1,8 @@
-import { BadgeCheck, CalendarClock, Check, CircleX, Hourglass, Minus, Shield, Wallet } from "lucide-react";
+import { BadgeCheck, BadgePercent, CalendarClock, Check, CircleX, Hourglass, Minus, Shield, Wallet } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { WebOnly } from "@/components/WebOnly";
 import { formatDate } from "@/lib/datetime";
-import { formatFeature, loadMyPlan, loadMyRequest, loadPlans, monthsLabel, type Feature, type Plan, type PlanColor } from "@/lib/plans";
+import { activePromo, formatFeature, loadMyPlan, loadMyRequest, loadPlans, monthsLabel, type Feature, type Plan, type PlanColor } from "@/lib/plans";
 import { PAYABLE_NOTIFICATIONS } from "@/lib/notifications";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { cancelPlanRequest } from "./actions";
@@ -48,7 +48,7 @@ export default async function MiPlanPage() {
 
   return (
     <PlanRequestProvider
-      plans={paid.map((p) => ({ key: p.key, name: p.name, price_text: p.price_text }))}
+      plans={paid.map((p) => ({ key: p.key, name: p.name, price_text: activePromo(p)?.price ?? p.price_text }))}
       current={mine.plan.key}
       instructions={settings?.payment_instructions ?? ""}
     >
@@ -98,6 +98,7 @@ export default async function MiPlanPage() {
           </h2>
           <p className="text-sm">
             Pediste el plan {planName(request.plan_key)} por {monthsLabel(request.months)} el {formatDate(request.created_at)}.
+            {request.promo && <> Con la promoción <span className="font-semibold">{request.promo}</span>.</>}
             Te avisaremos cuando el administrador la revise.
           </p>
           {request.note && <p className="text-sm text-mute">«{request.note}»</p>}
@@ -173,6 +174,7 @@ function PlanCard({ plan, features, alerts, current, canChoose }: {
   plan: Plan; features: Feature[]; alerts: string[] | null; current: boolean; canChoose: boolean;
 }) {
   const tint = TINT[plan.color ?? "none"];
+  const promo = plan.key === "free" ? null : activePromo(plan);
   return (
     <article
       aria-labelledby={`plan-${plan.key}`}
@@ -184,10 +186,23 @@ function PlanCard({ plan, features, alerts, current, canChoose }: {
             {plan.color && <BadgeCheck aria-hidden className={`size-5 shrink-0 ${tint.text}`} />}
             {plan.name}
           </h3>
-          {plan.price_text && <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{plan.price_text}</p>}
+          {promo?.price ? (
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="text-2xl font-bold tracking-tight tabular-nums">{promo.price}</span>
+              {plan.price_text && <s className="text-sm text-mute tabular-nums"><span className="sr-only">Antes </span>{plan.price_text}</s>}
+            </p>
+          ) : plan.price_text && <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{plan.price_text}</p>}
         </div>
         {current && <span className="shrink-0 rounded-full bg-brand-solid px-2.5 py-1 text-xs font-semibold text-on-brand">Tu plan</span>}
       </header>
+      {promo && (
+        <p className="-mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span className="inline-flex items-center gap-1 rounded-full bg-ok/10 px-2.5 py-1 font-semibold text-ok">
+            <BadgePercent aria-hidden className="size-4" /> {promo.label ?? "Promoción"}
+          </span>
+          {promo.ends_at && <span className="text-mute">Hasta el {formatDate(promo.ends_at)}</span>}
+        </p>
+      )}
       {plan.description && <p className="-mt-2 text-sm text-mute">{plan.description}</p>}
       <ul className="flex flex-col divide-y divide-line border-y border-line text-sm">
         {features.map((f) => {

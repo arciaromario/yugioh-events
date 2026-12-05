@@ -320,7 +320,9 @@ const M=[
   ['RF-162','El Admin ve las solicitudes pendientes en Suscripciones y las aprueba (con el importe cobrado; si es otro plan, sustituye al actual desde hoy) o las rechaza con un motivo que ve el jugador. Queda en la bitácora.'],
   ['RF-163','Avisos plan_requested (al Admin, al pedir) y plan_request_rejected (al jugador, al rechazar). Al aprobar llega el de plan activado.']]],
  ['Perfil con pestañas',[
-  ['RF-164','Tu perfil se organiza en pestañas: Perfil, Publicaciones, Plan, Editar y Opciones. El de otro jugador: Perfil y Publicaciones. El Admin no tiene Publicaciones ni Plan. Las pestañas se quedan fijas bajo la barra superior.']]]];
+  ['RF-164','Tu perfil se organiza en pestañas: Perfil, Publicaciones, Plan, Editar y Opciones. El de otro jugador: Perfil y Publicaciones. El Admin no tiene Publicaciones ni Plan. Las pestañas se quedan fijas bajo la barra superior.']]],
+ ['Promociones',[
+  ['RF-165','El Admin pone a cada plan de pago una promoción desde Planes: texto destacado («Lanzamiento: -50 %»), precio rebajado y, si quiere, fechas de inicio y fin. Mientras vale, la tarjeta del plan muestra el precio rebajado con el normal tachado, el texto y hasta cuándo dura; fuera de fechas deja de verse sola. La solicitud guarda con qué promoción se pidió y el Admin la ve al aprobar.']]]];
 
 const S={
  'RF-142':['done','Tablas plans y plan_features; editables en Administración → Suscripciones → Planes (nombre, precio, descripción y ventajas).'],
@@ -345,6 +347,7 @@ const S={
  'RF-161':['done','Tabla plan_requests, request_plan() y cancel_plan_request(); panel modal en /perfil/plan (lo abren «Elegir» y «Renovar») dentro de WebOnly, con la duración en botones (1 mes, 3, 6, 1 año). Probado en SQL y de punta a punta.'],
  'RF-162':['done','admin_resolve_plan_request() con admin_grant_subscription; sección Solicitudes arriba en /admin/suscripciones. Probado de punta a punta (Joey pide y el Admin aprueba).'],
  'RF-163':['done','plan_requested al Admin y plan_request_rejected al jugador, con su icono.'],
+ 'RF-165':['done','Migración 20270111000000_promociones_planes: columnas promo_* en plans, plan_requests.promo, admin_set_plan_promo() con bitácora y request_plan() que guarda la promoción vigente. PromoForm en Planes, tarjeta con precio tachado en /perfil/plan y «Con la promoción…» en Solicitudes y en el aviso al Admin. Probado en SQL y de punta a punta en claro y oscuro a 390 px.'],
  'RF-164':['done','ProfileTabs en /perfil/layout y /jugadores/[alias]/layout; los botones Editar, Opciones y Mi plan pasan a ser pestañas. Pestañas de estilo móvil (todo el ancho, línea bajo la activa), fijas bajo la barra superior al desplazar.']};
 
 const all=M.flatMap(([,r])=>r);
@@ -352,7 +355,7 @@ const st=id=>(S[id]||['todo'])[0];
 const LABEL={done:'Hecho',part:'Parcial',todo:'Pendiente'};
 const n={done:0,part:0,todo:0};all.forEach(r=>n[st(r[0])]++);
 document.getElementById('stats').innerHTML=[[3,'planes'],[5,'ventajas configurables'],[n.done,`de ${all.length} requisitos hechos`],[0,'pasarelas de pago']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-142 a RF-164. ${n.done} hechos, ${n.part} parcial y ${n.todo} pendiente (<span class="tag">opcional</span>).`;
+document.getElementById('rflead').innerHTML=`${all.length} requisitos en ${M.length} grupos, de RF-142 a RF-165. ${n.done} hechos, ${n.part} parcial y ${n.todo} pendiente (<span class="tag">opcional</span>).`;
 let filter='all';
 function render(){
   document.getElementById('rfs').innerHTML=M.map(([t,rs])=>{
@@ -367,19 +370,19 @@ document.getElementById('filters').addEventListener('click',e=>{const b=e.target
 render();
 
 const SCR=[
- ['Pestaña Plan','/perfil/plan',['Plan, vencimiento y días que quedan o de gracia (RF-149)','Una tarjeta por plan con sus ventajas y «Elegir» (abre un panel modal con ese plan marcado)','Solicitud pendiente o rechazada, justo debajo de tu plan (RF-161)','Pedir un plan en un panel modal, en dos pasos: 1. Paga (texto «Cómo pagar»), 2. Envía la solicitud; con la solicitud pendiente, «Cómo pagar» queda a la vista; solo en la web (RF-148, RF-159)']],
+ ['Pestaña Plan','/perfil/plan',['Plan, vencimiento y días que quedan o de gracia (RF-149)','Una tarjeta por plan con sus ventajas y «Elegir»; con promoción, precio rebajado, el normal tachado y hasta cuándo (RF-165) (abre un panel modal con ese plan marcado)','Solicitud pendiente o rechazada, justo debajo de tu plan (RF-161)','Pedir un plan en un panel modal, en dos pasos: 1. Paga (texto «Cómo pagar»), 2. Envía la solicitud; con la solicitud pendiente, «Cómo pagar» queda a la vista; solo en la web (RF-148, RF-159)']],
  ['Ficha de usuario','/admin/usuarios/[id]',['Sección Suscripción: activar, renovar, cambiar (RF-145)','Historial con importes y cancelar (RF-146)']],
- ['Suscripciones','/admin/suscripciones',['Resumen: por aprobar, con plan, vencen pronto y cobrado este mes; cada cifra lleva a su sección','Solicitudes: de qué plan a cuál (o renovación), duración, precio, mensaje y hace cuánto; aprobar o rechazar (RF-162)','Vencen pronto o en gracia y en vigor, con los días que quedan (RF-147)','Cobrado por mes, con barras']],
- ['Planes','/admin/suscripciones/planes',['Nombre, precio y descripción (RF-142)','Ventajas de cada plan (RF-143)','Cómo pagar y días de gracia']],
+ ['Suscripciones','/admin/suscripciones',['Resumen: por aprobar, con plan, vencen pronto y cobrado este mes; cada cifra lleva a su sección','Solicitudes: de qué plan a cuál (o renovación), duración, precio, promoción, mensaje y hace cuánto; aprobar o rechazar (RF-162)','Vencen pronto o en gracia y en vigor, con los días que quedan (RF-147)','Cobrado por mes, con barras']],
+ ['Planes','/admin/suscripciones/planes',['Nombre, precio y descripción (RF-142)','Ventajas de cada plan (RF-143)','Promoción de cada plan de pago: texto, precio y fechas (RF-165)','Cómo pagar y días de gracia']],
  ['Límites en la app','decks, publicaciones, torneos',['Mensaje con el plan que lo permite (RF-150)','Verificación junto al alias (RF-152)']]];
 document.getElementById('screens').innerHTML=SCR.map(([t,r,l])=>`<div class="scr"><b>${t}</b><code>${r}</code><ul>${li(l)}</ul></div>`).join('');
 
 const MODEL=[
- ['plans','key, name, description, price_text, sort, color (brand · gold), is_active','free, experto y legendario. «free» no tiene color ni verificación.'],
+ ['plans','key, name, description, price_text, sort, color (brand · gold), is_active, promo_label, promo_price_text, promo_starts_at, promo_ends_at','free, experto y legendario. «free» no tiene color ni verificación.'],
  ['features','key, name, kind (flag · limit), description, sort','posts.publish, posts.max_photos, posts.per_day, decks.max, tournaments.organize. Las nuevas llegan por migración.'],
  ['plan_features','plan_key, feature_key, value (int, null = sin límite)','En flag: 1 sí, 0 no. Lo edita el Admin.'],
  ['subscriptions','id, user_id, plan_key, starts_at, ends_at, amount, note, created_by, created_at, cancelled_at, notice_week_at, notice_day_at, notice_expired_at','Historial completo; renovar añade una fila. Solo el Admin escribe (por RPC); el jugador lee las suyas.'],
- ['plan_requests','id, user_id, plan_key, months, note, status (pending · approved · rejected · cancelled), created_at, resolved_at, resolved_by, admin_note, subscription_id','Una pendiente por jugador (índice único parcial). La ve el propio jugador y el Admin.'],
+ ['plan_requests','id, user_id, plan_key, months, note, status (pending · approved · rejected · cancelled), promo, created_at, resolved_at, resolved_by, admin_note, subscription_id','Una pendiente por jugador (índice único parcial). La ve el propio jugador y el Admin.'],
  ['notification_kind_plans','kind, min_plan','Avisos que solo recibe quien tiene ese plan o uno superior. Vacía hasta que decidas.'],
  ['app_settings','+ subscription_grace_days, payment_instructions','Gracia y texto «Cómo pagar».']];
 document.getElementById('model').innerHTML=MODEL.map(([a,b,c])=>`<tr><td data-l="Tabla"><code>${a}</code></td><td data-l="Columnas">${esc(b)}</td><td data-l="Notas">${esc(c)}</td></tr>`).join('');
@@ -391,6 +394,7 @@ const RPCS=[
  ['admin_grant_subscription(user, plan, months, until, amount, note)','Activa o renueva (desde el fin actual si sigue en vigor) y avisa al jugador.'],
  ['admin_cancel_subscription(id) · admin_update_plan(...) · admin_update_subscription_settings(...)','Cancelar, editar un plan y el cobro, con bitácora.'],
  ['request_plan(plan, months, note) · cancel_plan_request(id)','El jugador pide un plan (avisa a los admins) o retira su solicitud.'],
+ ['admin_set_plan_promo(plan, label, price, starts, ends)','Pone, cambia o quita (todo vacío) la promoción de un plan de pago, con bitácora.'],
  ['admin_resolve_plan_request(id, approve, amount, note)','Aprueba (cancela los otros planes en vigor y activa el pedido) o rechaza con motivo.'],
  ['max_decks() y enforce_deck_limit','El límite de decks sale del plan.'],
  ['create_post · create_tournament','Comprueban publicar, fotos, publicaciones al día y organizar.'],
@@ -400,6 +404,7 @@ document.getElementById('rpcs').innerHTML=RPCS.map(([a,b])=>`<tr><td data-l="Fun
 const PH=[
  ['Hecho','Base, Admin y jugador','RF-142 a RF-154, RF-156, RF-157, RF-159 a RF-164',['Planes, ventajas y suscripciones','Activar, renovar, cancelar y editar planes','Pestaña Plan, verificación y límites','Solicitudes de plan y perfil con pestañas'],0],
  ['Hecho','Avisos de pago','RF-155',['El Admin elige desde Planes qué avisos son de pago y desde qué plan','Las tarjetas de plan muestran los avisos extra'],0],
+ ['Hecho','Promociones','RF-165',['El Admin pone texto, precio rebajado y fechas a cada plan de pago','El jugador ve el precio tachado y la solicitud guarda la promoción'],0],
  ['Después','Opcionales','RF-158',['Resumen diario al Admin','Ventajas nuevas de la lista de ideas'],1]];
 document.getElementById('phases').innerHTML=PH.map(([a,b,c,l,o])=>`<div class="phase${o?' opt':''}"><b>${a} · ${b}</b><small>${c}</small><ul>${li(l)}</ul></div>`).join('');
 

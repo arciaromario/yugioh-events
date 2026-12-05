@@ -89,3 +89,21 @@ export async function updateNotificationPlans(_: ActionState, form: FormData): P
   }
   return rpc("admin_set_notification_plans", { p_rules: rules }, "Avisos de pago guardados.");
 }
+
+/** Promoción de un plan (RF-165). Las fechas llegan ya en ISO desde el navegador. */
+export async function setPlanPromo(key: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const remove = form.get("remove") === "1";
+  const date = (k: string) => {
+    const v = String(form.get(k) ?? "");
+    return remove || !v ? null : v;
+  };
+  const starts = date("starts_at");
+  const ends = date("ends_at");
+  if ((starts && Number.isNaN(Date.parse(starts))) || (ends && Number.isNaN(Date.parse(ends)))) return { error: "Revisa las fechas." };
+  return rpc("admin_set_plan_promo", {
+    p_key: key,
+    p_label: remove ? "" : String(form.get("label") ?? ""),
+    p_price: remove ? "" : String(form.get("price") ?? ""),
+    p_starts: starts, p_ends: ends,
+  }, remove ? "Promoción quitada." : "Promoción guardada.");
+}
