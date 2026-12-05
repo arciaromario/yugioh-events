@@ -243,6 +243,13 @@ function PlayerPanel({ side, state, name, push, flipped }: {
   const lp = state.lp[side];
   const need = winsNeeded(state.bestOf);
   const apply = (n: number) => push({ k: "lp", side, delta: adding ? n : -n });
+  const modeToggle = (
+    <button type="button" onClick={() => setAdding((a) => !a)} aria-pressed={adding}
+      aria-label={adding ? "Modo sumar: pulsa para restar" : "Modo restar: pulsa para sumar"}
+      className={`${PAD} min-w-12 shrink-0 ${adding ? "border-ok text-ok" : "text-danger"}`}>
+      {adding ? <Plus aria-hidden className="size-5" /> : <Minus aria-hidden className="size-5" />}
+    </button>
+  );
 
   return (
     <section aria-label={`${name}: ${lp} LP`}
@@ -264,20 +271,19 @@ function PlayerPanel({ side, state, name, push, flipped }: {
         <form className="flex gap-2" onSubmit={(e) => {
           e.preventDefault();
           const n = parseAmount(amount);
-          if (n !== null) { push({ k: "lp", side, delta: n }); setAmount(""); setTyping(false); }
+          // La cantidad escrita sigue el modo (+/−): el teclado numérico del móvil no tiene signo menos.
+          if (n !== null) { apply(Math.abs(n)); setAmount(""); setTyping(false); }
         }}>
+          {modeToggle}
           <input autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="numeric"
-            aria-label={`Cantidad para ${name}: en negativo resta`} placeholder="-1200 o 500" className={`${inputClass} text-center text-lg`} />
-          <button className={buttonClass()} disabled={parseAmount(amount) === null}>Aplicar</button>
+            aria-label={`Cantidad que ${adding ? "sumar a" : "restar a"} ${name}`} placeholder={adding ? "Sumar" : "Restar"}
+            className={`${inputClass} min-w-0 text-center text-lg`} />
+          <button className={buttonClass()} disabled={parseAmount(amount) === null}>{adding ? "Sumar" : "Restar"}</button>
           <button type="button" className={buttonClass("secondary")} onClick={() => setTyping(false)} aria-label="Cerrar teclado"><X aria-hidden className="size-5" /></button>
         </form>
       ) : (
         <div className="grid grid-cols-5 gap-2">
-          <button type="button" onClick={() => setAdding((a) => !a)} aria-pressed={adding}
-            aria-label={adding ? "Modo sumar: pulsa para restar" : "Modo restar: pulsa para sumar"}
-            className={`${PAD} ${adding ? "border-ok text-ok" : "text-danger"}`}>
-            {adding ? <Plus aria-hidden className="size-5" /> : <Minus aria-hidden className="size-5" />}
-          </button>
+          {modeToggle}
           {STEPS.map((n) => (
             <button key={n} type="button" onClick={() => apply(n)} className={`${PAD} font-display font-bold tabular-nums`}
               aria-label={`${adding ? "Sumar" : "Restar"} ${n} a ${name}`}>
