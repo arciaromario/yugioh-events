@@ -70,8 +70,23 @@ export interface TournamentView {
 
 const PLAYER = "id, alias, avatar_url, elo";
 
+/**
+ * Datos en bruto de un torneo: el torneo, sus inscritos y sus rondas (la más reciente
+ * primero). Es lo que se guarda en el teléfono para gestionarlo sin conexión (RF-166).
+ */
+export interface TournamentRaw {
+  tournament: Tournament;
+  registrations: Registration[];
+  rounds: TournamentRound[];
+}
+
 /** Todo lo que muestra el detalle del torneo: inscritos, rondas y clasificación en vivo (RF-25, RF-34). */
 export async function loadTournament(supabase: SupabaseClient, id: string): Promise<TournamentView | null> {
+  const raw = await loadTournamentRaw(supabase, id);
+  return raw ? buildTournamentView(raw) : null;
+}
+
+export async function loadTournamentRaw(supabase: SupabaseClient, id: string): Promise<TournamentRaw | null> {
   const { data: tournament } = await supabase.from("tournaments").select("*").eq("id", id).maybeSingle<Tournament>();
   if (!tournament) return null;
 
@@ -104,6 +119,11 @@ export async function loadTournament(supabase: SupabaseClient, id: string): Prom
     return { number: r.number, phase: r.phase, matches, confirmed: matches.filter((m) => m.status === "confirmed").length };
   });
 
+  return { tournament, registrations, rounds: roundList };
+}
+
+/** Calcula la vista (clasificación, ronda en curso, qué se puede hacer) a partir de los datos en bruto. */
+export function buildTournamentView({ tournament, registrations, rounds: roundList }: TournamentRaw): TournamentView {
   // Clasificación del suizo solo con partidas confirmadas.
   const confirmedRegs = registrations.filter((r) => r.status === "confirmed");
   const players = new Map(confirmedRegs.map((r) => [r.player.id, r.player]));

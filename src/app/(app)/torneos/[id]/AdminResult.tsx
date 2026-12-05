@@ -14,7 +14,7 @@ const small = "min-h-11 px-3 text-sm";
  * o si está en disputa, el admin elige el marcador y lo confirma.
  * Partida confirmada (`status="confirmed"`): «Corregir», que recalcula el Elo.
  */
-export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, bestOf }: {
+export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, bestOf, onSave }: {
   tournamentId: string;
   matchId: string;
   p1: string;
@@ -22,6 +22,8 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
   status: "pending" | "reported" | "disputed" | "confirmed";
   reported: [number, number] | null;
   bestOf: 1 | 3;
+  /** Guardado propio (la gestión sin conexión lo guarda en el teléfono). */
+  onSave?: (p1Games: number, p2Games: number) => Promise<ActionState>;
 }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<[number, number] | null>(null);
@@ -34,7 +36,7 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
 
   const save = (score: [number, number]) =>
     start(async () => {
-      const res = status === "confirmed"
+      const res = onSave ? await onSave(score[0], score[1]) : status === "confirmed"
         ? await correctResult(tournamentId, matchId, score[0], score[1])
         : await adminSetResult(tournamentId, matchId, score[0], score[1]);
       setState(res);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Inter, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
+import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="es" data-theme={theme === "system" ? undefined : theme}>
       <body className={`${inter.variable} ${grotesk.variable} ${chakra.variable} font-sans antialiased`}>
         {children}
+        <RegisterServiceWorker />
         <Analytics />
       </body>
     </html>

@@ -1,4 +1,4 @@
-import { Ban, History, Trophy } from "lucide-react";
+import { Ban, CloudOff, History, Trophy } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRegistrationDeck } from "@/app/actions";
@@ -11,7 +11,7 @@ import { RoundMatches } from "@/components/RoundMatches";
 import { StatusPill } from "@/components/StatusPill";
 import { TabBar } from "@/components/TabBar";
 import { TournamentForm } from "@/components/TournamentForm";
-import { Empty } from "@/components/ui";
+import { Empty, buttonClass } from "@/components/ui";
 import { loadAuditNames, type AuditEntry } from "@/lib/audit";
 import { formatDateTime } from "@/lib/datetime";
 import { MIN_PLAYERS, recommendFormat } from "@/lib/domain/format";
@@ -20,11 +20,12 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { loadTournament, type TournamentMatch, type TournamentRound } from "@/lib/tournament";
 import { isAdmin } from "@/lib/types";
 import {
-  cancelTournament, closeRegistration, closeSwiss, dropPlayer, generateRound, publishTournament, removePlayer, reopenRegistration,
-  repairRound, updateTournament,
+  cancelTournament, closeRegistration, closeSwiss, dropPlayer, forceEndOffline, generateRound, publishTournament, removePlayer,
+  reopenRegistration, repairRound, updateTournament,
 } from "./actions";
 import { AddPlayer } from "./AddPlayer";
 import { AdminResult } from "./AdminResult";
+import { OfflineStart } from "./OfflineStart";
 import { CoOrganizers } from "./CoOrganizers";
 import { ReserveButton } from "./ReserveButton";
 import { Standings } from "./Standings";
@@ -63,6 +64,12 @@ export async function TournamentScreen({ id, tabParam, base }: {
   const canManage = Boolean(canManageData);
   const admin = isAdmin(profile);
   const { tournament: t, confirmed, waitlist, rounds, standings, current, topRounds, finalStandings, statusOf } = view;
+  // Sin conexión (RF-166): mientras alguien lo gestiona desde su teléfono, aquí no se gestiona.
+  const offlineBy = t.offline_by ?? null;
+  const manage = canManage && !offlineBy;
+  const offlineAlias = offlineBy
+    ? offlineBy === user?.id ? "Tú" : ((await supabase.from("profiles").select("alias").eq("id", offlineBy).maybeSingle()).data?.alias ?? "Otro organizador")
+    : null;
   const preStart = ["draft", "published", "registration_closed"].includes(t.status);
   const inProgress = t.status === "swiss" || t.status === "top_cut";
   const finished = t.status === "finished";
@@ -117,7 +124,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
   // Resultados que puede poner quien gestiona. Sus propias partidas solo si Postgres le
   // deja decidirlas (nadie decide la suya mientras haya otro organizador, RF-61).
   const decidable = new Map<string, boolean>();
-  if (canManage && inProgress && user) {
+  if (manage && inProgress && user) {
     const shown = shownRound ? [shownRound] : tab === "top" ? topRounds : [];
     const own = shown.flatMap((r) => r.matches).filter((m) => m.p1.id === user.id || m.p2?.id === user.id);
     await Promise.all(own.map(async (m) => {
@@ -126,7 +133,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
     }));
   }
   const control = (r: TournamentRound) => {
-    if (!canManage || !inProgress) return undefined;
+    if (!manage || !inProgress) return undefined;
     // Corregir: en el suizo, cualquier ronda con el torneo en curso; en el top, solo la fase en curso.
     const correctable = r.phase === "swiss" || r.number === t.current_round;
     return function MatchControl(m: TournamentMatch) {
@@ -171,12 +178,18 @@ export async function TournamentScreen({ id, tabParam, base }: {
         {champion && (
           <ChampionCard alias={champion.player.alias} avatarUrl={champion.player.avatar_url} link={!admin} />
         )}
-        {canManage && (
+        {manage && (
           <NextStep
             status={t.status} players={confirmed.length} capacity={t.capacity} proposal={proposal}
             pendingInRound={pendingInRound} swissFinished={view.swissFinished} canAdvance={view.canAdvance} top={top}
             roundHref={tab === roundTab ? undefined : href(roundTab)}
           />
+        )}
+        {offlineBy && (
+          <OfflineBanner id={id} mine={offlineBy === user?.id} alias={offlineAlias!} since={t.offline_since ?? null} admin={admin} />
+        )}
+        {manage && ["registration_closed", "swiss", "top_cut"].includes(t.status) && (
+          <div className="mt-3 flex flex-col"><OfflineStart id={id} /></div>
         )}
       </div>
 
@@ -201,7 +214,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
       </>}
 
       {/* Estructura antes de iniciar (quien gestiona) */}
-      {showInfo && canManage && t.status === "registration_closed" && (
+      {showInfo && manage && t.status === "registration_closed" && (
         <section aria-labelledby="sec-estructura" className="flex flex-col gap-3 rounded-xl border border-line p-4">
           <h2 id="sec-estructura" className="font-display text-lg font-bold">Estructura</h2>
           {confirmed.length >= MIN_PLAYERS ? <>
@@ -236,13 +249,13 @@ export async function TournamentScreen({ id, tabParam, base }: {
       {/* Ronda del suizo */}
       {shownRound && (
         <section aria-label={`Ronda ${shownRound.number}`} className="flex flex-col gap-3">
-          {canManage && inProgress && shownRound === current && (
+          {manage && inProgress && shownRound === current && (
             <p className="text-sm text-mute">
               Valida lo reportado con un toque, pon el marcador de una partida pendiente o decide una disputa. Al confirmar se aplica el Elo.
               {t.status === "swiss" && " Los resultados del suizo se pueden corregir mientras el torneo siga en curso."}
             </p>
           )}
-          {canManage && view.canRepair && shownRound === current && <RepairButton id={id} round={shownRound.number} />}
+          {manage && view.canRepair && shownRound === current && <RepairButton id={id} round={shownRound.number} />}
           <RoundMatches round={shownRound} me={user?.id} statusOf={statusOf} control={control(shownRound)} />
         </section>
       )}
@@ -253,7 +266,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
           {t.status === "top_cut" && (
             <p className="text-sm text-mute">Eliminación directa a Bo{t.best_of}, sin empates. Al confirmarse cada fase se empareja la siguiente; la final cierra el torneo.</p>
           )}
-          {canManage && view.canRepair && current?.phase === "top" && <RepairButton id={id} round={current.number} />}
+          {manage && view.canRepair && current?.phase === "top" && <RepairButton id={id} round={current.number} />}
           {topRounds.map((r) => (
             <div key={r.number} className="flex flex-col gap-2">
               <h2 className="flex items-baseline justify-between font-display text-lg font-bold">
@@ -310,10 +323,10 @@ export async function TournamentScreen({ id, tabParam, base }: {
           <h2 id="sec-inscritos" className="font-display text-xl font-bold tracking-tight">
             Inscritos <span className="text-mute tabular-nums">{started ? players.length : `${confirmed.length}/${t.capacity}`}</span>
           </h2>
-          {canManage && preStart && (t.status === "draft"
+          {manage && preStart && (t.status === "draft"
             ? <p className="-mt-1 text-sm text-mute">Publica el torneo para poder inscribir jugadores.</p>
             : <AddPlayer id={id} candidates={candidates} />)}
-          {canManage && inProgress && (
+          {manage && inProgress && (
             <p className="-mt-1 text-sm text-mute">
               Retirar o descalificar a un jugador lo saca de los emparejamientos; si tiene una partida abierta, la gana su rival por abandono (sin Elo).
             </p>
@@ -334,13 +347,13 @@ export async function TournamentScreen({ id, tabParam, base }: {
                       {r.status === "confirmed" && r.deck && <span className="block truncate text-xs text-mute">{r.deck}</span>}
                     </span>
                     <span className="text-sm text-mute tabular-nums">{r.player.elo}</span>
-                    {canManage && preStart && (
+                    {manage && preStart && (
                       <ActionButton small icon="trash" variant="danger-outline" label="Quitar"
                         action={removePlayer.bind(null, id, r.player.id)}
                         confirm={{ text: `¿Quitar a ${r.player.alias} del torneo? Si hay lista de espera, entra el primero.`, cta: "Quitar" }} />
                     )}
                   </div>
-                  {canManage && inProgress && r.status === "confirmed" && (
+                  {manage && inProgress && r.status === "confirmed" && (
                     <div className="flex flex-wrap justify-end gap-2">
                       <ActionButton small icon="cancel" variant="secondary" label="Retirar"
                         action={dropPlayer.bind(null, id, r.player.id, false)}
@@ -400,8 +413,8 @@ export async function TournamentScreen({ id, tabParam, base }: {
       {canManage && tab === "historial" && <Historial id={id} supabase={supabase} />}
 
       {/* Acción principal de cada estado, en el FAB (quien gestiona) */}
-      {canManage && t.status === "draft" && <FabAction icon="play" label="Publicar" action={publishTournament.bind(null, id)} />}
-      {canManage && t.status === "published" && (
+      {manage && t.status === "draft" && <FabAction icon="play" label="Publicar" action={publishTournament.bind(null, id)} />}
+      {manage && t.status === "published" && (
         <FabAction icon="lock" label="Cerrar inscripciones" action={closeRegistration.bind(null, id)}
           confirm={{
             title: "¿Cerrar las inscripciones?",
@@ -411,7 +424,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
             cta: "Cerrar inscripciones",
           }} />
       )}
-      {canManage && t.status === "registration_closed" && confirmed.length >= MIN_PLAYERS && (
+      {manage && t.status === "registration_closed" && confirmed.length >= MIN_PLAYERS && (
         <FabAction icon="play" label="Iniciar torneo" action={generateRound.bind(null, id)}
           confirm={{
             title: "¿Iniciar el torneo?",
@@ -419,7 +432,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
             cta: "Iniciar",
           }} />
       )}
-      {canManage && view.canAdvance && current && (
+      {manage && view.canAdvance && current && (
         <FabAction icon="next" label={`Generar ronda ${current.number + 1}`} action={generateRound.bind(null, id)}
           confirm={{
             title: `¿Generar la ronda ${current.number + 1}?`,
@@ -427,7 +440,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
             cta: "Generar ronda",
           }} />
       )}
-      {canManage && view.swissFinished && (
+      {manage && view.swissFinished && (
         <FabAction icon={top ? "next" : "check"} label={top ? `Pasar al top ${top}` : "Finalizar torneo"} action={closeSwiss.bind(null, id)}
           confirm={top ? {
             title: `¿Pasar al top ${top}?`,
@@ -456,6 +469,35 @@ function ChampionCard({ alias, avatarUrl, link }: { alias: string; avatarUrl: st
   return link
     ? <Link href={`/jugadores/${encodeURIComponent(alias)}`} className={cls}>{body}</Link>
     : <div className={cls}>{body}</div>;
+}
+
+/** Aviso de que el torneo se gestiona sin conexión (RF-166, RF-169). */
+function OfflineBanner({ id, mine, alias, since, admin }: { id: string; mine: boolean; alias: string; since: string | null; admin: boolean }) {
+  return (
+    <div role="status" className="mt-4 flex flex-col gap-3 rounded-xl border border-gold/40 bg-gold/10 p-4 text-sm">
+      <p className="flex items-start gap-2">
+        <CloudOff aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
+        <span>
+          {mine
+            ? <>Gestionas este torneo <b>sin conexión</b>{since ? ` desde el ${formatDateTime(since)}` : ""}. Sigue en la pantalla sin conexión; al acabar, pulsa «Terminar sin conexión».</>
+            : <><b>{alias}</b> gestiona este torneo sin conexión{since ? ` desde el ${formatDateTime(since)}` : ""}. Los resultados se verán cuando sincronice; mientras tanto no se pueden reportar.</>}
+        </span>
+      </p>
+      {mine && (
+        // Enlace normal: la pantalla sin conexión no forma parte de la navegación de la app.
+        <a href={`/sin-conexion?t=${id}`} className={`${buttonClass()} min-h-11 self-start px-3 text-sm`}>
+          <CloudOff aria-hidden className="size-4" /> Abrir gestión sin conexión
+        </a>
+      )}
+      {!mine && admin && (
+        <div className="self-start">
+          <ActionButton small icon="unlock" variant="danger-outline" label="Terminar su modo sin conexión"
+            action={forceEndOffline.bind(null, id)}
+            confirm={{ text: `Úsalo solo si ${alias} perdió el teléfono o no puede sincronizar: lo que no haya sincronizado se perderá.`, cta: "Terminar" }} />
+        </div>
+      )}
+    </div>
+  );
 }
 
 function RepairButton({ id, round }: { id: string; round: number }) {
@@ -488,7 +530,7 @@ function NextStep({ status, players, capacity, proposal, pendingInRound, swissFi
   else if (swissFinished) text = top ? `Fase suiza terminada: pulsa «Pasar al top ${top}».` : "Fase suiza terminada: pulsa «Finalizar torneo».";
   else if (pendingInRound > 0) {
     text = <>
-      Faltan <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar.
+      {pendingInRound === 1 ? "Falta" : "Faltan"} <b>{pendingInRound}</b> {pendingInRound === 1 ? "partida" : "partidas"} por confirmar.
       {roundHref && <> <Link href={roundHref} className="font-semibold text-brand underline">Ver la ronda</Link></>}
     </>;
   } else if (canAdvance) text = "Ronda completa: ya puedes generar la siguiente. Si hay un error, corrígelo antes.";

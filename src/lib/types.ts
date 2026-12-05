@@ -41,6 +41,9 @@ export interface Tournament {
   swiss_rounds: number | null;
   top_cut: number | null;
   current_round: number;
+  /** Quien lo gestiona sin conexión ahora mismo (RF-166), o null. */
+  offline_by?: string | null;
+  offline_since?: string | null;
 }
 
 export const STATUS_LABEL: Record<TournamentStatus, string> = {

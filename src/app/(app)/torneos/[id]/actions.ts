@@ -4,11 +4,9 @@ import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/app/actions";
 import { recommendFormat } from "@/lib/domain/format";
 import { loadSettings } from "@/lib/settings";
-import { computeStandings } from "@/lib/domain/standings";
-import { pairFirstRound, pairSwissRound, type Pairing } from "@/lib/domain/swiss";
-import { topCutPairings } from "@/lib/domain/topcut";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { loadTournament } from "@/lib/tournament";
+import { planCloseSwiss, planNextRound, planRepair } from "@/lib/tournament-plan";
 
 /** Error de Postgres → mensaje para el usuario (las funciones ya lo lanzan en español). */
 const fail = (e: { message: string } | null | undefined, fallback: string): ActionState => ({ error: e?.message || fallback });
@@ -97,29 +95,11 @@ export async function generateRound(id: string): Promise<ActionState> {
     const { supabase } = await manager();
     const view = await loadTournament(supabase, id);
     if (!view) return { error: "Torneo no encontrado." };
-    const { tournament: t, confirmed } = view;
-    const playerIds = confirmed.map((r) => r.player.id);
-    const number = t.status === "registration_closed" ? 1 : t.current_round + 1;
-
-    let pairings: Pairing[];
-    if (number === 1) {
-      pairings = pairFirstRound(playerIds);
-    } else {
-      const results = view.rounds
-        .filter((r) => r.phase === "swiss")
-        .flatMap((r) => r.matches.filter((m) => m.status === "confirmed").map((m) => ({
-          round: r.number, player1Id: m.p1.id, player2Id: m.p2?.id ?? null, player1Games: m.p1Games ?? 0, player2Games: m.p2Games ?? 0,
-        })));
-      pairings = pairSwissRound(computeStandings(playerIds, results));
-    }
-
-    const { error } = await supabase.rpc("create_round", {
-      p_tournament: id,
-      p_number: number,
-      p_pairings: pairings.map((p) => ({ table: p.table, p1: p.player1Id, p2: p.player2Id })),
-    });
+    const plan = planNextRound(view);
+    if ("error" in plan) return plan;
+    const { error } = await supabase.rpc("create_round", { p_tournament: id, p_number: plan.number, p_pairings: plan.pairings });
     if (error) return fail(error, "No se pudo generar la ronda.");
-    return done(id, number === 1 ? "¡Torneo iniciado! Ronda 1 emparejada." : `Ronda ${number} emparejada.`);
+    return done(id, plan.number === 1 ? "¡Torneo iniciado! Ronda 1 emparejada." : `Ronda ${plan.number} emparejada.`);
   } catch (e) {
     return fail(e as Error, "No se pudo generar la ronda.");
   }
@@ -134,27 +114,11 @@ export async function repairRound(id: string): Promise<ActionState> {
   try {
     const { supabase } = await manager();
     const view = await loadTournament(supabase, id);
-    if (!view?.current) return { error: "No hay una ronda en curso." };
-    if (!view.canRepair) return { error: "La ronda ya tiene resultados: solo se puede rehacer sin resultados." };
-    const { tournament: t, confirmed } = view;
-    const playerIds = confirmed.map((r) => r.player.id);
-    let pairings: Pairing[];
-    if (t.current_round === 1) {
-      pairings = pairFirstRound(playerIds);
-    } else {
-      // Solo las rondas anteriores: la en curso se va a borrar.
-      const results = view.rounds
-        .filter((r) => r.phase === "swiss" && r.number < t.current_round)
-        .flatMap((r) => r.matches.filter((m) => m.status === "confirmed").map((m) => ({
-          round: r.number, player1Id: m.p1.id, player2Id: m.p2?.id ?? null, player1Games: m.p1Games ?? 0, player2Games: m.p2Games ?? 0,
-        })));
-      pairings = pairSwissRound(computeStandings(playerIds, results));
-    }
-    const { error } = await supabase.rpc("repair_round", {
-      p_tournament: id,
-      p_pairings: pairings.map((p) => ({ table: p.table, p1: p.player1Id, p2: p.player2Id })),
-    });
-    return error ? fail(error, "No se pudo rehacer la ronda.") : done(id, `Ronda ${t.current_round} emparejada de nuevo.`);
+    if (!view) return { error: "Torneo no encontrado." };
+    const plan = planRepair(view);
+    if ("error" in plan) return plan;
+    const { error } = await supabase.rpc("repair_round", { p_tournament: id, p_pairings: plan.pairings });
+    return error ? fail(error, "No se pudo rehacer la ronda.") : done(id, `Ronda ${view.tournament.current_round} emparejada de nuevo.`);
   } catch (e) {
     return fail(e as Error, "No se pudo rehacer la ronda.");
   }
@@ -184,24 +148,11 @@ export async function closeSwiss(id: string): Promise<ActionState> {
     const { supabase } = await manager();
     const view = await loadTournament(supabase, id);
     if (!view) return { error: "Torneo no encontrado." };
-    if (!view.swissFinished) return { error: "La fase suiza aún no ha terminado." };
-    const { tournament: t, standings, registrations, statusOf } = view;
-
-    // Orden del suizo: la clasificación y, por si alguien no jugó, el resto al final.
-    const ranking = standings.map((s) => s.playerId);
-    for (const r of registrations) {
-      if (r.status !== "waitlist" && !ranking.includes(r.player.id)) ranking.push(r.player.id);
-    }
-    const top = t.top_cut ?? 0;
-    const eligible = ranking.filter((pid) => statusOf[pid] === "confirmed");
-    if (top > eligible.length) {
-      return { error: `Para un top ${top} hacen falta ${top} jugadores activos y quedan ${eligible.length}.` };
-    }
-    const pairings = top ? topCutPairings(eligible, top).map((p) => ({ table: p.table, p1: p.player1Id, p2: p.player2Id })) : [];
-
-    const { error } = await supabase.rpc("close_swiss", { p_tournament: id, p_ranking: ranking, p_pairings: pairings });
+    const plan = planCloseSwiss(view);
+    if ("error" in plan) return plan;
+    const { error } = await supabase.rpc("close_swiss", { p_tournament: id, p_ranking: plan.ranking, p_pairings: plan.pairings });
     if (error) return fail(error, "No se pudo cerrar la fase suiza.");
-    return done(id, top ? `¡Top ${top} emparejado! Avanza solo al confirmarse cada ronda.` : "Torneo finalizado con las posiciones del suizo.");
+    return done(id, plan.top ? `¡Top ${plan.top} emparejado! Avanza solo al confirmarse cada ronda.` : "Torneo finalizado con las posiciones del suizo.");
   } catch (e) {
     return fail(e as Error, "No se pudo cerrar la fase suiza.");
   }
@@ -254,4 +205,10 @@ export async function addCoOrganizer(id: string, userId: string) {
 
 export async function removeCoOrganizer(id: string, userId: string) {
   return rpc("remove_tournament_co", { p_tournament: id, p_user: userId }, id, "Co-organizador quitado.", "No se pudo quitar.");
+}
+
+// ── Sin conexión (RF-169) ──
+/** Un admin termina el modo sin conexión de otro (teléfono perdido): lo no sincronizado se pierde. */
+export async function forceEndOffline(id: string) {
+  return rpc("release_tournament_offline", { p_tournament: id }, id, "Modo sin conexión terminado.", "No se pudo terminar el modo sin conexión.");
 }
