@@ -4,24 +4,25 @@ import { AlertTriangle, Clock } from "lucide-react";
 import { useState, useTransition } from "react";
 import { confirmResult, disputeResult, reportResult, type ActionState } from "@/app/actions";
 import { Notice, buttonClass } from "@/components/ui";
+import { scoreOptions, type RoundPhase } from "@/lib/domain/results";
 
-/** Resultado desde el lado de quien mira: «ganaste 2-1», «perdiste 1-2». No hay empates. */
+/** Resultado desde el lado de quien mira: «ganaste 2-1», «perdiste 1-2», «empate 1-1» (solo en el suizo). */
 function outcome(mine: number, theirs: number) {
   if (mine > theirs) return `ganaste ${mine}-${theirs}`;
-  return `perdiste ${mine}-${theirs}`;
+  if (mine < theirs) return `perdiste ${mine}-${theirs}`;
+  return `empate ${mine}-${theirs}`;
 }
 
-export function MatchActions({ matchId, status, bestOf, reportedByMe, reported }: {
-  matchId: string; status: string; bestOf: 1 | 3; reportedByMe: boolean;
+export function MatchActions({ matchId, status, bestOf, phase, reportedByMe, reported }: {
+  matchId: string; status: string; bestOf: 1 | 3; phase: RoundPhase; reportedByMe: boolean;
   reported: { mine: number; theirs: number } | null;
 }) {
   const [pending, start] = useTransition();
   const [state, setState] = useState<ActionState>();
   const run = (fn: () => Promise<ActionState>) => start(async () => setState(await fn()));
 
-  const options: [number, number][] = bestOf === 3
-    ? [[2, 0], [2, 1], [1, 2], [0, 2]]
-    : [[1, 0], [0, 1]];
+  // En el suizo cabe el empate (0 puntos para los dos); en el top siempre hay ganador.
+  const options = scoreOptions(bestOf, phase);
 
   return (
     <div className="mt-4 flex flex-col gap-3">
@@ -56,6 +57,7 @@ export function MatchActions({ matchId, status, bestOf, reportedByMe, reported }
         <fieldset disabled={pending} className="flex flex-col gap-2">
           <legend className="mb-2 text-sm text-mute">
             {status === "pending" ? "Reporta el resultado. Tus juegos van primero:" : "¿Te equivocaste? Corrígelo:"}
+            {phase === "swiss" && " El empate no da puntos."}
           </legend>
           <div className="grid grid-cols-3 gap-2">
             {options.map(([a, b]) => (
@@ -64,6 +66,7 @@ export function MatchActions({ matchId, status, bestOf, reportedByMe, reported }
                 className="min-h-14 rounded-lg border border-line bg-card font-display text-xl font-bold tabular-nums hover:border-brand disabled:opacity-50"
                 onClick={() => run(() => reportResult(matchId, a, b))}>
                 {a}-{b}
+                {a === b && <span className="block font-sans text-xs font-medium text-mute">empate</span>}
               </button>
             ))}
           </div>

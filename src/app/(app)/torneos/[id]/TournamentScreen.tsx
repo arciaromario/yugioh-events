@@ -144,7 +144,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
       }
       return (
         <AdminResult tournamentId={id} matchId={m.id} p1={m.p1.alias} p2={m.p2.alias} status={m.status}
-          reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null} bestOf={t.best_of} />
+          reported={m.p1Games !== null && m.p2Games !== null ? [m.p1Games, m.p2Games] : null} bestOf={t.best_of} phase={r.phase} />
       );
     };
   };
@@ -436,7 +436,7 @@ export async function TournamentScreen({ id, tabParam, base }: {
         <FabAction icon="next" label={`Generar ronda ${current.number + 1}`} action={generateRound.bind(null, id)}
           confirm={{
             title: `¿Generar la ronda ${current.number + 1}?`,
-            text: "Se empareja por puntos, sin repetir rivales; si hay número impar, el bye va al peor clasificado que aún no lo haya tenido. No hay empates: cada partida tiene un ganador.",
+            text: "Se empareja por puntos, sin repetir rivales; si hay número impar, el bye va al peor clasificado que aún no lo haya tenido. Victoria 3 puntos; empate y derrota, 0.",
             cta: "Generar ronda",
           }} />
       )}

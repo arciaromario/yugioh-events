@@ -1,5 +1,6 @@
 import type { PlayerRef, TournamentMatch, TournamentRaw, TournamentRound } from "../tournament";
 import type { PairingInput } from "../tournament-plan";
+import { isValidScore } from "./results";
 
 /**
  * Gestión del torneo sin conexión (RF-166, RF-167). Cada acción del organizador se guarda
@@ -99,8 +100,8 @@ export function applyOfflineOp(input: TournamentRaw, op: OfflineOpBody): Tournam
       const m = r.matches.find((x) => x.table === op.table) ?? fail("Esa mesa no existe.");
       if (m.p1.id !== op.p1) fail("La partida de esa mesa cambió: vuelve a cargar el torneo.");
       if (!m.p2) fail("Un bye no tiene resultado que confirmar.");
-      if (op.p1Games === op.p2Games) fail("No hay empates: la partida tiene que tener un ganador.");
-      if (Math.min(op.p1Games, op.p2Games) < 0 || Math.max(op.p1Games, op.p2Games) !== win) fail(`Resultado no válido para Bo${t.best_of}.`);
+      if (op.p1Games === op.p2Games && r.phase === "top") fail("En el top no hay empates: la partida tiene que tener un ganador.");
+      if (!isValidScore(op.p1Games, op.p2Games, t.best_of, r.phase)) fail(`Resultado no válido para Bo${t.best_of}.`);
       if (m.status === "confirmed") {
         if (m.walkover) fail("Una victoria por abandono no se corrige.");
         if (r.phase === "top" && r.number !== t.current_round) {

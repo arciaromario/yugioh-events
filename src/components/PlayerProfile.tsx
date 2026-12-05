@@ -96,7 +96,7 @@ export function PlayerProfile({ data, isOwn, h2h, extras, badge }: {
 
       {/* Partidas */}
       <Section id="partidas" title="Partidas">
-        {/* Ya no hay empates; solo se muestran si los tuvo en torneos antiguos. */}
+        {/* Los empates (solo en el suizo de los torneos) se muestran si los tuvo. */}
         <dl className={`grid gap-2 ${s.draws > 0 ? "grid-cols-4" : "grid-cols-3"}`}>
           <Figure label="Ganadas" value={s.wins} dot="bg-brand" />
           {s.draws > 0 && <Figure label="Empates" value={s.draws} dot="bg-gold" />}

@@ -10,7 +10,7 @@ export function Standings({ rows, topCut, me, statusOf = {}, links = true }: {
   /** Sin conexión no se enlaza a los perfiles (no se pueden abrir). */
   links?: boolean;
 }) {
-  // Ya no hay empates; la columna E solo aparece en torneos antiguos que los tuvieron.
+  // La columna E solo aparece si hubo empates en el suizo (valen 0 puntos).
   const hasDraws = rows.some((r) => r.draws > 0);
   return (
     <div className="overflow-x-auto">

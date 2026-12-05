@@ -101,11 +101,25 @@ describe("torneo sin conexión", () => {
   it("rechaza resultados no válidos y no modifica los datos recibidos", () => {
     const raw = nextRound(base(4));
     const m = raw.rounds[0].matches[0];
-    expect(() => applyOfflineOp(raw, { kind: "result", round: 1, table: m.table, p1: m.p1.id, p1Games: 1, p2Games: 1 })).toThrow("empates");
+    expect(() => applyOfflineOp(raw, { kind: "result", round: 1, table: m.table, p1: m.p1.id, p1Games: 2, p2Games: 2 })).toThrow("Bo3");
     expect(() => applyOfflineOp(raw, { kind: "result", round: 1, table: m.table, p1: m.p1.id, p1Games: 3, p2Games: 0 })).toThrow("Bo3");
     expect(() => applyOfflineOp(raw, { kind: "result", round: 1, table: m.table, p1: "otro", p1Games: 2, p2Games: 0 })).toThrow("cambió");
     applyOfflineOp(raw, { kind: "result", round: 1, table: m.table, p1: m.p1.id, p1Games: 2, p2Games: 0 });
     expect(raw.rounds[0].matches[0].status).toBe("pending");
+  });
+
+  it("en el suizo acepta el empate 1-1 y no da puntos a nadie", () => {
+    const start = nextRound(base(4));
+    const first = start.rounds[0].matches.find((x) => x.p2)!;
+    const raw = applyOfflineOp(start, { kind: "result", round: 1, table: first.table, p1: first.p1.id, p1Games: 1, p2Games: 1 });
+    const m = raw.rounds[0].matches.find((x) => x.table === first.table)!;
+    expect(m.status).toBe("confirmed");
+    const view = buildTournamentView(raw);
+    for (const id of [m.p1.id, m.p2!.id]) {
+      const s = view.standings.find((x) => x.playerId === id)!;
+      expect(s.draws).toBe(1);
+      expect(s.points).toBe(0);
+    }
   });
 
   it("sin top, cerrar el suizo finaliza con sus posiciones", () => {

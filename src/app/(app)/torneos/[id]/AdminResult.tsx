@@ -4,6 +4,7 @@ import { Check, PencilLine } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ActionState } from "@/app/actions";
 import { Notice, buttonClass } from "@/components/ui";
+import { scoreOptions, type RoundPhase } from "@/lib/domain/results";
 import { adminSetResult, correctResult } from "./actions";
 
 const small = "min-h-11 px-3 text-sm";
@@ -14,7 +15,7 @@ const small = "min-h-11 px-3 text-sm";
  * o si está en disputa, el admin elige el marcador y lo confirma.
  * Partida confirmada (`status="confirmed"`): «Corregir», que recalcula el Elo.
  */
-export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, bestOf, onSave }: {
+export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, bestOf, phase, onSave }: {
   tournamentId: string;
   matchId: string;
   p1: string;
@@ -22,6 +23,8 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
   status: "pending" | "reported" | "disputed" | "confirmed";
   reported: [number, number] | null;
   bestOf: 1 | 3;
+  /** En el suizo cabe el empate (0 puntos); en el top, no. */
+  phase: RoundPhase;
   /** Guardado propio (la gestión sin conexión lo guarda en el teléfono). */
   onSave?: (p1Games: number, p2Games: number) => Promise<ActionState>;
 }) {
@@ -30,9 +33,7 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
   const [pending, start] = useTransition();
   const [state, setState] = useState<ActionState>();
 
-  const options: [number, number][] = bestOf === 3
-    ? [[2, 0], [2, 1], [1, 2], [0, 2]]
-    : [[1, 0], [0, 1]];
+  const options = scoreOptions(bestOf, phase);
 
   const save = (score: [number, number]) =>
     start(async () => {
@@ -44,7 +45,7 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
     });
 
   const describe = ([a, b]: [number, number]) =>
-    a > b ? `gana ${p1} ${a}-${b}` : a < b ? `gana ${p2} ${b}-${a}` : `empate ${a}-${b}`;
+    a > b ? `gana ${p1} ${a}-${b}` : a < b ? `gana ${p2} ${b}-${a}` : `empate ${a}-${b}, sin puntos`;
 
   if (!open) {
     return (
@@ -83,6 +84,7 @@ export function AdminResult({ tournamentId, matchId, p1, p2, status, reported, b
                 selected ? "border-brand bg-brand/10 text-brand" : "border-line bg-bg hover:border-brand"
               }`}>
               {o[0]}-{o[1]}
+              {o[0] === o[1] && <span className="block font-sans text-xs font-medium text-mute">empate</span>}
             </button>
           );
         })}
